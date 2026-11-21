@@ -25,6 +25,61 @@ Other pins:
 - MCU PB6 and PB7: leave unconnected. Nucleo solder bridges tie them to PA6 and PA5.
 - USART1 (PA9 TX, PA10 RX) runs at 125000 baud to the ESP8266. TX and RX cross
   over: MCU TX goes to ESP8266 RX.
+- BMI160 IMU on software I2C (`imu.c`): **PA8 = SCL** (J6 pin 13),
+  **PB1 = SDA** (J6 pin 16). Tie BMI160 CSB to 3.3 V (selects I2C) and SDO
+  to GND (address 0x68). Power it from 3.3 V, not 5 V. Add 4.7 kΩ pull-ups
+  to 3.3 V on SCL and SDA if the breakout has none.
+
+## Cowboy duel (`duel.c`, `STANDALONE_TEST 1`)
+
+Single-board test of the duel. Turn **SW6 switch 1 ON** (FPGA test mode) so
+your own shot counts as a hit, and aim the IR LED at the TSOP4838 or bounce
+it off a wall.
+
+1. Press **SW3**. The "wahwah" intro plays.
+2. Keep the gun holstered. After a random 2-5 s, "DRAW!" plays.
+3. Draw and fire with **SW0**.
+
+A **misfire** (a buzz, and the round ends) is any of:
+- firing before DRAW;
+- before DRAW, the gun swinging more than **70°** within **0.5 s** (any
+  direction). Shifting around in the holster (measured up to about 50°) is
+  fine;
+- at the shot, the barrel pointing more than **15°** above or below level.
+
+The limits are `DUEL_SWING_DEG`, `DUEL_AIM_MIN_DEG` and `DUEL_AIM_MAX_DEG`
+in `duel.h`, and `IMU_SWING_WINDOW_MS` in `imu.h`. Every round prints the
+biggest swing it saw before DRAW, to help pick the swing limit.
+
+Elevation needs to know which breakout axis points down the barrel:
+`IMU_BARREL_AXIS` and `IMU_BARREL_SIGN` in `imu.h`. The current gun has the
+board on its left side with X up and the Y arrow pointing back at the
+shooter, so the setting is −Y.
+
+Results print over the debug probe with ITM, no UART needed (`_write` in
+`main.c`, from the E155 tutorial
+[Using printf for MCU debugging](https://hmc-e155.github.io/tutorials/tutorial-posts/printf-no-uart/)).
+They only show up while running in debug mode:
+```
+Round 1: DRAW -> shot 412 ms, DRAW -> hit 427 ms
+  Aim: elevation +3.5 deg (allowed -15 to 15), turned +24.0 deg since DRAW
+  Biggest swing before DRAW: 12.3 deg in 500 ms (misfire above 70)
+```
+Elevation comes from gravity (accelerometer), so a fast draw that is still
+moving when it fires can read a few degrees off. "Turned" is rotation about
+the vertical since DRAW (gyro), whatever way the board is mounted. The hit
+arrives about 14 ms after the shot, because that is how long one IR packet
+takes.
+
+At startup a short beep means the IMU was found; a long beep means it was
+not (no swing or aim misfires, no angles).
+
+## Motion lock (`imu.c`, `STANDALONE_TEST 0`)
+
+In the scoreboard build the blaster is disarmed while the gun rotates
+about a watched axis faster than 60 °/s, and re-armed once it stays under
+30 °/s for 150 ms. `fpga.c` combines this lock with the game's own
+arm/disarm, so neither overrides the other.
 
 ## Scoreboard page (`web.c`, `game.c`)
 
@@ -116,6 +171,14 @@ normalized, and the 48 kHz file is resampled to 8 kHz automatically:
 ```
 python tools/wav_to_c.py "../Wave Files/Pew_Joaquin.wav" --name shot_sound -o shot_sound.h
 ```
+
+The duel sounds come from the two WAVs in the repository root:
+```
+python tools/wav_to_c.py ../../draw.wav   --name draw_sound   -o draw_sound.h
+python tools/wav_to_c.py ../../wahwah.wav --name wahwah_sound -o wahwah_sound.h
+```
+Silence trimming cut them to 0.40 s and 3.62 s. A sound can be at most
+65535 samples (8.1 s), the DMA transfer limit.
 
 Right now `hit_sound.h` comes from a synthesized stand-in,
 `sounds/hit_sound.wav`, which is in the same format Audacity exports:

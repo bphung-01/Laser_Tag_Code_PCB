@@ -17,6 +17,10 @@
 static volatile int hit_edge  = 0;
 static volatile int fire_edge = 0;
 
+// The FPGA's armed bit = game_armed AND NOT motion_lock.
+static int game_armed  = 1;   // what game.c / main.c asked for (FPGA resets armed)
+static int motion_lock = 0;   // 1 while the IMU sees the gun rotating
+
 void fpgaInit(void) {
     gpioEnable(GPIO_PORT_A);
     gpioEnable(GPIO_PORT_B);
@@ -105,7 +109,8 @@ uint8_t fpgaReadStatus(void) {
     return status;
 }
 
-void fpgaSetArmed(int armed) {
+static void writeArmed(void) {
+    int armed = game_armed && !motion_lock;
     digitalWrite(CS_PIN, PIO_LOW);
     csDelay();
     spiSendReceive(CMD_WRITE_CTRL);
@@ -113,4 +118,16 @@ void fpgaSetArmed(int armed) {
     csDelay();
     digitalWrite(CS_PIN, PIO_HIGH);
     csDelay();
+}
+
+void fpgaSetArmed(int armed) {
+    game_armed = armed ? 1 : 0;
+    writeArmed();
+}
+
+void fpgaSetMotionLock(int locked) {
+    locked = locked ? 1 : 0;
+    if (locked == motion_lock) return;   // only send SPI on a change
+    motion_lock = locked;
+    writeArmed();
 }

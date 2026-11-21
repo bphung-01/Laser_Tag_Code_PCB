@@ -39,8 +39,14 @@ int fpgaHitPending(void);
 // 1 once per shot fired (FIRE rising edge). Reading it clears it.
 int fpgaFirePending(void);
 
-// SPI (not used by main.c yet)
+// SPI
 uint8_t fpgaReadStatus(void);
+
+// The blaster fires only when the game has it armed AND the motion lock is
+// off. fpgaSetArmed is the game's setting (game.c, main.c);
+// fpgaSetMotionLock is the IMU's (imu.c via main.c) and only sends SPI when
+// the lock changes.
 void    fpgaSetArmed(int armed);
+void    fpgaSetMotionLock(int locked);
 
 #endif
