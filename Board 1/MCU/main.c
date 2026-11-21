@@ -1,10 +1,15 @@
 // main.c
-// Laser tag MCU: plays a sound when this unit fires or gets hit, keeps the
-// game state (game.c) and serves the scoreboard page through the ESP8266
-// (web.c). The FPGA reports shots and hits on their own interrupt lines.
+// Laser tag MCU. STANDALONE_TEST below picks one of two builds:
 //
-// A game is started and reset from the scoreboard page. Until a game is live
-// the blaster is disarmed and hits are ignored.
+//   STANDALONE_TEST 1: single-board cowboy duel (duel.c). SW3 starts a
+//     round: the "wahwah" intro, a random wait, then "DRAW!". Firing or
+//     moving before DRAW is a misfire. After DRAW, your shot hits your own
+//     receiver (SW6 switch 1 ON) and the reaction times and shot angle are
+//     printed over the debug probe (ITM printf, see _write below).
+//
+//   STANDALONE_TEST 0: the scoreboard game (game.c) served through the
+//     ESP8266 (web.c). The blaster is disarmed until a game is live, and
+//     also while the gun rotates (IMU motion lock).
 //
 // Pin plan (E155 FA23 Development Board v4, SW7 = MCU <-> FPGA bridges):
 //   SW7 1  PA10 <-> P23   USART1 RX  (ESP8266)         ON or OFF (FPGA ignores P23)
@@ -19,20 +24,33 @@
 //   PA5  -> DAC audio  -> 10 uF -> volume pot -> LM386 pin 3
 //   PA9  -> USART1 TX, PA10 <- USART1 RX, 125000 baud to the ESP8266 (E155
 //           course web server firmware; TX and RX cross over)
-//   PA7  <- SW3 push button: plays the hit sound (speaker test)
-//   PB6, PB7: leave unconnected (Nucleo solder bridges tie them to PA6, PA5)
+//   PA7  <- SW3 push button: duel build = start a round;
+//           scoreboard build = play the hit sound (speaker test)
+//   PB6  -- BMI160 SCL, PB7 -- BMI160 SDA (software I2C, J6 pins 17 and 18;
+//           Nucleo solder bridges SB16 and SB18 removed)
+//   PA8  -- LCD SCL,    PA12 -- LCD SDA   (software I2C, 5 V backpack, lcd.h)
+//
+// Startup beep: short = IMU found, long = IMU not found.
 //
 // FIRE (PB0) rising edge: this unit just fired -> shot sound.
 // HIT  (PA6) rising edge: this unit got hit    -> hit sound.
 // The FPGA decides what counts as a hit: only the other player's shots, or
 // every shot (including your own) when SW6 switch 1 is ON (test mode).
-//
-// Which sound wins: a shot always plays right away. A hit that arrives while
-// the shot sound is playing waits for it to finish.
+
+// 1 = single-board duel; 0 = scoreboard game through the ESP8266.
+#define STANDALONE_TEST 1
+
+// Scoreboard build only: 1 = play tune.h over and over (speaker/amp test).
+#define PLAY_TUNE_ON_REPEAT 0
 
 #include "STM32L432KC.h"
 #include "audio.h"
 #include "fpga.h"
+#include "imu.h"
+
+#if STANDALONE_TEST
+#include "duel.h"
+#else
 #include "game.h"
 #include "web.h"
 #include "hit_sound.h"
@@ -65,9 +83,27 @@
 
 #define TEST_BTN_PIN  PA7
 #define BAUD_RATE     125000   // fixed by the ESP8266 course firmware
+#endif
 
 ///////////////////////////////////////////////////////////////////////////////
-// 1 ms tick (SysTick) for debouncing and, later, game timing
+// printf over the debug probe (ITM), no UART needed. From the E155 tutorial
+// "Using printf for MCU debugging":
+// https://hmc-e155.github.io/tutorials/tutorial-posts/printf-no-uart/
+// printf calls _write, which sends each character with ITM_SendChar. The
+// output shows up in Segger's debug session. ITM_SendChar returns right away
+// when no debugger has turned ITM on, so printf can't hang without one.
+///////////////////////////////////////////////////////////////////////////////
+
+int _write(int file, char *ptr, int len) {
+    (void)file;
+    for (int i = 0; i < len; i++) {
+        ITM_SendChar(*ptr++);
+    }
+    return len;
+}
+
+///////////////////////////////////////////////////////////////////////////////
+// 1 ms tick (SysTick) for debouncing and game timing
 ///////////////////////////////////////////////////////////////////////////////
 
 static volatile uint32_t ms_ticks = 0;
@@ -136,14 +172,15 @@ int main(void) {
 
     audioInit();
     fpgaInit();             // interrupts on PA6/PB0; SPI idle (CS high)
+    int imu_ok = imuInit(); // ~120 ms; everything still works without it
+
 #if STANDALONE_TEST
-    fpgaSetArmed(1);        // always armed, no game
+    duelInit(imu_ok);       // armed the whole time; SW3 starts a round
 #else
     gameInit();             // idle, blaster disarmed until a game goes live
-#endif
-
     pinMode(TEST_BTN_PIN, GPIO_INPUT);
     pinResistor(TEST_BTN_PIN, GPIO_PULL_UP);
+#endif
 
     // LCD (PA8 SCL / PA12 SDA): idle screen, animates on each counted hit.
     // The game runs the same without it.
@@ -151,7 +188,8 @@ int main(void) {
 
     __enable_irq();
 
-    audioTestTone(150);     // short beep: MCU is running and the speaker works
+    // Short beep: MCU and speaker work, IMU found. Long beep: IMU not found.
+    audioTestTone(imu_ok ? 150 : 600);
 
     // No LCD found: after the startup beep, a pause, then the LCD fault code
     // (same as the LCD test): 1 = lines OK but no answer (GND/VCC),
@@ -181,11 +219,13 @@ int main(void) {
     while (1) {
         audioService();
 
-#if !STANDALONE_TEST
+        // ---- Motion lock: no firing while the gun is rotating ----
+        imuService(ms_ticks);
+        fpgaSetMotionLock(imuLocked());
+
         // ---- Scoreboard page requests and game timing ----
         webService(ms_ticks);
         gameTick(ms_ticks);
-#endif
 
 #if PLAY_TUNE_ON_REPEAT
         if (!audioBusy()) audioPlay(tune, TUNE_LENGTH);
@@ -240,4 +280,5 @@ int main(void) {
             }
         }
     }
+#endif
 }
