@@ -25,3 +25,7 @@ gerbers/
 
 # SolidWorks temp/lock files
 ~$*
+
+# Segger Embedded Studio Output
+**/segger_project/Output/
+*.emSession
