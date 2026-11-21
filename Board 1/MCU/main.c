@@ -26,8 +26,9 @@
 //           course web server firmware; TX and RX cross over)
 //   PA7  <- SW3 push button: duel build = start a round;
 //           scoreboard build = play the hit sound (speaker test)
-//   PB6, PB7: leave unconnected (Nucleo solder bridges tie them to PA6, PA5)
-//   PA8  -- BMI160 SCL, PB1 -- BMI160 SDA (software I2C, J6 pins 13 and 16)
+//   PB6  -- BMI160 SCL, PB7 -- BMI160 SDA (software I2C, J6 pins 17 and 18;
+//           Nucleo solder bridges SB16 and SB18 removed)
+//   PA8  -- LCD SCL,    PA12 -- LCD SDA   (software I2C, 5 V backpack, lcd.h)
 //
 // Startup beep: short = IMU found, long = IMU not found.
 //

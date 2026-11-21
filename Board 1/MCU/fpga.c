@@ -31,10 +31,6 @@ void fpgaInit(void) {
 
     initSPI(SPI_BR_1_25MHZ, 0, 0);   // mode 0
 
-    // PB6 is tied to PA6 on the Nucleo (SB16). Keep it high-impedance.
-    pinMode(PB6, GPIO_ANALOG);
-    pinResistor(PB6, GPIO_FLOATING);
-
     RCC->APB2ENR |= RCC_APB2ENR_SYSCFGEN;
 
     // HIT: PA6 -> EXTI line 6, rising edge

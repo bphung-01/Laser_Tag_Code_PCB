@@ -3,8 +3,9 @@
 //
 // I2C is bit-banged on two free GPIOs, because every hardware I2C pin pair
 // on the STM32L432KC is already used on this board:
-//   PA9/PA10 = USART1 (ESP8266), PB6/PB7 = tied to PA6/PA5 by Nucleo solder
-//   bridges, PA7/PB4 = SW3 button / SPI MISO.
+//   PA9/PA10 = USART1 (ESP8266), PA7/PB4 = SW3 button / SPI MISO,
+//   PB6/PB7 = BMI160 IMU (kept on its own bus so the LCD backpack's 5 V
+//   pull-ups never reach the IMU).
 //
 // Wiring (LCD backpack -> Nucleo):
 //   GND -> GND

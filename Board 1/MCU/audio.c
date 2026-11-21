@@ -4,8 +4,8 @@
 // Resources used (AUDIO_DAC_CHANNEL in audio.h picks the pin):
 //   Channel 2: PA5  DAC1_OUT2, DMA1 channel 4, request 5
 //              SW7 switch 3 connects PA5 to FPGA P26. Keep that switch OFF.
-//              NUCLEO-L432KC solder bridge SB18 ties PA5 to PB7, so leave
-//              PB7 unconnected (the code makes PB7 high-impedance).
+//              NUCLEO-L432KC solder bridge SB18 (PA5-PB7) must be removed:
+//              PB7 is the IMU's SDA.
 //   Channel 1: PA4  DAC1_OUT1, DMA1 channel 3, request 6
 //              Shares a net with SW2
 //              (don't press SW2 while using it).
@@ -83,12 +83,6 @@ void audioInit(void) {
     gpioEnable(GPIO_PORT_B);
     pinMode(DAC_PIN, GPIO_ANALOG);
     pinResistor(DAC_PIN, GPIO_FLOATING);
-#if AUDIO_DAC_CHANNEL == 2
-    // PB7 is tied to PA5 on the Nucleo if SB18 is still there. Make sure
-    // PB7 at least isn't driving or pulling.
-    pinMode(PB7, GPIO_ANALOG);
-    pinResistor(PB7, GPIO_FLOATING);
-#endif
 
     // ---- TIM6: one update event per sample ----
     TIM6->CR1 = 0;                        // stopped

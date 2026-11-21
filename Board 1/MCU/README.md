@@ -22,11 +22,12 @@ Other pins:
 - FPGA **P13**: IR LED driver (TN2106 gate). It moved from P20, which is now CS.
 - FPGA P19: TSOP4838 output.
 - MCU PA7: SW3, plays the hit sound (speaker test).
-- MCU PB6 and PB7: leave unconnected. Nucleo solder bridges tie them to PA6 and PA5.
+- MCU PB6 and PB7: IMU I2C. Nucleo solder bridges SB16 (PB6-PA6) and SB18
+  (PB7-PA5) must be removed.
 - USART1 (PA9 TX, PA10 RX) runs at 125000 baud to the ESP8266. TX and RX cross
   over: MCU TX goes to ESP8266 RX.
-- BMI160 IMU on software I2C (`imu.c`): **PA8 = SCL** (J6 pin 13),
-  **PB1 = SDA** (J6 pin 16). Tie BMI160 CSB to 3.3 V (selects I2C) and SDO
+- BMI160 IMU on software I2C (`imu.c`): **PB6 = SCL** (J6 pin 17, Nucleo D5),
+  **PB7 = SDA** (J6 pin 18, Nucleo D4). Tie BMI160 CSB to 3.3 V (selects I2C) and SDO
   to GND (address 0x68). Power it from 3.3 V, not 5 V. Add 4.7 kΩ pull-ups
   to 3.3 V on SCL and SDA if the breakout has none.
 

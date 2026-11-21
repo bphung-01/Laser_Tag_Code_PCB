@@ -21,8 +21,8 @@
 #define AUDIO_SAMPLE_RATE 8000   // Hz; must match the rate of the sound arrays
 
 // Which DAC output to use:
-//   2 = PA5. The NUCLEO-L432KC's SB18 also ties PA5 to PB7, so leave PB7
-//       unconnected.
+//   2 = PA5. The NUCLEO-L432KC's SB18 (PA5-PB7) must be removed, since
+//       PB7 is the IMU's SDA.
 //   1 = PA4. Also wired to the SW2 push button; don't press SW2.
 #define AUDIO_DAC_CHANNEL 2
 
