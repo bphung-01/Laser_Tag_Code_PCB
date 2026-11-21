@@ -2,6 +2,7 @@
 "Output/Debug/Obj/Player1/audio.o"
 "Output/Debug/Obj/Player1/fpga.o"
 "Output/Debug/Obj/Player1/game.o"
+"Output/Debug/Obj/Player1/lcd.o"
 "Output/Debug/Obj/Player1/main.o"
 "Output/Debug/Obj/Player1/STM32L432KC_FLASH.o"
 "Output/Debug/Obj/Player1/STM32L432KC_GPIO.o"

@@ -29,9 +29,21 @@
 #define LCD_ROWS 2
 
 // Finds the backpack (0x27 for PCF8574T, 0x3F for PCF8574AT, or anything in
-// 0x20-0x27 / 0x38-0x3F) and initializes the display.
+// 0x20-0x27 / 0x38-0x3F) and initializes the display. If nothing answers on
+// the pins above, it also tries them with SDA and SCL swapped.
 // Returns the 7-bit I2C address, or 0 if nothing answered.
 uint8_t lcdInit(void);
+
+// After lcdInit(): 1 if the display only answered with SDA/SCL swapped.
+int lcdPinsSwapped(void);
+
+// After lcdInit(): idle level of the bus lines on the lcd.h pins, before any
+// I2C traffic. Both should be high (pull-ups on the backpack). A line that
+// reads low is shorted to ground, not connected to the backpack, or held
+// low by something else on the board.
+#define LCD_LINE_SCL_HIGH 0x01
+#define LCD_LINE_SDA_HIGH 0x02
+uint8_t lcdLineStatus(void);
 
 void lcdClear(void);
 void lcdSetCursor(uint8_t col, uint8_t row);

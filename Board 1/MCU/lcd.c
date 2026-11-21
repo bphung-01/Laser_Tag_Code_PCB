@@ -73,15 +73,16 @@ static void openDrainPin(int pin) {
     pinMode(pin, GPIO_OUTPUT);
 }
 
-static void i2cPinsInit(void) {
-    gpioEnable(gpioPinToPort(LCD_SCL_PIN));
-    gpioEnable(gpioPinToPort(LCD_SDA_PIN));
-    scl_port = gpioPinToBase(LCD_SCL_PIN);
-    sda_port = gpioPinToBase(LCD_SDA_PIN);
-    scl_bit  = 1u << gpioPinOffset(LCD_SCL_PIN);
-    sda_bit  = 1u << gpioPinOffset(LCD_SDA_PIN);
-    openDrainPin(LCD_SCL_PIN);
-    openDrainPin(LCD_SDA_PIN);
+static void i2cPinsInit(int scl_pin, int sda_pin) {
+    gpioEnable(gpioPinToPort(scl_pin));
+    gpioEnable(gpioPinToPort(sda_pin));
+    scl_port = gpioPinToBase(scl_pin);
+    sda_port = gpioPinToBase(sda_pin);
+    scl_bit  = 1u << gpioPinOffset(scl_pin);
+    sda_bit  = 1u << gpioPinOffset(sda_pin);
+    openDrainPin(scl_pin);
+    openDrainPin(sda_pin);
+    lcdDelayUs(100);                 // let the pull-ups bring the lines high
 
     // Bus recovery: if a slave was left mid-byte holding SDA low, clock it out.
     for (int i = 0; i < 9 && !sdaRead(); i++) {
@@ -147,20 +148,54 @@ static void lcdSend(uint8_t value, uint8_t rs) {
 
 static void lcdCommand(uint8_t cmd) { lcdSend(cmd, 0); }
 
-uint8_t lcdInit(void) {
-    dwtInit();
-    i2cPinsInit();
-
-    // Find the backpack: PCF8574T is 0x20-0x27, PCF8574AT is 0x38-0x3F.
+// Returns the first PCF8574 address that ACKs, or 0.
+static uint8_t findBackpack(void) {
+    // PCF8574T is 0x20-0x27, PCF8574AT is 0x38-0x3F.
     static const uint8_t candidates[] = {
         0x27, 0x3F, 0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26,
         0x38, 0x39, 0x3A, 0x3B, 0x3C, 0x3D, 0x3E
     };
-    lcd_addr = 0;
     for (unsigned i = 0; i < sizeof candidates; i++) {
-        if (pcfWrite(candidates[i], 0x00)) { lcd_addr = candidates[i]; break; }
+        if (pcfWrite(candidates[i], PCF_BL)) return candidates[i];
     }
-    if (!lcd_addr) return 0;
+    return 0;
+}
+
+static int lcd_swapped = 0;
+static uint8_t lcd_lines = 0;
+
+int lcdPinsSwapped(void) { return lcd_swapped; }
+uint8_t lcdLineStatus(void) { return lcd_lines; }
+
+uint8_t lcdInit(void) {
+    dwtInit();
+    lcdDelayMs(100);                 // give the 5 V module time to power up
+
+    // Try the wiring in lcd.h first, then with SDA and SCL swapped.
+    lcd_swapped = 0;
+    i2cPinsInit(LCD_SCL_PIN, LCD_SDA_PIN);
+
+    // Line check with weak pull-downs: a line only reads high if the
+    // backpack's pull-up (4.7k-10k to 5 V) is really connected to it.
+    pinResistor(LCD_SCL_PIN, GPIO_PULL_DOWN);
+    pinResistor(LCD_SDA_PIN, GPIO_PULL_DOWN);
+    lcdDelayUs(200);
+    lcd_lines = (uint8_t)(((scl_port->IDR & scl_bit) ? LCD_LINE_SCL_HIGH : 0) |
+                          ((sda_port->IDR & sda_bit) ? LCD_LINE_SDA_HIGH : 0));
+    pinResistor(LCD_SCL_PIN, GPIO_PULL_UP);
+    pinResistor(LCD_SDA_PIN, GPIO_PULL_UP);
+    lcdDelayUs(100);
+    lcd_addr = findBackpack();
+    if (!lcd_addr) {
+        i2cPinsInit(LCD_SDA_PIN, LCD_SCL_PIN);
+        lcd_addr = findBackpack();
+        if (lcd_addr) {
+            lcd_swapped = 1;
+        } else {
+            i2cPinsInit(LCD_SCL_PIN, LCD_SDA_PIN);   // back to the documented pins
+            return 0;
+        }
+    }
 
     lcdDelayMs(50);                  // LCD needs > 40 ms after power-up
 

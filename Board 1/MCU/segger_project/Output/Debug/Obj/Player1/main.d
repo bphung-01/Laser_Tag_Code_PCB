@@ -27,4 +27,5 @@ Output/Debug/Obj/Player1/main.o: \
   C:\Users\busin\Documents\GitHub\E155_Labs\Laser_Tag_Code_PCB\Board\ 1\MCU\web.h \
   C:\Users\busin\Documents\GitHub\E155_Labs\Laser_Tag_Code_PCB\Board\ 1\MCU\hit_sound.h \
   C:\Users\busin\Documents\GitHub\E155_Labs\Laser_Tag_Code_PCB\Board\ 1\MCU\shot_sound.h \
-  C:\Users\busin\Documents\GitHub\E155_Labs\Laser_Tag_Code_PCB\Board\ 1\MCU\lcd.h
+  C:\Users\busin\Documents\GitHub\E155_Labs\Laser_Tag_Code_PCB\Board\ 1\MCU\lcd.h \
+  C:\Users\busin\Documents\GitHub\E155_Labs\Laser_Tag_Code_PCB\Board\ 1\MCU\lcd_ui.h

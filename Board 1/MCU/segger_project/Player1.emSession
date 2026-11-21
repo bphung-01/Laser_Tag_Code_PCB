@@ -77,7 +77,8 @@
  </Watch4>
  <Files>
   <SessionOpenFile windowGroup="DockEditLeft" x="0" y="0" useTextEdit="1" path="main.c" left="0" top="0" codecName="Default"/>
-  <SessionOpenFile windowGroup="DockEditLeft" x="0" y="72" useTextEdit="1" path="../main.c" left="0" selected="1" top="57" codecName="Default"/>
+  <SessionOpenFile windowGroup="DockEditLeft" x="0" y="129" useTextEdit="1" path="../main.c" left="0" top="114" codecName="Default"/>
+  <SessionOpenFile windowGroup="DockEditLeft" x="0" y="127" useTextEdit="1" path="STM32L4xx/Source/STM32L4xx_Startup.s" left="0" selected="1" top="112" codecName="Default"/>
  </Files>
- <EMStudioWindow activeProject="Player1" fileDialogDefaultFilter="*" autoConnectTarget="J-Link" buildConfiguration="Debug" sessionSettings="" debugSearchFileMap="" fileDialogInitialDirectory="C:/Users/busin/Documents/GitHub/E155_Labs/Laser_Tag_Code_PCB/Board 1/MCU" debugSearchPath="" autoConnectCapabilities="3199"/>
+ <EMStudioWindow activeProject="Player1" fileDialogDefaultFilter="*" autoConnectTarget="J-Link" buildConfiguration="Debug" sessionSettings="" debugSearchFileMap="" fileDialogInitialDirectory="C:/Users/busin/Documents/GitHub/E155_Labs/Laser_Tag_Code_PCB/Board 1/MCU" debugSearchPath="" autoConnectCapabilities="3711"/>
 </session>

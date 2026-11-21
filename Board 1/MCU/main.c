@@ -38,6 +38,7 @@
 #include "hit_sound.h"
 #include "shot_sound.h"
 #include "lcd.h"
+#include "lcd_ui.h"
 
 // 1 = play tune.h over and over (speaker/amp test).
 #define PLAY_TUNE_ON_REPEAT 0
@@ -49,7 +50,7 @@
 
 // 1 = LCD test only: runs lcdTest() forever and nothing else (no sounds,
 //     FPGA or Wi-Fi). LCD on PA8 (SCL) / PA12 (SDA), see lcd.h.
-#define LCD_TEST 1
+#define LCD_TEST 0
 
 #if HIT_SOUND_RATE != AUDIO_SAMPLE_RATE
 #error "hit_sound.h sample rate doesn't match AUDIO_SAMPLE_RATE; re-export at 8000 Hz"
@@ -77,53 +78,43 @@ void SysTick_Handler(void) {
 
 #if LCD_TEST
 ///////////////////////////////////////////////////////////////////////////////
-// LCD test: address on line 1, an uptime counter and a heart on line 2.
-// If no backpack answers on I2C, the speaker beeps every second instead.
+// LCD test: shows "I <3 Laser Tag" on line 1.
+// If no backpack answers on I2C, the speaker beeps a fault code instead.
 ///////////////////////////////////////////////////////////////////////////////
-
-static void lcdPrintUint(uint32_t v, int width) {
-    char buf[11];
-    int  n = 0;
-    do { buf[n++] = (char)('0' + v % 10); v /= 10; } while (v && n < 10);
-    while (n < width) buf[n++] = ' ';   // right-align in `width` columns
-    while (n) lcdPutc(buf[--n]);
-}
 
 static void lcdTest(void) {
     uint8_t addr = lcdInit();
     if (!addr) {
-        // Nothing ACKed: check SDA/SCL wiring and 5 V power.
+        // Nothing ACKed, even with SDA/SCL swapped. The beep count says why:
+        // (Line check uses weak pull-downs, so "low" also means "nothing
+        //  with a pull-up is connected to this pin".)
+        //   1 beep : both lines see the backpack's pull-ups, but no device
+        //            answered -> check GND is shared, VCC on 5 V
+        //   2 beeps: SDA (PA12) low -> SDA wire missing / wrong pin
+        //   3 beeps: SCL (PA8) low  -> SCL wire missing / wrong pin
+        //   4 beeps: both low       -> module not connected or unpowered
+        uint8_t lines = lcdLineStatus();
+        int beeps;
+        if (lines == (LCD_LINE_SCL_HIGH | LCD_LINE_SDA_HIGH)) beeps = 1;
+        else if (lines == LCD_LINE_SCL_HIGH)                  beeps = 2;
+        else if (lines == LCD_LINE_SDA_HIGH)                  beeps = 3;
+        else                                                  beeps = 4;
+
         audioInit();
         __enable_irq();
-        while (1) { audioTestTone(100); lcdDelayMs(1000); }
-    }
-
-    static const uint8_t heart[8] = {
-        0x00, 0x0A, 0x1F, 0x1F, 0x1F, 0x0E, 0x04, 0x00
-    };
-    lcdCreateChar(0, heart);
-
-    static const char hex[] = "0123456789ABCDEF";
-    lcdSetCursor(0, 0);
-    lcdPrint("LCD OK  I2C 0x");
-    lcdPutc(hex[addr >> 4]);
-    lcdPutc(hex[addr & 0xF]);
-
-    lcdSetCursor(0, 1);
-    lcdPrint("Laser Tag ");
-    lcdPutc(0);                          // custom heart
-
-    __enable_irq();
-    uint32_t last_s = 0xFFFFFFFF;
-    while (1) {
-        uint32_t s = ms_ticks / 1000;
-        if (s != last_s) {
-            last_s = s;
-            lcdSetCursor(11, 1);
-            lcdPrintUint(s % 10000, 4);  // columns 11-14
-            lcdPutc('s');
+        while (1) {
+            for (int i = 0; i < beeps; i++) {
+                audioTestTone(100);
+                lcdDelayMs(150);
+            }
+            lcdDelayMs(1500);
         }
     }
+
+    lcdSetCursor(1, 0);                  // 14 characters, centered on line 1
+    lcdPrint("I <3 Laser Tag");
+
+    while (1) {}
 }
 #endif
 
@@ -154,9 +145,31 @@ int main(void) {
     pinMode(TEST_BTN_PIN, GPIO_INPUT);
     pinResistor(TEST_BTN_PIN, GPIO_PULL_UP);
 
+    // LCD (PA8 SCL / PA12 SDA): idle screen, animates on each counted hit.
+    // The game runs the same without it.
+    int lcd_ok = lcdUiInit();
+
     __enable_irq();
 
     audioTestTone(150);     // short beep: MCU is running and the speaker works
+
+    // No LCD found: after the startup beep, a pause, then the LCD fault code
+    // (same as the LCD test): 1 = lines OK but no answer (GND/VCC),
+    // 2 = SDA (PA12) not connected, 3 = SCL (PA8) not connected,
+    // 4 = neither connected / module unpowered. The game runs anyway.
+    if (!lcd_ok) {
+        uint8_t lines = lcdLineStatus();
+        int beeps;
+        if (lines == (LCD_LINE_SCL_HIGH | LCD_LINE_SDA_HIGH)) beeps = 1;
+        else if (lines == LCD_LINE_SCL_HIGH)                  beeps = 2;
+        else if (lines == LCD_LINE_SDA_HIGH)                  beeps = 3;
+        else                                                  beeps = 4;
+        lcdDelayMs(700);
+        for (int i = 0; i < beeps; i++) {
+            audioTestTone(60);
+            lcdDelayMs(150);
+        }
+    }
 
     // What is playing right now (so a sound is never restarted over itself)
     enum { SND_NONE, SND_SHOT, SND_HIT } playing = SND_NONE;
@@ -191,11 +204,18 @@ int main(void) {
         // count the next time it asks for the status.
         if (fpgaHitPending()) {
 #if STANDALONE_TEST
-            hit_pending = 1;    // every hit plays the sound, no lives
+            int counted = 1;    // every hit plays the sound, no lives
 #else
-            if (gameHit(ms_ticks)) hit_pending = 1;
+            int counted = gameHit(ms_ticks);
 #endif
+            if (counted) {
+                hit_pending = 1;
+                lcdUiHit(ms_ticks);
+            }
         }
+
+        // ---- LCD hit animation, one small step per pass ----
+        lcdUiService(ms_ticks);
 
         // Play a waiting hit once the shot sound is done. If the hit sound is
         // already playing, let it finish instead of restarting it.
