@@ -35,8 +35,8 @@
 
 #define DUEL_SWING_DEG         70    // before DRAW: misfire above this swing
                                      // (holster fidgeting measured ~50)
-#define DUEL_AIM_MIN_DEG      -15    // at the shot: allowed barrel elevation
-#define DUEL_AIM_MAX_DEG       15    //   (degrees above level)
+#define DUEL_AIM_MIN_DEG      -30    // at the shot: allowed barrel elevation
+#define DUEL_AIM_MAX_DEG       30    //   (degrees above level; was +/-15)
 
 // Call once after audioInit(), fpgaInit() and imuInit().
 void duelInit(int imu_ok);

@@ -26,8 +26,9 @@
 //           course web server firmware; TX and RX cross over)
 //   PA7  <- SW3 push button: duel build = start a round;
 //           scoreboard build = play the hit sound (speaker test)
-//   PB6, PB7: leave unconnected (Nucleo solder bridges tie them to PA6, PA5)
-//   PA8  -- BMI160 SCL, PB1 -- BMI160 SDA (software I2C, J6 pins 13 and 16)
+//   PB6  -- BMI160 SCL, PB7 -- BMI160 SDA (software I2C, J6 pins 17 and 18;
+//           Nucleo solder bridges SB16 and SB18 removed)
+//   PA8  -- LCD SCL,    PA12 -- LCD SDA   (software I2C, 5 V backpack, lcd.h)
 //
 // Startup beep: short = IMU found, long = IMU not found.
 //
@@ -36,8 +37,12 @@
 // The FPGA decides what counts as a hit: only the other player's shots, or
 // every shot (including your own) when SW6 switch 1 is ON (test mode).
 
-// 1 = single-board duel; 0 = scoreboard game through the ESP8266.
+// 1 = single-board duel (duel.c); 0 = scoreboard game through the ESP8266.
 #define STANDALONE_TEST 1
+
+// 1 = LCD test only: runs lcdTest() forever and nothing else (no sounds,
+//     FPGA or Wi-Fi). LCD on PA8 (SCL) / PA12 (SDA), see lcd.h.
+#define LCD_TEST 0
 
 // Scoreboard build only: 1 = play tune.h over and over (speaker/amp test).
 #define PLAY_TUNE_ON_REPEAT 0
@@ -46,6 +51,8 @@
 #include "audio.h"
 #include "fpga.h"
 #include "imu.h"
+#include "lcd.h"
+#include "lcd_ui.h"
 
 #if STANDALONE_TEST
 #include "duel.h"
@@ -97,10 +104,56 @@ void SysTick_Handler(void) {
     ms_ticks++;
 }
 
+#if LCD_TEST
+///////////////////////////////////////////////////////////////////////////////
+// LCD test: shows "I <3 Laser Tag" on line 1.
+// If no backpack answers on I2C, the speaker beeps a fault code instead.
+///////////////////////////////////////////////////////////////////////////////
+
+static void lcdTest(void) {
+    uint8_t addr = lcdInit();
+    if (!addr) {
+        // Nothing ACKed, even with SDA/SCL swapped. The beep count says why:
+        // (Line check uses weak pull-downs, so "low" also means "nothing
+        //  with a pull-up is connected to this pin".)
+        //   1 beep : both lines see the backpack's pull-ups, but no device
+        //            answered -> check GND is shared, VCC on 5 V
+        //   2 beeps: SDA (PA12) low -> SDA wire missing / wrong pin
+        //   3 beeps: SCL (PA8) low  -> SCL wire missing / wrong pin
+        //   4 beeps: both low       -> module not connected or unpowered
+        uint8_t lines = lcdLineStatus();
+        int beeps;
+        if (lines == (LCD_LINE_SCL_HIGH | LCD_LINE_SDA_HIGH)) beeps = 1;
+        else if (lines == LCD_LINE_SCL_HIGH)                  beeps = 2;
+        else if (lines == LCD_LINE_SDA_HIGH)                  beeps = 3;
+        else                                                  beeps = 4;
+
+        audioInit();
+        __enable_irq();
+        while (1) {
+            for (int i = 0; i < beeps; i++) {
+                audioTestTone(100);
+                lcdDelayMs(150);
+            }
+            lcdDelayMs(1500);
+        }
+    }
+
+    lcdSetCursor(1, 0);                  // 14 characters, centered on line 1
+    lcdPrint("I <3 Laser Tag");
+
+    while (1) {}
+}
+#endif
+
 int main(void) {
     configureFlash();
     configureClock();       // 80 MHz from PLL
     SysTick_Config(SystemCoreClock / 1000);
+
+#if LCD_TEST
+    lcdTest();              // never returns
+#endif
 
 #if !STANDALONE_TEST
     // The serial port belongs to the ESP8266: only web.c sends on it.
@@ -112,6 +165,10 @@ int main(void) {
     audioInit();
     fpgaInit();             // interrupts on PA6/PB0; SPI idle (CS high)
     int imu_ok = imuInit(); // ~120 ms; everything still works without it
+
+    // LCD (PA8 SCL / PA12 SDA): resting screen, animates on hits (and, in
+    // the duel, on each step of a round). Everything runs the same without it.
+    int lcd_ok = lcdUiInit();
 
 #if STANDALONE_TEST
     duelInit(imu_ok);       // armed the whole time; SW3 starts a round
@@ -126,11 +183,30 @@ int main(void) {
     // Short beep: MCU and speaker work, IMU found. Long beep: IMU not found.
     audioTestTone(imu_ok ? 150 : 600);
 
+    // No LCD found: after the startup beep, a pause, then the LCD fault code
+    // (same as the LCD test): 1 = lines OK but no answer (GND/VCC),
+    // 2 = SDA (PA12) not connected, 3 = SCL (PA8) not connected,
+    // 4 = neither connected / module unpowered. The game runs anyway.
+    if (!lcd_ok) {
+        uint8_t lines = lcdLineStatus();
+        int beeps;
+        if (lines == (LCD_LINE_SCL_HIGH | LCD_LINE_SDA_HIGH)) beeps = 1;
+        else if (lines == LCD_LINE_SCL_HIGH)                  beeps = 2;
+        else if (lines == LCD_LINE_SDA_HIGH)                  beeps = 3;
+        else                                                  beeps = 4;
+        lcdDelayMs(700);
+        for (int i = 0; i < beeps; i++) {
+            audioTestTone(60);
+            lcdDelayMs(150);
+        }
+    }
+
 #if STANDALONE_TEST
     while (1) {
         audioService();
         imuService(ms_ticks);
-        duelService(ms_ticks);  // owns FIRE/HIT, sounds and SW3
+        duelService(ms_ticks);  // owns FIRE/HIT, sounds, SW3 and LCD screens
+        lcdUiService(ms_ticks); // LCD animation, one small step per pass
     }
 #else
     // What is playing right now (so a sound is never restarted over itself)
@@ -167,8 +243,14 @@ int main(void) {
         // Only counts while a game is live. The page picks up the new lives
         // count the next time it asks for the status.
         if (fpgaHitPending()) {
-            if (gameHit(ms_ticks)) hit_pending = 1;
+            if (gameHit(ms_ticks)) {
+                hit_pending = 1;
+                lcdUiHit(ms_ticks);
+            }
         }
+
+        // ---- LCD hit animation, one small step per pass ----
+        lcdUiService(ms_ticks);
 
         // Play a waiting hit once the shot sound is done. If the hit sound is
         // already playing, let it finish instead of restarting it.

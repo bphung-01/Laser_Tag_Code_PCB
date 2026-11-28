@@ -8,6 +8,18 @@
 //
 // Times come from the 1 ms SysTick count, so they are accurate to about
 // 1-2 ms (the main loop also spends ~1.3 ms per IMU read).
+//
+// LCD (lcd_ui.c) screens follow the round:
+//   idle        "I <3 Laser Tag" / "SW3 = new duel"
+//   intro       "Round N"        / "Get ready..."
+//   wait        "Round N"        / "Steady..."
+//   DRAW        "** DRAW! **"    / "FIRE!"
+//   hit         hit animation, then "Shot N ms" / "Hit N ms"
+//   misfire     "MISFIRE!" flash, then "MISFIRE" / reason
+//   miss        "MISS" / "Shot N ms";  no shot: "Too slow!" / "No shot fired"
+// The DRAW screen is drawn right as DRAW plays (about 10 ms, far less than
+// any human reaction), and nothing is drawn between the shot and the hit,
+// so the LCD doesn't change the measured times.
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -15,6 +27,7 @@
 #include "audio.h"
 #include "fpga.h"
 #include "imu.h"
+#include "lcd_ui.h"
 #include "STM32L432KC_GPIO.h"
 #include "draw_sound.h"
 #include "wahwah_sound.h"
@@ -100,7 +113,27 @@ static void endRound(void) {
     printf("Press SW3 for the next round.\n\n");
 }
 
+// "Round 3" for the LCD's first line
+static void roundLine(char *buf, int size) {
+    snprintf(buf, size, "Round %lu", (unsigned long)round_no);
+}
+
+// "Shot 344 ms" style LCD line
+static void msLine(char *buf, int size, const char *label, uint32_t ms) {
+    snprintf(buf, size, "%s %lu ms", label, (unsigned long)ms);
+}
+
 static void misfire(uint32_t now, misfire_t why) {
+    const char *reason;
+    switch (why) {
+    case MIS_SWING: reason = "Swung too much"; break;
+    case MIS_AIM:   reason = (shot_elev > 0) ? "Aimed too high" : "Aimed too low"; break;
+    case MIS_EARLY:
+    default:        reason = "Fired too early"; break;
+    }
+    lcdUiSetRest("MISFIRE", reason);
+    lcdUiAlert(now, "!! MISFIRE !!");
+
     audioTestTone(400);                 // buzz; also stops any sound playing
     printf("Round %lu: MISFIRE - ", (unsigned long)round_no);
     switch (why) {
@@ -144,6 +177,11 @@ static void startRound(uint32_t now) {
     hit_sound_pending = 0;
     imuSwingReset();                    // pressing SW3 doesn't count
     max_swing = 0;
+
+    char line[LCD_UI_LINE];
+    roundLine(line, sizeof line);
+    lcdUiShow(line, "Get ready...");
+
     audioPlay(wahwah_sound, WAHWAH_SOUND_LENGTH);
     t_phase = now;
     state = ST_INTRO;
@@ -204,6 +242,8 @@ void duelInit(int imu_ok) {
     printf("IMU: %s\n", imu_ok ? "found"
                                : "NOT found (no swing or aim misfires, no angles)");
     printf("Press SW3 to start a round.\n\n");
+
+    lcdUiShow("I <3 Laser Tag", "SW3 = new duel");
 }
 
 void duelService(uint32_t now) {
@@ -233,13 +273,17 @@ void duelService(uint32_t now) {
         if (state == ST_INTRO) {
             if (!audioBusy()) {         // intro finished: start the wait
                 state = ST_WAIT;
-                t_phase = now;
+                char line[LCD_UI_LINE];
+                roundLine(line, sizeof line);
+                lcdUiShow(line, "Steady...");
+                t_phase = now;          // after the LCD write: wait is exact
             }
         } else if ((now - t_phase) >= wait_ms) {
             audioPlay(draw_sound, DRAW_SOUND_LENGTH);
             t_draw = now;
             imuYawZero();
             state = ST_DRAWN;
+            lcdUiShow("** DRAW! **", "FIRE!");
         }
         break;
 
@@ -259,6 +303,7 @@ void duelService(uint32_t now) {
             printf("Round %lu: no shot within %d ms of DRAW\n",
                    (unsigned long)round_no, DUEL_SHOT_TIMEOUT_MS);
             printSwing();
+            lcdUiShow("Too slow!", "No shot fired");
             endRound();
         }
         break;
@@ -269,9 +314,19 @@ void duelService(uint32_t now) {
             if (audioBusy()) hit_sound_pending = 1;
             else             audioPlay(hit_sound, HIT_SOUND_LENGTH);
             printResult(1, now);
+
+            char l1[LCD_UI_LINE], l2[LCD_UI_LINE];
+            msLine(l1, sizeof l1, "Shot", t_fire - t_draw);
+            msLine(l2, sizeof l2, "Hit",  now - t_draw);
+            lcdUiSetRest(l1, l2);       // shown after the hit animation
+            lcdUiHit(now);
             endRound();
         } else if ((now - t_fire) >= DUEL_HIT_TIMEOUT_MS) {
             printResult(0, 0);
+
+            char l2[LCD_UI_LINE];
+            msLine(l2, sizeof l2, "Shot", t_fire - t_draw);
+            lcdUiShow("MISS", l2);
             endRound();
         }
         break;

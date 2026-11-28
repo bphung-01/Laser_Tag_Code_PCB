@@ -61,11 +61,16 @@
       <configuration Name="Common" filter="c;cpp;cxx;cc;h;s;asm;inc" />
       <file file_name="../audio.c" />
       <file file_name="../audio.h" />
+      <file file_name="../draw_sound.h" />
+      <file file_name="../duel.c" />
+      <file file_name="../duel.h" />
       <file file_name="../fpga.c" />
       <file file_name="../fpga.h" />
       <file file_name="../game.c" />
       <file file_name="../game.h" />
       <file file_name="../hit_sound.h" />
+      <file file_name="../imu.c" />
+      <file file_name="../imu.h" />
       <file file_name="../lcd.c" />
       <file file_name="../lcd.h" />
       <file file_name="../lcd_ui.c" />
@@ -87,6 +92,7 @@
       <file file_name="../STM32L432KC_USART.c" />
       <file file_name="../STM32L432KC_USART.h" />
       <file file_name="../tune.h" />
+      <file file_name="../wahwah_sound.h" />
       <file file_name="../web.c" />
       <file file_name="../web.h" />
       <file file_name="../webpage.h" />

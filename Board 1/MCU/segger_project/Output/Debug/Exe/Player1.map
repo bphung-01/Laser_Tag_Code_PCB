@@ -6,7 +6,7 @@
 
 Linker version:
 
-  SEGGER ARM Linker 4.44.5 compiled Aug  7 2026 18:47:09
+  SEGGER ARM Linker 4.44.6 compiled Nov 11 2026 09:57:33
   Copyright (c) 2017-2026 SEGGER Microcontroller GmbH    www.segger.com
 
 
@@ -20,60 +20,89 @@ Memory use by input file:
 
   Object File                                       RX Code     RO Data     RW Data     ZI Data
   ---------------------------------------------  ----------  ----------  ----------  ----------
-  audio.o                                             1 024                                   4
-  fpga.o                                                648                                   8
+  audio.o                                             1 006                                   4
+  fpga.o                                                810                       4          12
+  game.o                                                496                       8          13
+  imu.o                                               2 604         380                     668
   lcd.o                                               1 628          20           1          22
-  lcd_ui.o                                              524          26                       9
-  main.o                                                590       4 860                       4
+  lcd_ui.o                                              692          11          34          26
+  main.o                                                678       4 860                       4
   SEGGER_THUMB_Startup.o                                 20                                    
   STM32L432KC_FLASH.o                                    26                                    
   STM32L432KC_GPIO.o                                    566                                    
   STM32L432KC_RCC.o                                     162                                    
   STM32L432KC_SPI.o                                     240                                    
-  STM32L432KC_USART.o                                   126                                 136
+  STM32L432KC_USART.o                                 1 022                                 204
   stm32l432xx_Vectors.o                                 522                                    
   STM32L4xx_Startup.o                                    64                                    
   system_stm32l4xx.o                                    462          64           4            
+  web.o                                                 486      14 793                       4
   ---------------------------------------------  ----------  ----------  ----------  ----------
-  Subtotal (14 objects)                               6 602       4 970           5         183
+  Subtotal (17 objects)                              11 484      20 128          51         957
   ---------------------------------------------  ----------  ----------  ----------  ----------
+  libc_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a  
+                                                      1 630          32                        
+  mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a  
+                                                        200         541          20           4
+  prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a  
+                                                        486          26          12       1 220
   SEGGER_crtinit_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a  
-                                                         74                                    
+                                                        114                                    
+  strops_unaligned_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a  
+                                                        444                                    
   ---------------------------------------------  ----------  ----------  ----------  ----------
-  Subtotal (1archives)                                   74                                    
+  Subtotal (5archives)                                2 874         599          32       1 224
   ---------------------------------------------  ----------  ----------  ----------  ----------
-  Linker created (shared data, fills, blocks):                       44                   2 048
+  Linker created (shared data, fills, blocks):                      108                   2 048
   =============================================  ==========  ==========  ==========  ==========
-  Total:                                              6 676       5 014           5       2 231
+  Total:                                             14 358      20 835          83       4 229
   =============================================  ==========  ==========  ==========  ==========
 
 Memory use by archive member:
 
   Archive member                                    RX Code     RO Data     RW Data     ZI Data
   ---------------------------------------------  ----------  ----------  ----------  ----------
+  __SEGGER_RTL_vfprintf_int_nwp.o (libc_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)  
+                                                        892                                    
+  fileops.o (libc_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)  
+                                                         46                                    
+  intasmops_arm.o (libc_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)  
+                                                        348                                    
+  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)  
+                                                        200         541          20           4
+  prinops.o (libc_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)  
+                                                        344          32                        
+  prinops_rtt.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)  
+                                                         66                      12          12
   SEGGER_crtinit.o (SEGGER_crtinit_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)  
-                                                         74                                    
+                                                        114                                    
+  SEGGER_RTT.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)  
+                                                        420          26                   1 208
+  strasmops_arm.o (strops_unaligned_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)  
+                                                        344                                    
+  strops.o (strops_unaligned_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)  
+                                                        100                                    
   ---------------------------------------------  ----------  ----------  ----------  ----------
-  Subtotal (1 members from 1 archives)                   74                                    
-  Objects (14 files)                                  6 602       4 970           5         183
-  Linker created (shared data, fills, blocks):                       44                   2 048
+  Subtotal (10 members from 5 archives)               2 874         599          32       1 224
+  Objects (17 files)                                 11 484      20 128          51         957
+  Linker created (shared data, fills, blocks):                      108                   2 048
   =============================================  ==========  ==========  ==========  ==========
-  Total:                                              6 676       5 014           5       2 231
+  Total:                                             14 358      20 835          83       4 229
   =============================================  ==========  ==========  ==========  ==========
 
 Memory use by linker:
 
   Description                                       RX Code     RO Data     RW Data     ZI Data
   ---------------------------------------------  ----------  ----------  ----------  ----------
-  Initialization table                                               44                        
+  Initialization table                                              108                        
   Memory for block 'stack'                                                                2 048
   ---------------------------------------------  ----------  ----------  ----------  ----------
-  Subtotal (linker created):                                         44                   2 048
+  Subtotal (linker created):                                        108                   2 048
   ---------------------------------------------  ----------  ----------  ----------  ----------
-  Objects (14 files)                                  6 602       4 970           5         183
-  Archives (1 files)                                     74                                    
+  Objects (17 files)                                 11 484      20 128          51         957
+  Archives (5 files)                                  2 874         599          32       1 224
   =============================================  ==========  ==========  ==========  ==========
-  Total:                                              6 676       5 014           5       2 231
+  Total:                                             14 358      20 835          83       4 229
   =============================================  ==========  ==========  ==========  ==========
 
 
@@ -91,175 +120,361 @@ Sections by address:
                                                                 Code  RX  stm32l432xx_Vectors.o
   0800018C-080001E7  SystemInit                         92   4  Code  RX  system_stm32l4xx.o
   080001E8-08000217  MSIRangeTable                      48   4  Cnst  RO  system_stm32l4xx.o
-  08000218-0800037B  audioInit                         356   4  Code  RX  audio.o
-  0800037C-080003AB  dacSetNow                          48   4  Code  RX  audio.o
-  080003AC-080003D7  __NVIC_EnableIRQ                   44   4  Code  RX  audio.o
-  080003D8-08000447  audioPlay                         112   4  Code  RX  audio.o
-  08000448-08000453  audioBusy                          12   4  Code  RX  audio.o
-  08000454-0800047B  DMA1_Channel4_IRQHandler           40   4  Code  RX  audio.o
-  0800047C-080004A7  __NVIC_EnableIRQ                   44   4  Code  RX  fpga.o
-  080004A8-080004BF  csDelay                            24   4  Code  RX  fpga.o
-  080004C0-080004FB  fpgaSetArmed                       60   4  Code  RX  fpga.o
-  080004FC-08000543  lcdDelayUs                         72   4  Code  RX  lcd.o
-  08000544-0800055F  lcdDelayMs                         28   4  Code  RX  lcd.o
-  08000560-0800056B  lcdLineStatus                      12   4  Code  RX  lcd.o
-  0800056C-0800057B  lcdClear                           16   4  Code  RX  lcd.o
-  0800057C-080005AB  lcdSend                            48   4  Code  RX  lcd.o
-  080005AC-080005D7  lcdBacklight                       44   4  Code  RX  lcd.o
-  080005D8-0800062F  openDrainPin                       88   4  Code  RX  lcd.o
-  08000630-0800064F  sdaRead                            32   4  Code  RX  lcd.o
-  08000650-08000667  sclLow                             24   4  Code  RX  lcd.o
-  08000668-0800067F  sclHigh                            24   4  Code  RX  lcd.o
-  08000680-080006AB  i2cStart                           44   4  Code  RX  lcd.o
-  080006AC-08000723  i2cWriteByte                      120   4  Code  RX  lcd.o
-  08000724-0800074B  i2cStop                            40   4  Code  RX  lcd.o
-  0800074C-08000763  sdaHigh                            24   4  Code  RX  lcd.o
-  08000764-0800077B  sdaLow                             24   4  Code  RX  lcd.o
-  0800077C-08000797  drawIdle                           28   4  Code  RX  lcd_ui.o
-  08000798-08000913  lcdUiService                      380   4  Code  RX  lcd_ui.o
-  08000914-08000923  SysTick_Handler                    16   4  Code  RX  main.o
-  08000924-08000973  gpioEnable                         80   4  Code  RX  STM32L432KC_GPIO.o
-  08000974-0800097F  gpioPinToPort                      12   4  Code  RX  STM32L432KC_GPIO.o
-  08000980-080009BF  gpioPortToBase                     64   4  Code  RX  STM32L432KC_GPIO.o
-  080009C0-080009D3  gpioPinToBase                      20   4  Code  RX  STM32L432KC_GPIO.o
-  080009D4-08000A73  pinMode                           160   4  Code  RX  STM32L432KC_GPIO.o
-  08000A74-08000ABB  digitalWrite                       72   4  Code  RX  STM32L432KC_GPIO.o
-  08000ABC-08000AEB  configureClock                     48   4  Code  RX  STM32L432KC_RCC.o
-  08000AEC-08000B97  initSPI                           172   4  Code  RX  STM32L432KC_SPI.o
-  08000B98-08000BDB  spiSendReceive                     68   4  Code  RX  STM32L432KC_SPI.o
-  08000BDC-08000BEF  _start                             20   4  Code  RX  SEGGER_THUMB_Startup.o
-  08000BF0-08000C17  HardFault_Handler                  40   4  Code  RX  STM32L4xx_Startup.o
-  08000C18-08000D89  SystemCoreClockUpdate             370   4  Code  RX  system_stm32l4xx.o
-  08000D8A-08000D8B  NMI_Handler                         2   2  Code  RX  stm32l432xx_Vectors.o
-  08000D8C-08000DC9  __NVIC_SetPriority                 62   4  Code  RX  audio.o
-  08000DCA-08000DCB  MemManage_Handler                   2   2  Code  RX  stm32l432xx_Vectors.o
-  08000DCC-08000E15  stopPlayback                       74   4  Code  RX  audio.o
-  08000E16-08000E17  BusFault_Handler                    2   2  Code  RX  stm32l432xx_Vectors.o
-  08000E18-08000E19  audioService                        2   4  Code  RX  audio.o
-  08000E1A-08000E1B  UsageFault_Handler                  2   2  Code  RX  stm32l432xx_Vectors.o
-  08000E1C-08000F2D  audioTestTone                     274   4  Code  RX  audio.o
-  08000F2E-08000F2F  SVC_Handler                         2   2  Code  RX  stm32l432xx_Vectors.o
-  08000F30-08001055  fpgaInit                          294   4  Code  RX  fpga.o
-  08001056-08001057  DebugMon_Handler                    2   2  Code  RX  stm32l432xx_Vectors.o
-  08001058-08001095  __NVIC_SetPriority                 62   4  Code  RX  fpga.o
-  08001096-08001097  PendSV_Handler                      2   2  Code  RX  stm32l432xx_Vectors.o
-  08001098-080010C1  EXTI9_5_IRQHandler                 42   4  Code  RX  fpga.o
-  080010C2-080010C3  WWDG_IRQHandler                     2   2  Code  RX  stm32l432xx_Vectors.o
-  080010C4-080010E9  EXTI0_IRQHandler                   38   4  Code  RX  fpga.o
-  080010EA-080010EB  PVD_PVM_IRQHandler                  2   2  Code  RX  stm32l432xx_Vectors.o
-  080010EC-08001115  fpgaHitPending                     42   4  Code  RX  fpga.o
-  08001116-08001117  TAMP_STAMP_IRQHandler               2   2  Code  RX  stm32l432xx_Vectors.o
-  08001118-08001141  fpgaFirePending                    42   4  Code  RX  fpga.o
-  08001142-08001143  RTC_WKUP_IRQHandler                 2   2  Code  RX  stm32l432xx_Vectors.o
-  08001144-080012C1  lcdInit                           382   4  Code  RX  lcd.o
-  080012C2-080012C3  FLASH_IRQHandler                    2   2  Code  RX  stm32l432xx_Vectors.o
-  080012C4-080012F1  dwtInit                            46   4  Code  RX  lcd.o
-  080012F2-080012F3  RCC_IRQHandler                      2   2  Code  RX  stm32l432xx_Vectors.o
-  080012F4-080013B1  i2cPinsInit                       190   4  Code  RX  lcd.o
-  080013B2-080013B3  EXTI1_IRQHandler                    2   2  Code  RX  stm32l432xx_Vectors.o
-  080013B4-080013FD  findBackpack                       74   4  Code  RX  lcd.o
-  080013FE-080013FF  EXTI2_IRQHandler                    2   2  Code  RX  stm32l432xx_Vectors.o
-  08001400-08001435  pcfWrite                           54   4  Code  RX  lcd.o
-  08001436-08001437  EXTI3_IRQHandler                    2   2  Code  RX  stm32l432xx_Vectors.o
-  08001438-08001495  lcdWriteNibble                     94   4  Code  RX  lcd.o
-  08001496-08001497  EXTI4_IRQHandler                    2   2  Code  RX  stm32l432xx_Vectors.o
-  08001498-080014AD  lcdCommand                         22   4  Code  RX  lcd.o
-  080014AE-080014AF  DMA1_Channel1_IRQHandler            2   2  Code  RX  stm32l432xx_Vectors.o
-  080014B0-080014F9  lcdSetCursor                       74   4  Code  RX  lcd.o
-  080014FA-080014FB  DMA1_Channel2_IRQHandler            2   2  Code  RX  stm32l432xx_Vectors.o
-  080014FC-08001511  lcdPutc                            22   4  Code  RX  lcd.o
-  08001512-08001513  DMA1_Channel3_IRQHandler            2   2  Code  RX  stm32l432xx_Vectors.o
-  08001514-08001531  lcdPrint                           30   4  Code  RX  lcd.o
-  08001532-08001533  DMA1_Channel5_IRQHandler            2   2  Code  RX  stm32l432xx_Vectors.o
-  08001534-08001565  lcdUiInit                          50   4  Code  RX  lcd_ui.o
-  08001566-08001567  DMA1_Channel6_IRQHandler            2   2  Code  RX  stm32l432xx_Vectors.o
-  08001568-080015A9  lcdUiHit                           66   4  Code  RX  lcd_ui.o
-  080015AA-080015AB  DMA1_Channel7_IRQHandler            2   2  Code  RX  stm32l432xx_Vectors.o
-  080015AC-0800175D  main                              434   4  Code  RX  main.o
-  0800175E-0800175F  ADC1_IRQHandler                     2   2  Code  RX  stm32l432xx_Vectors.o
-  08001760-080017AD  SysTick_Config                     78   4  Code  RX  main.o
-  080017AE-080017AF  CAN1_TX_IRQHandler                  2   2  Code  RX  stm32l432xx_Vectors.o
-  080017B0-080017ED  __NVIC_SetPriority                 62   4  Code  RX  main.o
-  080017EE-080017EF  CAN1_RX0_IRQHandler                 2   2  Code  RX  stm32l432xx_Vectors.o
-  080017F0-08001809  configureFlash                     26   4  Code  RX  STM32L432KC_FLASH.o
-  0800180A-0800180B  CAN1_RX1_IRQHandler                 2   2  Code  RX  stm32l432xx_Vectors.o
-  0800180C-08001819  gpioPinOffset                      14   4  Code  RX  STM32L432KC_GPIO.o
-  0800181A-0800181B  CAN1_SCE_IRQHandler                 2   2  Code  RX  stm32l432xx_Vectors.o
-  0800181C-08001841  digitalRead                        38   4  Code  RX  STM32L432KC_GPIO.o
-  08001842-08001843  TIM1_BRK_TIM15_IRQHandler           2   2  Code  RX  stm32l432xx_Vectors.o
-  08001844-080018AD  pinResistor                       106   4  Code  RX  STM32L432KC_GPIO.o
-  080018AE-080018AF  TIM1_UP_TIM16_IRQHandler            2   2  Code  RX  stm32l432xx_Vectors.o
-  080018B0-08001921  configurePLL                      114   4  Code  RX  STM32L432KC_RCC.o
-  08001922-08001923  TIM1_TRG_COM_IRQHandler             2   2  Code  RX  stm32l432xx_Vectors.o
-  08001924-080019A1  USART1_IRQHandler                 126   4  Code  RX  STM32L432KC_USART.o
-  080019A2-080019A3  TIM1_CC_IRQHandler                  2   2  Code  RX  stm32l432xx_Vectors.o
-  080019A4-080019A5  TIM2_IRQHandler                     2   2  Code  RX  stm32l432xx_Vectors.o
-  080019A6-080019A7  I2C1_EV_IRQHandler                  2   2  Code  RX  stm32l432xx_Vectors.o
-  080019A8-080019A9  I2C1_ER_IRQHandler                  2   2  Code  RX  stm32l432xx_Vectors.o
-  080019AA-080019AB  SPI1_IRQHandler                     2   2  Code  RX  stm32l432xx_Vectors.o
-  080019AC-080019AD  USART2_IRQHandler                   2   2  Code  RX  stm32l432xx_Vectors.o
-  080019AE-080019AF  EXTI15_10_IRQHandler                2   2  Code  RX  stm32l432xx_Vectors.o
-  080019B0-080019B1  RTC_Alarm_IRQHandler                2   2  Code  RX  stm32l432xx_Vectors.o
-  080019B2-080019B3  SPI3_IRQHandler                     2   2  Code  RX  stm32l432xx_Vectors.o
-  080019B4-080019B5  TIM6_DAC_IRQHandler                 2   2  Code  RX  stm32l432xx_Vectors.o
-  080019B6-080019B7  TIM7_IRQHandler                     2   2  Code  RX  stm32l432xx_Vectors.o
-  080019B8-080019B9  DMA2_Channel1_IRQHandler            2   2  Code  RX  stm32l432xx_Vectors.o
-  080019BA-080019BB  DMA2_Channel2_IRQHandler            2   2  Code  RX  stm32l432xx_Vectors.o
-  080019BC-080019BD  DMA2_Channel3_IRQHandler            2   2  Code  RX  stm32l432xx_Vectors.o
-  080019BE-080019BF  DMA2_Channel4_IRQHandler            2   2  Code  RX  stm32l432xx_Vectors.o
-  080019C0-080019C1  DMA2_Channel5_IRQHandler            2   2  Code  RX  stm32l432xx_Vectors.o
-  080019C2-080019C3  COMP_IRQHandler                     2   2  Code  RX  stm32l432xx_Vectors.o
-  080019C4-080019C5  LPTIM1_IRQHandler                   2   2  Code  RX  stm32l432xx_Vectors.o
-  080019C6-080019C7  LPTIM2_IRQHandler                   2   2  Code  RX  stm32l432xx_Vectors.o
-  080019C8-080019C9  USB_IRQHandler                      2   2  Code  RX  stm32l432xx_Vectors.o
-  080019CA-080019CB  DMA2_Channel6_IRQHandler            2   2  Code  RX  stm32l432xx_Vectors.o
-  080019CC-080019CD  DMA2_Channel7_IRQHandler            2   2  Code  RX  stm32l432xx_Vectors.o
-  080019CE-080019CF  LPUART1_IRQHandler                  2   2  Code  RX  stm32l432xx_Vectors.o
-  080019D0-080019D1  QUADSPI_IRQHandler                  2   2  Code  RX  stm32l432xx_Vectors.o
-  080019D2-080019D3  I2C3_EV_IRQHandler                  2   2  Code  RX  stm32l432xx_Vectors.o
-  080019D4-080019D5  I2C3_ER_IRQHandler                  2   2  Code  RX  stm32l432xx_Vectors.o
-  080019D6-080019D7  SAI1_IRQHandler                     2   2  Code  RX  stm32l432xx_Vectors.o
-  080019D8-080019D9  SWPMI1_IRQHandler                   2   2  Code  RX  stm32l432xx_Vectors.o
-  080019DA-080019DB  TSC_IRQHandler                      2   2  Code  RX  stm32l432xx_Vectors.o
-  080019DC-080019DD  RNG_IRQHandler                      2   2  Code  RX  stm32l432xx_Vectors.o
-  080019DE-080019DF  FPU_IRQHandler                      2   2  Code  RX  stm32l432xx_Vectors.o
-  080019E0-080019E1  CRS_IRQHandler                      2   2  Code  RX  stm32l432xx_Vectors.o
-  080019E2-080019F9  reset_handler                      24   2  Code  RX  STM32L4xx_Startup.o
-  080019FA-08001A04  [.rodata..L.str]                   11   1  Cnst  RO  lcd_ui.o
-  08001A05-08001A13  [.rodata..L.str.1]                 15   1  Cnst  RO  lcd_ui.o
-  08001A14-08001A17  [.init_array]                       4   4  ----  --  STM32L4xx_Startup.o
-  08001A18-08001A27  AHBPrescTable                      16   1  Cnst  RO  system_stm32l4xx.o
-  08001A28-08001A2B  lcdSetCursor.row_start              4   1  Cnst  RO  lcd.o
-  08001A2C-08001A3B  findBackpack.candidates            16   1  Cnst  RO  lcd.o
-  08001A3C-080020A7  shot_sound                      1 644   1  Cnst  RO  main.o
-  080020A8-08002D37  hit_sound                       3 216   1  Cnst  RO  main.o
-  08002D38-08002D5B  __SEGGER_init_ctors                36   4  Code  RX  SEGGER_crtinit.o (SEGGER_crtinit_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
-  08002D5C-08002D7F  __SEGGER_init_table__              36   4  Cnst  RO  [ Linker created ]
-  08002D80-08002D87  __SEGGER_init_data__                8   4  Cnst  RO  [ Linker created ]
-  08002D88-08002D99  __SEGGER_init_zero                 18   2  Code  RX  SEGGER_crtinit.o (SEGGER_crtinit_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
-  08002D9A-08002DAD  __SEGGER_init_copy                 20   2  Code  RX  SEGGER_crtinit.o (SEGGER_crtinit_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
-  08002DAE-0FFFFFFF  ( UNUSED .=.+134206034 )   134 206 034  
+  08000218-08000367  audioInit                         336   4  Code  RX  audio.o
+  08000368-08000397  dacSetNow                          48   4  Code  RX  audio.o
+  08000398-080003C3  __NVIC_EnableIRQ                   44   4  Code  RX  audio.o
+  080003C4-08000433  audioPlay                         112   4  Code  RX  audio.o
+  08000434-0800043F  audioBusy                          12   4  Code  RX  audio.o
+  08000440-08000553  audioTestTone                     276   4  Code  RX  audio.o
+  08000554-0800057B  DMA1_Channel4_IRQHandler           40   4  Code  RX  audio.o
+  0800057C-0800068F  fpgaInit                          276   4  Code  RX  fpga.o
+  08000690-080006BB  __NVIC_EnableIRQ                   44   4  Code  RX  fpga.o
+  080006BC-080006D3  csDelay                            24   4  Code  RX  fpga.o
+  080006D4-080006F3  fpgaSetArmed                       32   4  Code  RX  fpga.o
+  080006F4-08000757  writeArmed                        100   4  Code  RX  fpga.o
+  08000758-08000763  gameInit                           12   4  Code  RX  game.o
+  08000764-08000797  gameReset                          52   4  Code  RX  game.o
+  08000798-080007DF  gameStart                          72   4  Code  RX  game.o
+  080007E0-0800082B  gameTick                           76   4  Code  RX  game.o
+  0800082C-080008AF  gameHit                           132   4  Code  RX  game.o
+  080008B0-080008BB  gamePhase                          12   4  Code  RX  game.o
+  080008BC-080008C7  gameLives                          12   4  Code  RX  game.o
+  080008C8-080008D3  gameHits                           12   4  Code  RX  game.o
+  080008D4-080008DF  gamePlayer                         12   4  Code  RX  game.o
+  080008E0-080009B7  pinsInit                          216   4  Code  RX  imu.o
+  080009B8-080009FF  delayUs                            72   4  Code  RX  imu.o
+  08000A00-08000A37  i2cRecover                         56   4  Code  RX  imu.o
+  08000A38-08000A87  regWrite                           80   4  Code  RX  imu.o
+  08000A88-08000A93  imuLocked                          12   4  Code  RX  imu.o
+  08000A94-08000AAB  sdaHigh                            24   4  Code  RX  imu.o
+  08000AAC-08000AD3  i2cStop                            40   4  Code  RX  imu.o
+  08000AD4-08000AF3  sdaRead                            32   4  Code  RX  imu.o
+  08000AF4-08000B3B  lcdDelayUs                         72   4  Code  RX  lcd.o
+  08000B3C-08000B57  lcdDelayMs                         28   4  Code  RX  lcd.o
+  08000B58-08000B63  lcdLineStatus                      12   4  Code  RX  lcd.o
+  08000B64-08000B73  lcdClear                           16   4  Code  RX  lcd.o
+  08000B74-08000BA3  lcdSend                            48   4  Code  RX  lcd.o
+  08000BA4-08000BCF  lcdBacklight                       44   4  Code  RX  lcd.o
+  08000BD0-08000C27  openDrainPin                       88   4  Code  RX  lcd.o
+  08000C28-08000C47  sdaRead                            32   4  Code  RX  lcd.o
+  08000C48-08000C5F  sclLow                             24   4  Code  RX  lcd.o
+  08000C60-08000C77  sclHigh                            24   4  Code  RX  lcd.o
+  08000C78-08000CA3  i2cStart                           44   4  Code  RX  lcd.o
+  08000CA4-08000D1B  i2cWriteByte                      120   4  Code  RX  lcd.o
+  08000D1C-08000D43  i2cStop                            40   4  Code  RX  lcd.o
+  08000D44-08000D5B  sdaHigh                            24   4  Code  RX  lcd.o
+  08000D5C-08000D73  sdaLow                             24   4  Code  RX  lcd.o
+  08000D74-08000D9B  drawRest                           40   4  Code  RX  lcd_ui.o
+  08000D9C-08000DDF  printCentered                      68   4  Code  RX  lcd_ui.o
+  08000DE0-08000DEF  SysTick_Handler                    16   4  Code  RX  main.o
+  08000DF0-08000E3F  gpioEnable                         80   4  Code  RX  STM32L432KC_GPIO.o
+  08000E40-08000E4B  gpioPinToPort                      12   4  Code  RX  STM32L432KC_GPIO.o
+  08000E4C-08000E8B  gpioPortToBase                     64   4  Code  RX  STM32L432KC_GPIO.o
+  08000E8C-08000E9F  gpioPinToBase                      20   4  Code  RX  STM32L432KC_GPIO.o
+  08000EA0-08000F3F  pinMode                           160   4  Code  RX  STM32L432KC_GPIO.o
+  08000F40-08000F87  digitalWrite                       72   4  Code  RX  STM32L432KC_GPIO.o
+  08000F88-08000FB7  configureClock                     48   4  Code  RX  STM32L432KC_RCC.o
+  08000FB8-08001063  initSPI                           172   4  Code  RX  STM32L432KC_SPI.o
+  08001064-080010A7  spiSendReceive                     68   4  Code  RX  STM32L432KC_SPI.o
+  080010A8-080010D3  sendChar                           44   4  Code  RX  STM32L432KC_USART.o
+  080010D4-080010FF  sendString                         44   4  Code  RX  STM32L432KC_USART.o
+  08001100-08001127  uartEnableRxInterrupt              40   4  Code  RX  STM32L432KC_USART.o
+  08001128-08001153  __NVIC_EnableIRQ                   44   4  Code  RX  STM32L432KC_USART.o
+  08001154-08001167  webInit                            20   4  Code  RX  web.o
+  08001168-0800117B  _start                             20   4  Code  RX  SEGGER_THUMB_Startup.o
+  0800117C-080011A3  HardFault_Handler                  40   4  Code  RX  STM32L4xx_Startup.o
+  080011A4-0800151F  __SEGGER_RTL_vfprintf_int_nwp  
+                                                       892   4  Code  RX  __SEGGER_RTL_vfprintf_int_nwp.o (libc_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  08001520-0800157B  memcpy                             92   4  Code  RX  strasmops_arm.o (strops_unaligned_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0800157C-080015E3  __aeabi_memclr                    104   4  Code  RX  strasmops_arm.o (strops_unaligned_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  080015E4-080015EF  __SEGGER_RTL_c_locale              12   4  Cnst  RO  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  080015F0-0800160F  __SEGGER_RTL_codeset_ascii  
+                                                        32   4  Cnst  RO  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  08001610-08001667  __SEGGER_RTL_c_locale_data  
+                                                        88   4  Cnst  RO  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  08001668-080017D9  SystemCoreClockUpdate             370   4  Code  RX  system_stm32l4xx.o
+  080017DA-080017DB  NMI_Handler                         2   2  Code  RX  stm32l432xx_Vectors.o
+  080017DC-08001819  __NVIC_SetPriority                 62   4  Code  RX  audio.o
+  0800181A-0800181B  MemManage_Handler                   2   2  Code  RX  stm32l432xx_Vectors.o
+  0800181C-08001865  stopPlayback                       74   4  Code  RX  audio.o
+  08001866-08001867  BusFault_Handler                    2   2  Code  RX  stm32l432xx_Vectors.o
+  08001868-08001869  audioService                        2   4  Code  RX  audio.o
+  0800186A-0800186B  UsageFault_Handler                  2   2  Code  RX  stm32l432xx_Vectors.o
+  0800186C-080018A9  __NVIC_SetPriority                 62   4  Code  RX  fpga.o
+  080018AA-080018AB  SVC_Handler                         2   2  Code  RX  stm32l432xx_Vectors.o
+  080018AC-080018D5  EXTI9_5_IRQHandler                 42   4  Code  RX  fpga.o
+  080018D6-080018D7  DebugMon_Handler                    2   2  Code  RX  stm32l432xx_Vectors.o
+  080018D8-080018FD  EXTI0_IRQHandler                   38   4  Code  RX  fpga.o
+  080018FE-080018FF  PendSV_Handler                      2   2  Code  RX  stm32l432xx_Vectors.o
+  08001900-08001929  fpgaHitPending                     42   4  Code  RX  fpga.o
+  0800192A-0800192B  WWDG_IRQHandler                     2   2  Code  RX  stm32l432xx_Vectors.o
+  0800192C-08001955  fpgaFirePending                    42   4  Code  RX  fpga.o
+  08001956-08001957  PVD_PVM_IRQHandler                  2   2  Code  RX  stm32l432xx_Vectors.o
+  08001958-0800198D  fpgaReadStatus                     54   4  Code  RX  fpga.o
+  0800198E-0800198F  TAMP_STAMP_IRQHandler               2   2  Code  RX  stm32l432xx_Vectors.o
+  08001990-080019C5  fpgaSetMotionLock                  54   4  Code  RX  fpga.o
+  080019C6-080019C7  RTC_WKUP_IRQHandler                 2   2  Code  RX  stm32l432xx_Vectors.o
+  080019C8-080019E5  readPlayer                         30   4  Code  RX  game.o
+  080019E6-080019E7  FLASH_IRQHandler                    2   2  Code  RX  stm32l432xx_Vectors.o
+  080019E8-08001A31  gameElapsedMs                      74   4  Code  RX  game.o
+  08001A32-08001A33  RCC_IRQHandler                      2   2  Code  RX  stm32l432xx_Vectors.o
+  08001A34-08001BB9  imuInit                           390   4  Code  RX  imu.o
+  08001BBA-08001BBB  EXTI1_IRQHandler                    2   2  Code  RX  stm32l432xx_Vectors.o
+  08001BBC-08001BE9  delayInit                          46   4  Code  RX  imu.o
+  08001BEA-08001BEB  EXTI2_IRQHandler                    2   2  Code  RX  stm32l432xx_Vectors.o
+  08001BEC-08001CC9  i2cScan                           222   4  Code  RX  imu.o
+  08001CCA-08001CCB  EXTI3_IRQHandler                    2   2  Code  RX  stm32l432xx_Vectors.o
+  08001CCC-08001D4D  regRead                           130   4  Code  RX  imu.o
+  08001D4E-08001D4F  EXTI4_IRQHandler                    2   2  Code  RX  stm32l432xx_Vectors.o
+  08001D50-0800204D  imuService                        766   4  Code  RX  imu.o
+  0800204E-0800204F  DMA1_Channel1_IRQHandler            2   2  Code  RX  stm32l432xx_Vectors.o
+  08002050-080020A9  isqrt32                            90   4  Code  RX  imu.o
+  080020AA-080020AB  DMA1_Channel2_IRQHandler            2   2  Code  RX  stm32l432xx_Vectors.o
+  080020AC-080020C5  sclLow                             26   4  Code  RX  imu.o
+  080020C6-080020C7  DMA1_Channel3_IRQHandler            2   2  Code  RX  stm32l432xx_Vectors.o
+  080020C8-08002129  sclHigh                            98   4  Code  RX  imu.o
+  0800212A-0800212B  DMA1_Channel5_IRQHandler            2   2  Code  RX  stm32l432xx_Vectors.o
+  0800212C-08002145  sdaLow                             26   4  Code  RX  imu.o
+  08002146-08002147  DMA1_Channel6_IRQHandler            2   2  Code  RX  stm32l432xx_Vectors.o
+  08002148-0800216D  i2cStart                           38   4  Code  RX  imu.o
+  0800216E-0800216F  DMA1_Channel7_IRQHandler            2   2  Code  RX  stm32l432xx_Vectors.o
+  08002170-080021E1  i2cWriteByte                      114   4  Code  RX  imu.o
+  080021E2-080021E3  ADC1_IRQHandler                     2   2  Code  RX  stm32l432xx_Vectors.o
+  080021E4-08002261  i2cReadByte                       126   4  Code  RX  imu.o
+  08002262-08002263  CAN1_TX_IRQHandler                  2   2  Code  RX  stm32l432xx_Vectors.o
+  08002264-080023E1  lcdInit                           382   4  Code  RX  lcd.o
+  080023E2-080023E3  CAN1_RX0_IRQHandler                 2   2  Code  RX  stm32l432xx_Vectors.o
+  080023E4-08002411  dwtInit                            46   4  Code  RX  lcd.o
+  08002412-08002413  CAN1_RX1_IRQHandler                 2   2  Code  RX  stm32l432xx_Vectors.o
+  08002414-080024D1  i2cPinsInit                       190   4  Code  RX  lcd.o
+  080024D2-080024D3  CAN1_SCE_IRQHandler                 2   2  Code  RX  stm32l432xx_Vectors.o
+  080024D4-0800251D  findBackpack                       74   4  Code  RX  lcd.o
+  0800251E-0800251F  TIM1_BRK_TIM15_IRQHandler           2   2  Code  RX  stm32l432xx_Vectors.o
+  08002520-08002555  pcfWrite                           54   4  Code  RX  lcd.o
+  08002556-08002557  TIM1_UP_TIM16_IRQHandler            2   2  Code  RX  stm32l432xx_Vectors.o
+  08002558-080025B5  lcdWriteNibble                     94   4  Code  RX  lcd.o
+  080025B6-080025B7  TIM1_TRG_COM_IRQHandler             2   2  Code  RX  stm32l432xx_Vectors.o
+  080025B8-080025CD  lcdCommand                         22   4  Code  RX  lcd.o
+  080025CE-080025CF  TIM1_CC_IRQHandler                  2   2  Code  RX  stm32l432xx_Vectors.o
+  080025D0-08002619  lcdSetCursor                       74   4  Code  RX  lcd.o
+  0800261A-0800261B  TIM2_IRQHandler                     2   2  Code  RX  stm32l432xx_Vectors.o
+  0800261C-08002631  lcdPutc                            22   4  Code  RX  lcd.o
+  08002632-08002633  I2C1_EV_IRQHandler                  2   2  Code  RX  stm32l432xx_Vectors.o
+  08002634-08002651  lcdPrint                           30   4  Code  RX  lcd.o
+  08002652-08002653  I2C1_ER_IRQHandler                  2   2  Code  RX  stm32l432xx_Vectors.o
+  08002654-08002685  lcdUiInit                          50   4  Code  RX  lcd_ui.o
+  08002686-08002687  SPI1_IRQHandler                     2   2  Code  RX  stm32l432xx_Vectors.o
+  08002688-080026D1  copyLine                           74   4  Code  RX  lcd_ui.o
+  080026D2-080026D3  USART2_IRQHandler                   2   2  Code  RX  stm32l432xx_Vectors.o
+  080026D4-08002729  lcdUiHit                           86   4  Code  RX  lcd_ui.o
+  0800272A-0800272B  EXTI15_10_IRQHandler                2   2  Code  RX  stm32l432xx_Vectors.o
+  0800272C-080028A1  lcdUiService                      374   4  Code  RX  lcd_ui.o
+  080028A2-080028A3  RTC_Alarm_IRQHandler                2   2  Code  RX  stm32l432xx_Vectors.o
+  080028A4-08002AAD  main                              522   4  Code  RX  main.o
+  08002AAE-08002AAF  SPI3_IRQHandler                     2   2  Code  RX  stm32l432xx_Vectors.o
+  08002AB0-08002AFD  SysTick_Config                     78   4  Code  RX  main.o
+  08002AFE-08002AFF  TIM6_DAC_IRQHandler                 2   2  Code  RX  stm32l432xx_Vectors.o
+  08002B00-08002B3D  __NVIC_SetPriority                 62   4  Code  RX  main.o
+  08002B3E-08002B3F  TIM7_IRQHandler                     2   2  Code  RX  stm32l432xx_Vectors.o
+  08002B40-08002B59  configureFlash                     26   4  Code  RX  STM32L432KC_FLASH.o
+  08002B5A-08002B5B  DMA2_Channel1_IRQHandler            2   2  Code  RX  stm32l432xx_Vectors.o
+  08002B5C-08002B69  gpioPinOffset                      14   4  Code  RX  STM32L432KC_GPIO.o
+  08002B6A-08002B6B  DMA2_Channel2_IRQHandler            2   2  Code  RX  stm32l432xx_Vectors.o
+  08002B6C-08002B91  digitalRead                        38   4  Code  RX  STM32L432KC_GPIO.o
+  08002B92-08002B93  DMA2_Channel3_IRQHandler            2   2  Code  RX  stm32l432xx_Vectors.o
+  08002B94-08002BFD  pinResistor                       106   4  Code  RX  STM32L432KC_GPIO.o
+  08002BFE-08002BFF  DMA2_Channel4_IRQHandler            2   2  Code  RX  stm32l432xx_Vectors.o
+  08002C00-08002C71  configurePLL                      114   4  Code  RX  STM32L432KC_RCC.o
+  08002C72-08002C73  DMA2_Channel5_IRQHandler            2   2  Code  RX  stm32l432xx_Vectors.o
+  08002C74-08002CA9  id2Port                            54   4  Code  RX  STM32L432KC_USART.o
+  08002CAA-08002CAB  COMP_IRQHandler                     2   2  Code  RX  stm32l432xx_Vectors.o
+  08002CAC-08002E11  initUSART                         358   4  Code  RX  STM32L432KC_USART.o
+  08002E12-08002E13  LPTIM1_IRQHandler                   2   2  Code  RX  stm32l432xx_Vectors.o
+  08002E14-08002E51  __NVIC_SetPriority                 62   4  Code  RX  STM32L432KC_USART.o
+  08002E52-08002E53  LPTIM2_IRQHandler                   2   2  Code  RX  stm32l432xx_Vectors.o
+  08002E54-08002ED1  USART1_IRQHandler                 126   4  Code  RX  STM32L432KC_USART.o
+  08002ED2-08002ED3  USB_IRQHandler                      2   2  Code  RX  stm32l432xx_Vectors.o
+  08002ED4-08002FCD  uartReadLine                      250   4  Code  RX  STM32L432KC_USART.o
+  08002FCE-08002FCF  DMA2_Channel6_IRQHandler            2   2  Code  RX  stm32l432xx_Vectors.o
+  08002FD0-08003069  webService                        154   4  Code  RX  web.o
+  0800306A-0800306B  DMA2_Channel7_IRQHandler            2   2  Code  RX  stm32l432xx_Vectors.o
+  0800306C-08003141  sendStatus                        214   4  Code  RX  web.o
+  08003142-08003143  LPUART1_IRQHandler                  2   2  Code  RX  stm32l432xx_Vectors.o
+  08003144-080031A5  appendNumber                       98   4  Code  RX  web.o
+  080031A6-080031A7  QUADSPI_IRQHandler                  2   2  Code  RX  stm32l432xx_Vectors.o
+  080031A8-080031D5  __aeabi_ldivmod                    46   4  Code  RX  intasmops_arm.o (libc_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  080031D6-080031D7  I2C3_EV_IRQHandler                  2   2  Code  RX  stm32l432xx_Vectors.o
+  080031D8-08003305  __aeabi_uldivmod                  302   4  Code  RX  intasmops_arm.o (libc_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  08003306-08003307  I2C3_ER_IRQHandler                  2   2  Code  RX  stm32l432xx_Vectors.o
+  08003308-0800336D  strcmp                            102   4  Code  RX  strasmops_arm.o (strops_unaligned_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0800336E-0800336F  SAI1_IRQHandler                     2   2  Code  RX  stm32l432xx_Vectors.o
+  08003370-0800339D  strcpy                             46   4  Code  RX  strasmops_arm.o (strops_unaligned_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0800339E-0800339F  SWPMI1_IRQHandler                   2   2  Code  RX  stm32l432xx_Vectors.o
+  080033A0-080033A1  TSC_IRQHandler                      2   2  Code  RX  stm32l432xx_Vectors.o
+  080033A2-080033A3  RNG_IRQHandler                      2   2  Code  RX  stm32l432xx_Vectors.o
+  080033A4-080033A5  FPU_IRQHandler                      2   2  Code  RX  stm32l432xx_Vectors.o
+  080033A6-080033A7  CRS_IRQHandler                      2   2  Code  RX  stm32l432xx_Vectors.o
+  080033A8-080033D5  fwrite                             46   2  Code  RX  fileops.o (libc_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  080033D6-080033EF  __SEGGER_RTL_prin_flush            26   2  Code  RX  prinops.o (libc_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  080033F0-080033F9  __SEGGER_RTL_stream_write          10   2  Code  RX  prinops.o (libc_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  080033FA-080033FF  __SEGGER_RTL_X_file_write           6   2  Code  RX  prinops_rtt.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  08003400-08003415  _GetAvailWriteSpace                22   2  Code  RX  SEGGER_RTT.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  08003416-08003457  _WriteNoCheck                      66   2  Code  RX  SEGGER_RTT.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  08003458-080034B1  _WriteBlocking                     90   2  Code  RX  SEGGER_RTT.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  080034B2-080034E7  SEGGER_RTT_Write                   54   2  Code  RX  SEGGER_RTT.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  080034E8-08003519  __SEGGER_RTL_ascii_mbtowc          50   2  Code  RX  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0800351A-08003527  __SEGGER_RTL_ascii_wctomb          14   2  Code  RX  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  08003528-0800353F  reset_handler                      24   2  Code  RX  STM32L4xx_Startup.o
+  08003540-080035C3  __SEGGER_RTL_putc                 132   2  Code  RX  prinops.o (libc_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  080035C4-080035DF  vfprintf                           28   2  Code  RX  prinops.o (libc_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  080035E0-08003647  vfprintf_l                        104   2  Code  RX  prinops.o (libc_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  08003648-08003673  printf                             44   2  Code  RX  prinops.o (libc_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  08003674-080036AB  __SEGGER_RTL_X_file_stat           56   2  Code  RX  prinops_rtt.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  080036AC-080036AF  __SEGGER_RTL_X_file_bufsize  
+                                                         4   2  Code  RX  prinops_rtt.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  080036B0-08003713  _DoInit                           100   2  Code  RX  SEGGER_RTT.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  08003714-0800376B  SEGGER_RTT_WriteNoLock             88   2  Code  RX  SEGGER_RTT.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0800376C-08003797  strlen                             44   2  Code  RX  strops.o (strops_unaligned_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  08003798-080037CF  strstr                             56   2  Code  RX  strops.o (strops_unaligned_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  080037D0-080037E7  __SEGGER_RTL_current_locale  
+                                                        24   2  Code  RX  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  080037E8-08003807  __SEGGER_RTL_ascii_isctype  
+                                                        32   2  Code  RX  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  08003808-08003813  __SEGGER_RTL_ascii_toupper  
+                                                        12   2  Code  RX  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  08003814-0800381F  __SEGGER_RTL_ascii_tolower  
+                                                        12   2  Code  RX  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  08003820-0800383F  __SEGGER_RTL_ascii_iswctype  
+                                                        32   2  Code  RX  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  08003840-0800384B  __SEGGER_RTL_ascii_towupper  
+                                                        12   2  Code  RX  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0800384C-08003857  __SEGGER_RTL_ascii_towlower  
+                                                        12   2  Code  RX  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  08003858-08003882  [.rodata..L.str.4]                 43   1  Cnst  RO  imu.o
+  08003883-08003895  [.rodata..L.str.7]                 19   1  Cnst  RO  imu.o
+  08003896-080038A0  [.rodata..L.str]                   11   1  Cnst  RO  lcd_ui.o
+  080038A1-080038F7  __SEGGER_RTL_c_locale_month_names  
+                                                        87   1  Cnst  RO  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  080038F8-080038FE  __SEGGER_RTL_c_locale_am_pm_indicator  
+                                                         7   1  Cnst  RO  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  080038FF-0800390D  __SEGGER_RTL_c_locale_date_time_format  
+                                                        15   1  Cnst  RO  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0800390E-0800392F  [.rodata..L.str.1]                 34   1  Cnst  RO  imu.o
+  08003930-08003945  [.rodata..L.str.2]                 22   1  Cnst  RO  imu.o
+  08003946-08003977  [.rodata..L.str.5]                 50   1  Cnst  RO  imu.o
+  08003978-0800397D  [.rodata..L.str]                    6   1  Cnst  RO  web.o
+  0800397E-08003983  [.rodata..L.str.1]                  6   1  Cnst  RO  web.o
+  08003984-08003989  [.rodata..L.str.2]                  6   1  Cnst  RO  web.o
+  0800398A-0800398F  [.rodata..L.str.3]                  6   1  Cnst  RO  web.o
+  08003990-080039C9  __SEGGER_RTL_c_locale_day_names  
+                                                        58   1  Cnst  RO  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  080039CA-080039CB  [.rodata.libc..L.str]               2   1  Cnst  RO  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  080039CC-080039CD  __SEGGER_RTL_data_utf8_period  
+                                                         2   1  Cnst  RO  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  080039CE-080039E2  [.rodata..L.str]                   21   1  Cnst  RO  imu.o
+  080039E3-08003A0B  [.rodata..L.str.8]                 41   1  Cnst  RO  imu.o
+  08003A0C-08003A0C  [.rodata..L.str.9]                  1   1  Cnst  RO  imu.o
+  08003A0D-08003A49  [.rodata..L.str.10]                61   1  Cnst  RO  imu.o
+  08003A4A-08003A62  [.rodata..L.str.4]                 25   1  Cnst  RO  web.o
+  08003A63-08003A73  _DoInit._aInitStr                  17   1  Cnst  RO  SEGGER_RTT.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  08003A74-08003A7C  [.rodata.libc..L.str]               9   1  Cnst  RO  SEGGER_RTT.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  08003A7D-08003A85  __SEGGER_RTL_c_locale_date_format  
+                                                         9   1  Cnst  RO  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  08003A86-08003A8E  __SEGGER_RTL_c_locale_time_format  
+                                                         9   1  Cnst  RO  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  08003A8F-08003AAB  __SEGGER_RTL_c_locale_abbrev_day_names  
+                                                        29   1  Cnst  RO  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  08003AAC-08003ADC  __SEGGER_RTL_c_locale_abbrev_month_names  
+                                                        49   1  Cnst  RO  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  08003ADD-08003ADD  __SEGGER_RTL_data_empty_string  
+                                                         1   1  Cnst  RO  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  08003ADE-08003AEA  __SEGGER_RTL_ascii_ctype_mask  
+                                                        13   1  Cnst  RO  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  08003AEB-08003AEB  ( UNUSED .=.+1 )                    1   -  ----  -   -
+  08003AEC-08003AEF  [.init_array]                       4   4  ----  --  STM32L4xx_Startup.o
+  08003AF0-08003AFF  AHBPrescTable                      16   1  Cnst  RO  system_stm32l4xx.o
+  08003B00-08003B37  [.rodata..L.str.3]                 56   1  Cnst  RO  imu.o
+  08003B38-08003B57  [.rodata..L.str.6]                 32   1  Cnst  RO  imu.o
+  08003B58-08003B5B  lcdSetCursor.row_start              4   1  Cnst  RO  lcd.o
+  08003B5C-08003B6B  findBackpack.candidates            16   1  Cnst  RO  lcd.o
+  08003B6C-080041D7  shot_sound                      1 644   1  Cnst  RO  main.o
+  080041D8-08004E67  hit_sound                       3 216   1  Cnst  RO  main.o
+  08004E68-080087F7  webpage                        14 736   1  Cnst  RO  web.o
+  080087F8-080087FF  [.rodata..L.str.5]                  8   1  Cnst  RO  web.o
+  08008800-0800880F  __SEGGER_RTL_hex_uc                16   1  Cnst  RO  prinops.o (libc_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  08008810-0800881F  __SEGGER_RTL_hex_lc                16   1  Cnst  RO  prinops.o (libc_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  08008820-0800889F  __SEGGER_RTL_ascii_ctype_map  
+                                                       128   1  Cnst  RO  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  080088A0-080088C3  __SEGGER_init_ctors                36   4  Code  RX  SEGGER_crtinit.o (SEGGER_crtinit_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  080088C4-080088F7  __SEGGER_init_table__              52   4  Cnst  RO  [ Linker created ]
+  080088F8-0800892F  __SEGGER_init_data__               56   4  Cnst  RO  [ Linker created ]
+  08008930-08008941  __SEGGER_init_zero                 18   2  Code  RX  SEGGER_crtinit.o (SEGGER_crtinit_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  08008942-08008955  __SEGGER_init_copy                 20   2  Code  RX  SEGGER_crtinit.o (SEGGER_crtinit_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  08008956-0800897D  __SEGGER_init_zpak                 40   2  Code  RX  SEGGER_crtinit.o (SEGGER_crtinit_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0800897E-0FFFFFFF  ( UNUSED .=.+134182530 )   134 182 530  
                                                              -  ----  -   -
-  10000000-10000003  step                                4   4  Zero  ZI  lcd_ui.o
-  10000004-10000007  sda_port                            4   4  Zero  ZI  lcd.o
-  10000008-1000000B  sda_bit                             4   4  Zero  ZI  lcd.o
-  1000000C-1000000F  scl_port                            4   4  Zero  ZI  lcd.o
-  10000010-10000013  scl_bit                             4   4  Zero  ZI  lcd.o
-  10000014-10000017  rx_tail                             4   4  Zero  ZI  STM32L432KC_USART.o
-  10000018-1000001B  rx_head                             4   4  Zero  ZI  STM32L432KC_USART.o
-  1000001C-1000001F  playing                             4   4  Zero  ZI  audio.o
-  10000020-10000023  next_ms                             4   4  Zero  ZI  lcd_ui.o
-  10000024-10000027  ms_ticks                            4   4  Zero  ZI  main.o
-  10000028-1000002B  lcd_swapped                         4   4  Zero  ZI  lcd.o
-  1000002C-1000002F  hit_edge                            4   4  Zero  ZI  fpga.o
-  10000030-10000033  fire_edge                           4   4  Zero  ZI  fpga.o
-  10000034-100000B3  rx_buf                            128   1  Zero  ZI  STM32L432KC_USART.o
-  100000B4-100000B4  state                               1   1  Zero  ZI  lcd_ui.o
-  100000B5-100000B5  lcd_lines                           1   1  Zero  ZI  lcd.o
-  100000B6-100000B6  lcd_addr                            1   1  Zero  ZI  lcd.o
-  100000B7-100000B7  lcd_bl                              1   1  Init  RW  lcd.o
-  100000B8-100000BB  SystemCoreClock                     4   4  Init  RW  system_stm32l4xx.o
-  100000BC-2000B7FF  ( UNUSED .=.+268482372 )   268 482 372  
+  10000000-10000257  swing_buf                         600   4  Zero  ZI  imu.o
+  10000258-100002FF  _SEGGER_RTT                       168   4  Zero  ZI  SEGGER_RTT.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  10000300-1000030B  swing_sum                          12   4  Zero  ZI  imu.o
+  1000030C-1000030F  yaw_mdeg                            4   4  Zero  ZI  imu.o
+  10000310-10000313  uart                                4   4  Zero  ZI  web.o
+  10000314-10000317  swing_idx                           4   4  Zero  ZI  imu.o
+  10000318-1000031B  step                                4   4  Zero  ZI  lcd_ui.o
+  1000031C-1000031F  sda_port                            4   4  Zero  ZI  imu.o
+  10000320-10000323  sda_port                            4   4  Zero  ZI  lcd.o
+  10000324-10000327  sda_mask                            4   4  Zero  ZI  imu.o
+  10000328-1000032B  sda_bit                             4   4  Zero  ZI  lcd.o
+  1000032C-1000032F  scl_port                            4   4  Zero  ZI  imu.o
+  10000330-10000333  scl_port                            4   4  Zero  ZI  lcd.o
+  10000334-10000337  scl_mask                            4   4  Zero  ZI  imu.o
+  10000338-1000033B  scl_bit                             4   4  Zero  ZI  lcd.o
+  1000033C-1000033F  rx_tail                             4   4  Zero  ZI  STM32L432KC_USART.o
+  10000340-10000343  rx_line_len                         4   4  Zero  ZI  STM32L432KC_USART.o
+  10000344-10000347  rx_head                             4   4  Zero  ZI  STM32L432KC_USART.o
+  10000348-1000034B  present                             4   4  Zero  ZI  imu.o
+  1000034C-1000034F  playing                             4   4  Zero  ZI  audio.o
+  10000350-10000353  phase_start_ms                      4   4  Zero  ZI  game.o
+  10000354-10000357  next_ms                             4   4  Zero  ZI  lcd_ui.o
+  10000358-1000035B  ms_ticks                            4   4  Zero  ZI  main.o
+  1000035C-1000035F  motion_lock                         4   4  Zero  ZI  fpga.o
+  10000360-10000363  locked                              4   4  Zero  ZI  imu.o
+  10000364-10000367  __SEGGER_RTL_stdout_file            4   4  Zero  ZI  prinops_rtt.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  10000368-1000036B  __SEGGER_RTL_stdin_file             4   4  Zero  ZI  prinops_rtt.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  1000036C-1000036F  __SEGGER_RTL_stderr_file            4   4  Zero  ZI  prinops_rtt.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  10000370-10000373  __SEGGER_RTL_locale_ptr             4   4  Zero  ZI  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  10000374-10000377  lcd_swapped                         4   4  Zero  ZI  lcd.o
+  10000378-1000037B  last_sample_ms                      4   4  Zero  ZI  imu.o
+  1000037C-1000037F  last_poll_ms                        4   4  Zero  ZI  imu.o
+  10000380-10000383  hits                                4   4  Zero  ZI  game.o
+  10000384-10000387  hit_edge                            4   4  Zero  ZI  fpga.o
+  10000388-1000038B  have_sample                         4   4  Zero  ZI  imu.o
+  1000038C-1000038F  fire_edge                           4   4  Zero  ZI  fpga.o
+  10000390-10000393  final_ms                            4   4  Zero  ZI  game.o
+  10000394-10000397  calm_since_ms                       4   4  Zero  ZI  imu.o
+  10000398-1000039D  acc                                 6   2  Zero  ZI  imu.o
+  1000039E-1000039F  rate                                2   2  Zero  ZI  imu.o
+  100003A0-1000079F  _acUpBuffer                     1 024   1  Zero  ZI  SEGGER_RTT.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  100007A0-1000081F  rx_buf                            128   1  Zero  ZI  STM32L432KC_USART.o
+  10000820-1000085F  rx_line                            64   1  Zero  ZI  STM32L432KC_USART.o
+  10000860-10000870  alert                              17   1  Zero  ZI  lcd_ui.o
+  10000871-10000880  _acDownBuffer                      16   1  Zero  ZI  SEGGER_RTT.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  10000881-10000881  state                               1   1  Zero  ZI  lcd_ui.o
+  10000882-10000882  phase                               1   1  Zero  ZI  game.o
+  10000883-10000883  lcd_lines                           1   1  Zero  ZI  lcd.o
+  10000884-10000884  lcd_addr                            1   1  Zero  ZI  lcd.o
+  10000885-10000885  lcd_bl                              1   1  Init  RW  lcd.o
+  10000886-10000887  ( UNUSED .=.+2 )                    2   -  ----  -   -
+  10000888-1000089B  __SEGGER_RTL_global_locale  
+                                                        20   4  Init  RW  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  1000089C-1000089F  player                              4   4  Init  RW  game.o
+  100008A0-100008A3  lives                               4   4  Init  RW  game.o
+  100008A4-100008A7  stdout                              4   4  Init  RW  prinops_rtt.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  100008A8-100008AB  stdin                               4   4  Init  RW  prinops_rtt.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  100008AC-100008AF  stderr                              4   4  Init  RW  prinops_rtt.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  100008B0-100008B3  game_armed                          4   4  Init  RW  fpga.o
+  100008B4-100008B7  SystemCoreClock                     4   4  Init  RW  system_stm32l4xx.o
+  100008B8-100008D9  rest                               34   1  Init  RW  lcd_ui.o
+  100008DA-2000B7FF  ( UNUSED .=.+268480294 )   268 480 294  
                                                              -  ----  -   -
   2000B800-2000BFFF  [.bss.block.stack]              2 048   8  None  ZI  [ Linker created ]
 
@@ -274,372 +489,669 @@ Function symbols by name:
 
   Symbol name                   Address        Size  Align  Type  Bd  Object File
   -------------------------  ----------  ----------  -----  ----  --  -----------
-  ADC1_IRQHandler            0x0800175F                  2  Code  Wk  stm32l432xx_Vectors.o
-  BusFault_Handler           0x08000E17                  2  Code  Wk  stm32l432xx_Vectors.o
-  CAN1_RX0_IRQHandler        0x080017EF                  2  Code  Wk  stm32l432xx_Vectors.o
-  CAN1_RX1_IRQHandler        0x0800180B                  2  Code  Wk  stm32l432xx_Vectors.o
-  CAN1_SCE_IRQHandler        0x0800181B                  2  Code  Wk  stm32l432xx_Vectors.o
-  CAN1_TX_IRQHandler         0x080017AF                  2  Code  Wk  stm32l432xx_Vectors.o
-  COMP_IRQHandler            0x080019C3                  2  Code  Wk  stm32l432xx_Vectors.o
-  CRS_IRQHandler             0x080019E1                  2  Code  Wk  stm32l432xx_Vectors.o
-  DMA1_Channel1_IRQHandler   0x080014AF                  2  Code  Wk  stm32l432xx_Vectors.o
-  DMA1_Channel2_IRQHandler   0x080014FB                  2  Code  Wk  stm32l432xx_Vectors.o
-  DMA1_Channel3_IRQHandler   0x08001513                  2  Code  Wk  stm32l432xx_Vectors.o
-  DMA1_Channel4_IRQHandler   0x08000455          40      4  Code  Gb  audio.o
-  DMA1_Channel5_IRQHandler   0x08001533                  2  Code  Wk  stm32l432xx_Vectors.o
-  DMA1_Channel6_IRQHandler   0x08001567                  2  Code  Wk  stm32l432xx_Vectors.o
-  DMA1_Channel7_IRQHandler   0x080015AB                  2  Code  Wk  stm32l432xx_Vectors.o
-  DMA2_Channel1_IRQHandler   0x080019B9                  2  Code  Wk  stm32l432xx_Vectors.o
-  DMA2_Channel2_IRQHandler   0x080019BB                  2  Code  Wk  stm32l432xx_Vectors.o
-  DMA2_Channel3_IRQHandler   0x080019BD                  2  Code  Wk  stm32l432xx_Vectors.o
-  DMA2_Channel4_IRQHandler   0x080019BF                  2  Code  Wk  stm32l432xx_Vectors.o
-  DMA2_Channel5_IRQHandler   0x080019C1                  2  Code  Wk  stm32l432xx_Vectors.o
-  DMA2_Channel6_IRQHandler   0x080019CB                  2  Code  Wk  stm32l432xx_Vectors.o
-  DMA2_Channel7_IRQHandler   0x080019CD                  2  Code  Wk  stm32l432xx_Vectors.o
-  DebugMon_Handler           0x08001057                  2  Code  Wk  stm32l432xx_Vectors.o
-  EXTI0_IRQHandler           0x080010C5          38      4  Code  Gb  fpga.o
-  EXTI15_10_IRQHandler       0x080019AF                  2  Code  Wk  stm32l432xx_Vectors.o
-  EXTI1_IRQHandler           0x080013B3                  2  Code  Wk  stm32l432xx_Vectors.o
-  EXTI2_IRQHandler           0x080013FF                  2  Code  Wk  stm32l432xx_Vectors.o
-  EXTI3_IRQHandler           0x08001437                  2  Code  Wk  stm32l432xx_Vectors.o
-  EXTI4_IRQHandler           0x08001497                  2  Code  Wk  stm32l432xx_Vectors.o
-  EXTI9_5_IRQHandler         0x08001099          42      4  Code  Gb  fpga.o
-  FLASH_IRQHandler           0x080012C3                  2  Code  Wk  stm32l432xx_Vectors.o
-  FPU_IRQHandler             0x080019DF                  2  Code  Wk  stm32l432xx_Vectors.o
-  HardFault_Handler          0x08000BF1                  4  Code  Wk  STM32L4xx_Startup.o
-  I2C1_ER_IRQHandler         0x080019A9                  2  Code  Wk  stm32l432xx_Vectors.o
-  I2C1_EV_IRQHandler         0x080019A7                  2  Code  Wk  stm32l432xx_Vectors.o
-  I2C3_ER_IRQHandler         0x080019D5                  2  Code  Wk  stm32l432xx_Vectors.o
-  I2C3_EV_IRQHandler         0x080019D3                  2  Code  Wk  stm32l432xx_Vectors.o
-  LPTIM1_IRQHandler          0x080019C5                  2  Code  Wk  stm32l432xx_Vectors.o
-  LPTIM2_IRQHandler          0x080019C7                  2  Code  Wk  stm32l432xx_Vectors.o
-  LPUART1_IRQHandler         0x080019CF                  2  Code  Wk  stm32l432xx_Vectors.o
-  MemManage_Handler          0x08000DCB                  2  Code  Wk  stm32l432xx_Vectors.o
-  NMI_Handler                0x08000D8B                  2  Code  Wk  stm32l432xx_Vectors.o
-  PVD_PVM_IRQHandler         0x080010EB                  2  Code  Wk  stm32l432xx_Vectors.o
-  PendSV_Handler             0x08001097                  2  Code  Wk  stm32l432xx_Vectors.o
-  QUADSPI_IRQHandler         0x080019D1                  2  Code  Wk  stm32l432xx_Vectors.o
-  RCC_IRQHandler             0x080012F3                  2  Code  Wk  stm32l432xx_Vectors.o
-  RNG_IRQHandler             0x080019DD                  2  Code  Wk  stm32l432xx_Vectors.o
-  RTC_Alarm_IRQHandler       0x080019B1                  2  Code  Wk  stm32l432xx_Vectors.o
-  RTC_WKUP_IRQHandler        0x08001143                  2  Code  Wk  stm32l432xx_Vectors.o
-  Reset_Handler              0x080019E3                  2  Code  Gb  STM32L4xx_Startup.o
-  SAI1_IRQHandler            0x080019D7                  2  Code  Wk  stm32l432xx_Vectors.o
-  SPI1_IRQHandler            0x080019AB                  2  Code  Wk  stm32l432xx_Vectors.o
-  SPI3_IRQHandler            0x080019B3                  2  Code  Wk  stm32l432xx_Vectors.o
-  SVC_Handler                0x08000F2F                  2  Code  Wk  stm32l432xx_Vectors.o
-  SWPMI1_IRQHandler          0x080019D9                  2  Code  Wk  stm32l432xx_Vectors.o
-  SysTick_Config             0x08001761          78      4  Code  Lc  main.o
-  SysTick_Handler            0x08000915          16      4  Code  Gb  main.o
-  SystemCoreClockUpdate      0x08000C19         370      4  Code  Gb  system_stm32l4xx.o
+  ADC1_IRQHandler            0x080021E3                  2  Code  Wk  stm32l432xx_Vectors.o
+  BusFault_Handler           0x08001867                  2  Code  Wk  stm32l432xx_Vectors.o
+  CAN1_RX0_IRQHandler        0x080023E3                  2  Code  Wk  stm32l432xx_Vectors.o
+  CAN1_RX1_IRQHandler        0x08002413                  2  Code  Wk  stm32l432xx_Vectors.o
+  CAN1_SCE_IRQHandler        0x080024D3                  2  Code  Wk  stm32l432xx_Vectors.o
+  CAN1_TX_IRQHandler         0x08002263                  2  Code  Wk  stm32l432xx_Vectors.o
+  COMP_IRQHandler            0x08002CAB                  2  Code  Wk  stm32l432xx_Vectors.o
+  CRS_IRQHandler             0x080033A7                  2  Code  Wk  stm32l432xx_Vectors.o
+  DMA1_Channel1_IRQHandler   0x0800204F                  2  Code  Wk  stm32l432xx_Vectors.o
+  DMA1_Channel2_IRQHandler   0x080020AB                  2  Code  Wk  stm32l432xx_Vectors.o
+  DMA1_Channel3_IRQHandler   0x080020C7                  2  Code  Wk  stm32l432xx_Vectors.o
+  DMA1_Channel4_IRQHandler   0x08000555          40      4  Code  Gb  audio.o
+  DMA1_Channel5_IRQHandler   0x0800212B                  2  Code  Wk  stm32l432xx_Vectors.o
+  DMA1_Channel6_IRQHandler   0x08002147                  2  Code  Wk  stm32l432xx_Vectors.o
+  DMA1_Channel7_IRQHandler   0x0800216F                  2  Code  Wk  stm32l432xx_Vectors.o
+  DMA2_Channel1_IRQHandler   0x08002B5B                  2  Code  Wk  stm32l432xx_Vectors.o
+  DMA2_Channel2_IRQHandler   0x08002B6B                  2  Code  Wk  stm32l432xx_Vectors.o
+  DMA2_Channel3_IRQHandler   0x08002B93                  2  Code  Wk  stm32l432xx_Vectors.o
+  DMA2_Channel4_IRQHandler   0x08002BFF                  2  Code  Wk  stm32l432xx_Vectors.o
+  DMA2_Channel5_IRQHandler   0x08002C73                  2  Code  Wk  stm32l432xx_Vectors.o
+  DMA2_Channel6_IRQHandler   0x08002FCF                  2  Code  Wk  stm32l432xx_Vectors.o
+  DMA2_Channel7_IRQHandler   0x0800306B                  2  Code  Wk  stm32l432xx_Vectors.o
+  DebugMon_Handler           0x080018D7                  2  Code  Wk  stm32l432xx_Vectors.o
+  EXTI0_IRQHandler           0x080018D9          38      4  Code  Gb  fpga.o
+  EXTI15_10_IRQHandler       0x0800272B                  2  Code  Wk  stm32l432xx_Vectors.o
+  EXTI1_IRQHandler           0x08001BBB                  2  Code  Wk  stm32l432xx_Vectors.o
+  EXTI2_IRQHandler           0x08001BEB                  2  Code  Wk  stm32l432xx_Vectors.o
+  EXTI3_IRQHandler           0x08001CCB                  2  Code  Wk  stm32l432xx_Vectors.o
+  EXTI4_IRQHandler           0x08001D4F                  2  Code  Wk  stm32l432xx_Vectors.o
+  EXTI9_5_IRQHandler         0x080018AD          42      4  Code  Gb  fpga.o
+  FLASH_IRQHandler           0x080019E7                  2  Code  Wk  stm32l432xx_Vectors.o
+  FPU_IRQHandler             0x080033A5                  2  Code  Wk  stm32l432xx_Vectors.o
+  HardFault_Handler          0x0800117D                  4  Code  Wk  STM32L4xx_Startup.o
+  I2C1_ER_IRQHandler         0x08002653                  2  Code  Wk  stm32l432xx_Vectors.o
+  I2C1_EV_IRQHandler         0x08002633                  2  Code  Wk  stm32l432xx_Vectors.o
+  I2C3_ER_IRQHandler         0x08003307                  2  Code  Wk  stm32l432xx_Vectors.o
+  I2C3_EV_IRQHandler         0x080031D7                  2  Code  Wk  stm32l432xx_Vectors.o
+  LPTIM1_IRQHandler          0x08002E13                  2  Code  Wk  stm32l432xx_Vectors.o
+  LPTIM2_IRQHandler          0x08002E53                  2  Code  Wk  stm32l432xx_Vectors.o
+  LPUART1_IRQHandler         0x08003143                  2  Code  Wk  stm32l432xx_Vectors.o
+  MemManage_Handler          0x0800181B                  2  Code  Wk  stm32l432xx_Vectors.o
+  NMI_Handler                0x080017DB                  2  Code  Wk  stm32l432xx_Vectors.o
+  PVD_PVM_IRQHandler         0x08001957                  2  Code  Wk  stm32l432xx_Vectors.o
+  PendSV_Handler             0x080018FF                  2  Code  Wk  stm32l432xx_Vectors.o
+  QUADSPI_IRQHandler         0x080031A7                  2  Code  Wk  stm32l432xx_Vectors.o
+  RCC_IRQHandler             0x08001A33                  2  Code  Wk  stm32l432xx_Vectors.o
+  RNG_IRQHandler             0x080033A3                  2  Code  Wk  stm32l432xx_Vectors.o
+  RTC_Alarm_IRQHandler       0x080028A3                  2  Code  Wk  stm32l432xx_Vectors.o
+  RTC_WKUP_IRQHandler        0x080019C7                  2  Code  Wk  stm32l432xx_Vectors.o
+  Reset_Handler              0x08003529                  2  Code  Gb  STM32L4xx_Startup.o
+  SAI1_IRQHandler            0x0800336F                  2  Code  Wk  stm32l432xx_Vectors.o
+  SEGGER_RTT_Write           0x080034B3          54      2  Code  Gb  SEGGER_RTT.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  SEGGER_RTT_WriteNoLock     0x08003715          88      2  Code  Gb  SEGGER_RTT.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  SPI1_IRQHandler            0x08002687                  2  Code  Wk  stm32l432xx_Vectors.o
+  SPI3_IRQHandler            0x08002AAF                  2  Code  Wk  stm32l432xx_Vectors.o
+  SVC_Handler                0x080018AB                  2  Code  Wk  stm32l432xx_Vectors.o
+  SWPMI1_IRQHandler          0x0800339F                  2  Code  Wk  stm32l432xx_Vectors.o
+  SysTick_Config             0x08002AB1          78      4  Code  Lc  main.o
+  SysTick_Handler            0x08000DE1          16      4  Code  Gb  main.o
+  SystemCoreClockUpdate      0x08001669         370      4  Code  Gb  system_stm32l4xx.o
   SystemInit                 0x0800018D          92      4  Code  Gb  system_stm32l4xx.o
-  TAMP_STAMP_IRQHandler      0x08001117                  2  Code  Wk  stm32l432xx_Vectors.o
-  TIM1_BRK_TIM15_IRQHandler  0x08001843                  2  Code  Wk  stm32l432xx_Vectors.o
-  TIM1_CC_IRQHandler         0x080019A3                  2  Code  Wk  stm32l432xx_Vectors.o
-  TIM1_TRG_COM_IRQHandler    0x08001923                  2  Code  Wk  stm32l432xx_Vectors.o
-  TIM1_UP_TIM16_IRQHandler   0x080018AF                  2  Code  Wk  stm32l432xx_Vectors.o
-  TIM2_IRQHandler            0x080019A5                  2  Code  Wk  stm32l432xx_Vectors.o
-  TIM6_DAC_IRQHandler        0x080019B5                  2  Code  Wk  stm32l432xx_Vectors.o
-  TIM7_IRQHandler            0x080019B7                  2  Code  Wk  stm32l432xx_Vectors.o
-  TSC_IRQHandler             0x080019DB                  2  Code  Wk  stm32l432xx_Vectors.o
-  USART1_IRQHandler          0x08001925         126      4  Code  Gb  STM32L432KC_USART.o
-  USART2_IRQHandler          0x080019AD                  2  Code  Wk  stm32l432xx_Vectors.o
-  USB_IRQHandler             0x080019C9                  2  Code  Wk  stm32l432xx_Vectors.o
-  UsageFault_Handler         0x08000E1B                  2  Code  Wk  stm32l432xx_Vectors.o
-  WWDG_IRQHandler            0x080010C3                  2  Code  Wk  stm32l432xx_Vectors.o
-  __NVIC_EnableIRQ           0x080003AD          44      4  Code  Lc  audio.o
-  __NVIC_EnableIRQ           0x0800047D          44      4  Code  Lc  fpga.o
-  __NVIC_SetPriority         0x08000D8D          62      4  Code  Lc  audio.o
-  __NVIC_SetPriority         0x08001059          62      4  Code  Lc  fpga.o
-  __NVIC_SetPriority         0x080017B1          62      4  Code  Lc  main.o
-  __SEGGER_init_copy         0x08002D9B          20      2  Code  Wk  SEGGER_crtinit.o (SEGGER_crtinit_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
-  __SEGGER_init_ctors        0x08002D39          26      4  Code  Wk  SEGGER_crtinit.o (SEGGER_crtinit_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
-  __SEGGER_init_done         0x08000BE7                  4  Code  Gb  SEGGER_THUMB_Startup.o
-  __SEGGER_init_zero         0x08002D89          18      2  Code  Wk  SEGGER_crtinit.o (SEGGER_crtinit_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
-  __startup_complete         0x08000BE7                  4  Code  Gb  SEGGER_THUMB_Startup.o
-  _start                     0x08000BDD          14      4  Code  Gb  SEGGER_THUMB_Startup.o
-  audioBusy                  0x08000449          12      4  Code  Gb  audio.o
-  audioInit                  0x08000219         356      4  Code  Gb  audio.o
-  audioPlay                  0x080003D9         112      4  Code  Gb  audio.o
-  audioService               0x08000E19           2      4  Code  Gb  audio.o
-  audioTestTone              0x08000E1D         274      4  Code  Gb  audio.o
-  configureClock             0x08000ABD          48      4  Code  Gb  STM32L432KC_RCC.o
-  configureFlash             0x080017F1          26      4  Code  Gb  STM32L432KC_FLASH.o
-  configurePLL               0x080018B1         114      4  Code  Gb  STM32L432KC_RCC.o
-  csDelay                    0x080004A9          24      4  Code  Lc  fpga.o
-  dacSetNow                  0x0800037D          48      4  Code  Lc  audio.o
-  digitalRead                0x0800181D          38      4  Code  Gb  STM32L432KC_GPIO.o
-  digitalWrite               0x08000A75          72      4  Code  Gb  STM32L432KC_GPIO.o
-  drawIdle                   0x0800077D          28      4  Code  Lc  lcd_ui.o
-  dwtInit                    0x080012C5          46      4  Code  Lc  lcd.o
-  exit                       0x08000BEB           2      4  Code  Gb  SEGGER_THUMB_Startup.o
-  findBackpack               0x080013B5          74      4  Code  Lc  lcd.o
-  fpgaFirePending            0x08001119          42      4  Code  Gb  fpga.o
-  fpgaHitPending             0x080010ED          42      4  Code  Gb  fpga.o
-  fpgaInit                   0x08000F31         294      4  Code  Gb  fpga.o
-  fpgaSetArmed               0x080004C1          60      4  Code  Gb  fpga.o
-  gpioEnable                 0x08000925          80      4  Code  Gb  STM32L432KC_GPIO.o
-  gpioPinOffset              0x0800180D          14      4  Code  Gb  STM32L432KC_GPIO.o
-  gpioPinToBase              0x080009C1          20      4  Code  Gb  STM32L432KC_GPIO.o
-  gpioPinToPort              0x08000975          12      4  Code  Gb  STM32L432KC_GPIO.o
-  gpioPortToBase             0x08000981          64      4  Code  Gb  STM32L432KC_GPIO.o
-  i2cPinsInit                0x080012F5         190      4  Code  Lc  lcd.o
-  i2cStart                   0x08000681          44      4  Code  Lc  lcd.o
-  i2cStop                    0x08000725          40      4  Code  Lc  lcd.o
-  i2cWriteByte               0x080006AD         120      4  Code  Lc  lcd.o
-  initSPI                    0x08000AED         172      4  Code  Gb  STM32L432KC_SPI.o
-  lcdBacklight               0x080005AD          44      4  Code  Gb  lcd.o
-  lcdClear                   0x0800056D          16      4  Code  Gb  lcd.o
-  lcdCommand                 0x08001499          22      4  Code  Lc  lcd.o
-  lcdDelayMs                 0x08000545          28      4  Code  Gb  lcd.o
-  lcdDelayUs                 0x080004FD          72      4  Code  Gb  lcd.o
-  lcdInit                    0x08001145         382      4  Code  Gb  lcd.o
-  lcdLineStatus              0x08000561          12      4  Code  Gb  lcd.o
-  lcdPrint                   0x08001515          30      4  Code  Gb  lcd.o
-  lcdPutc                    0x080014FD          22      4  Code  Gb  lcd.o
-  lcdSend                    0x0800057D          48      4  Code  Lc  lcd.o
-  lcdSetCursor               0x080014B1          74      4  Code  Gb  lcd.o
-  lcdUiHit                   0x08001569          66      4  Code  Gb  lcd_ui.o
-  lcdUiInit                  0x08001535          50      4  Code  Gb  lcd_ui.o
-  lcdUiService               0x08000799         380      4  Code  Gb  lcd_ui.o
-  lcdWriteNibble             0x08001439          94      4  Code  Lc  lcd.o
-  main                       0x080015AD         434      4  Code  Gb  main.o
-  openDrainPin               0x080005D9          88      4  Code  Lc  lcd.o
-  pcfWrite                   0x08001401          54      4  Code  Lc  lcd.o
-  pinMode                    0x080009D5         160      4  Code  Gb  STM32L432KC_GPIO.o
-  pinResistor                0x08001845         106      4  Code  Gb  STM32L432KC_GPIO.o
-  reset_handler              0x080019E3                  2  Code  Gb  STM32L4xx_Startup.o
-  sclHigh                    0x08000669          24      4  Code  Lc  lcd.o
-  sclLow                     0x08000651          24      4  Code  Lc  lcd.o
-  sdaHigh                    0x0800074D          24      4  Code  Lc  lcd.o
-  sdaLow                     0x08000765          24      4  Code  Lc  lcd.o
-  sdaRead                    0x08000631          32      4  Code  Lc  lcd.o
-  spiSendReceive             0x08000B99          68      4  Code  Gb  STM32L432KC_SPI.o
-  stopPlayback               0x08000DCD          74      4  Code  Lc  audio.o
+  TAMP_STAMP_IRQHandler      0x0800198F                  2  Code  Wk  stm32l432xx_Vectors.o
+  TIM1_BRK_TIM15_IRQHandler  0x0800251F                  2  Code  Wk  stm32l432xx_Vectors.o
+  TIM1_CC_IRQHandler         0x080025CF                  2  Code  Wk  stm32l432xx_Vectors.o
+  TIM1_TRG_COM_IRQHandler    0x080025B7                  2  Code  Wk  stm32l432xx_Vectors.o
+  TIM1_UP_TIM16_IRQHandler   0x08002557                  2  Code  Wk  stm32l432xx_Vectors.o
+  TIM2_IRQHandler            0x0800261B                  2  Code  Wk  stm32l432xx_Vectors.o
+  TIM6_DAC_IRQHandler        0x08002AFF                  2  Code  Wk  stm32l432xx_Vectors.o
+  TIM7_IRQHandler            0x08002B3F                  2  Code  Wk  stm32l432xx_Vectors.o
+  TSC_IRQHandler             0x080033A1                  2  Code  Wk  stm32l432xx_Vectors.o
+  USART1_IRQHandler          0x08002E55         126      4  Code  Gb  STM32L432KC_USART.o
+  USART2_IRQHandler          0x080026D3                  2  Code  Wk  stm32l432xx_Vectors.o
+  USB_IRQHandler             0x08002ED3                  2  Code  Wk  stm32l432xx_Vectors.o
+  UsageFault_Handler         0x0800186B                  2  Code  Wk  stm32l432xx_Vectors.o
+  WWDG_IRQHandler            0x0800192B                  2  Code  Wk  stm32l432xx_Vectors.o
+  _DoInit                    0x080036B1         100      2  Code  Lc  SEGGER_RTT.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  _GetAvailWriteSpace        0x08003401          22      2  Code  Lc  SEGGER_RTT.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  _WriteBlocking             0x08003459          90      2  Code  Lc  SEGGER_RTT.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  _WriteNoCheck              0x08003417          66      2  Code  Lc  SEGGER_RTT.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __NVIC_EnableIRQ           0x08000399          44      4  Code  Lc  audio.o
+  __NVIC_EnableIRQ           0x08000691          44      4  Code  Lc  fpga.o
+  __NVIC_EnableIRQ           0x08001129          44      4  Code  Lc  STM32L432KC_USART.o
+  __NVIC_SetPriority         0x080017DD          62      4  Code  Lc  audio.o
+  __NVIC_SetPriority         0x0800186D          62      4  Code  Lc  fpga.o
+  __NVIC_SetPriority         0x08002B01          62      4  Code  Lc  main.o
+  __NVIC_SetPriority         0x08002E15          62      4  Code  Lc  STM32L432KC_USART.o
+  __SEGGER_RTL_X_file_bufsize  
+                             0x080036AD           4      2  Code  Gb  prinops_rtt.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __SEGGER_RTL_X_file_stat   0x08003675          56      2  Code  Gb  prinops_rtt.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __SEGGER_RTL_X_file_write  0x080033FB           6      2  Code  Gb  prinops_rtt.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __SEGGER_RTL_ascii_isctype  
+                             0x080037E9          32      2  Code  Lc  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __SEGGER_RTL_ascii_iswctype  
+                             0x08003821          32      2  Code  Lc  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __SEGGER_RTL_ascii_mbtowc  0x080034E9          50      2  Code  Gb  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __SEGGER_RTL_ascii_tolower  
+                             0x08003815          12      2  Code  Lc  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __SEGGER_RTL_ascii_toupper  
+                             0x08003809          12      2  Code  Lc  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __SEGGER_RTL_ascii_towlower  
+                             0x0800384D          12      2  Code  Lc  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __SEGGER_RTL_ascii_towupper  
+                             0x08003841          12      2  Code  Lc  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __SEGGER_RTL_ascii_wctomb  0x0800351B          14      2  Code  Gb  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __SEGGER_RTL_current_locale  
+                             0x080037D1          24      2  Code  Gb  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __SEGGER_RTL_prin_flush    0x080033D7          26      2  Code  Gb  prinops.o (libc_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __SEGGER_RTL_putc          0x08003541         132      2  Code  Gb  prinops.o (libc_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __SEGGER_RTL_stream_write  0x080033F1          10      2  Code  Lc  prinops.o (libc_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __SEGGER_RTL_vfprintf      0x080011A5         892      4  Code  Gb  __SEGGER_RTL_vfprintf_int_nwp.o (libc_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __SEGGER_RTL_vfprintf_int_nwp  
+                             0x080011A5         892      4  Code  Gb  __SEGGER_RTL_vfprintf_int_nwp.o (libc_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __SEGGER_init_copy         0x08008943          20      2  Code  Wk  SEGGER_crtinit.o (SEGGER_crtinit_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __SEGGER_init_ctors        0x080088A1          26      4  Code  Wk  SEGGER_crtinit.o (SEGGER_crtinit_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __SEGGER_init_done         0x08001173                  4  Code  Gb  SEGGER_THUMB_Startup.o
+  __SEGGER_init_zero         0x08008931          18      2  Code  Wk  SEGGER_crtinit.o (SEGGER_crtinit_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __SEGGER_init_zpak         0x08008957          40      2  Code  Wk  SEGGER_crtinit.o (SEGGER_crtinit_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __aeabi_ldivmod            0x080031A9          46      4  Code  Wk  intasmops_arm.o (libc_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __aeabi_memclr             0x0800157D         104      4  Code  Wk  strasmops_arm.o (strops_unaligned_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __aeabi_memclr4            0x0800157D                  4  Code  Wk  strasmops_arm.o (strops_unaligned_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __aeabi_memclr8            0x0800157D                  4  Code  Wk  strasmops_arm.o (strops_unaligned_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __aeabi_memcpy             0x08001521                  4  Code  Wk  strasmops_arm.o (strops_unaligned_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __aeabi_memcpy4            0x0800153F                  4  Code  Wk  strasmops_arm.o (strops_unaligned_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __aeabi_memcpy8            0x0800153F                  4  Code  Wk  strasmops_arm.o (strops_unaligned_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __aeabi_memset             0x0800157F                  4  Code  Wk  strasmops_arm.o (strops_unaligned_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __aeabi_memset4            0x0800157F                  4  Code  Wk  strasmops_arm.o (strops_unaligned_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __aeabi_memset8            0x0800157F                  4  Code  Wk  strasmops_arm.o (strops_unaligned_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __aeabi_uldivmod           0x080031D9         302      4  Code  Wk  intasmops_arm.o (libc_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __startup_complete         0x08001173                  4  Code  Gb  SEGGER_THUMB_Startup.o
+  _start                     0x08001169          14      4  Code  Gb  SEGGER_THUMB_Startup.o
+  appendNumber               0x08003145          98      4  Code  Lc  web.o
+  audioBusy                  0x08000435          12      4  Code  Gb  audio.o
+  audioInit                  0x08000219         336      4  Code  Gb  audio.o
+  audioPlay                  0x080003C5         112      4  Code  Gb  audio.o
+  audioService               0x08001869           2      4  Code  Gb  audio.o
+  audioTestTone              0x08000441         276      4  Code  Gb  audio.o
+  configureClock             0x08000F89          48      4  Code  Gb  STM32L432KC_RCC.o
+  configureFlash             0x08002B41          26      4  Code  Gb  STM32L432KC_FLASH.o
+  configurePLL               0x08002C01         114      4  Code  Gb  STM32L432KC_RCC.o
+  copyLine                   0x08002689          74      4  Code  Lc  lcd_ui.o
+  csDelay                    0x080006BD          24      4  Code  Lc  fpga.o
+  dacSetNow                  0x08000369          48      4  Code  Lc  audio.o
+  delayInit                  0x08001BBD          46      4  Code  Lc  imu.o
+  delayUs                    0x080009B9          72      4  Code  Lc  imu.o
+  digitalRead                0x08002B6D          38      4  Code  Gb  STM32L432KC_GPIO.o
+  digitalWrite               0x08000F41          72      4  Code  Gb  STM32L432KC_GPIO.o
+  drawRest                   0x08000D75          40      4  Code  Lc  lcd_ui.o
+  dwtInit                    0x080023E5          46      4  Code  Lc  lcd.o
+  exit                       0x08001177           2      4  Code  Gb  SEGGER_THUMB_Startup.o
+  findBackpack               0x080024D5          74      4  Code  Lc  lcd.o
+  fpgaFirePending            0x0800192D          42      4  Code  Gb  fpga.o
+  fpgaHitPending             0x08001901          42      4  Code  Gb  fpga.o
+  fpgaInit                   0x0800057D         276      4  Code  Gb  fpga.o
+  fpgaReadStatus             0x08001959          54      4  Code  Gb  fpga.o
+  fpgaSetArmed               0x080006D5          32      4  Code  Gb  fpga.o
+  fpgaSetMotionLock          0x08001991          54      4  Code  Gb  fpga.o
+  fwrite                     0x080033A9          46      2  Code  Wk  fileops.o (libc_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  gameElapsedMs              0x080019E9          74      4  Code  Gb  game.o
+  gameHit                    0x0800082D         132      4  Code  Gb  game.o
+  gameHits                   0x080008C9          12      4  Code  Gb  game.o
+  gameInit                   0x08000759          12      4  Code  Gb  game.o
+  gameLives                  0x080008BD          12      4  Code  Gb  game.o
+  gamePhase                  0x080008B1          12      4  Code  Gb  game.o
+  gamePlayer                 0x080008D5          12      4  Code  Gb  game.o
+  gameReset                  0x08000765          52      4  Code  Gb  game.o
+  gameStart                  0x08000799          72      4  Code  Gb  game.o
+  gameTick                   0x080007E1          76      4  Code  Gb  game.o
+  gpioEnable                 0x08000DF1          80      4  Code  Gb  STM32L432KC_GPIO.o
+  gpioPinOffset              0x08002B5D          14      4  Code  Gb  STM32L432KC_GPIO.o
+  gpioPinToBase              0x08000E8D          20      4  Code  Gb  STM32L432KC_GPIO.o
+  gpioPinToPort              0x08000E41          12      4  Code  Gb  STM32L432KC_GPIO.o
+  gpioPortToBase             0x08000E4D          64      4  Code  Gb  STM32L432KC_GPIO.o
+  i2cPinsInit                0x08002415         190      4  Code  Lc  lcd.o
+  i2cReadByte                0x080021E5         126      4  Code  Lc  imu.o
+  i2cRecover                 0x08000A01          56      4  Code  Lc  imu.o
+  i2cScan                    0x08001BED         222      4  Code  Lc  imu.o
+  i2cStart                   0x08000C79          44      4  Code  Lc  lcd.o
+  i2cStart                   0x08002149          38      4  Code  Lc  imu.o
+  i2cStop                    0x08000AAD          40      4  Code  Lc  imu.o
+  i2cStop                    0x08000D1D          40      4  Code  Lc  lcd.o
+  i2cWriteByte               0x08000CA5         120      4  Code  Lc  lcd.o
+  i2cWriteByte               0x08002171         114      4  Code  Lc  imu.o
+  id2Port                    0x08002C75          54      4  Code  Gb  STM32L432KC_USART.o
+  imuInit                    0x08001A35         390      4  Code  Gb  imu.o
+  imuLocked                  0x08000A89          12      4  Code  Gb  imu.o
+  imuService                 0x08001D51         766      4  Code  Gb  imu.o
+  initSPI                    0x08000FB9         172      4  Code  Gb  STM32L432KC_SPI.o
+  initUSART                  0x08002CAD         358      4  Code  Gb  STM32L432KC_USART.o
+  isqrt32                    0x08002051          90      4  Code  Lc  imu.o
+  lcdBacklight               0x08000BA5          44      4  Code  Gb  lcd.o
+  lcdClear                   0x08000B65          16      4  Code  Gb  lcd.o
+  lcdCommand                 0x080025B9          22      4  Code  Lc  lcd.o
+  lcdDelayMs                 0x08000B3D          28      4  Code  Gb  lcd.o
+  lcdDelayUs                 0x08000AF5          72      4  Code  Gb  lcd.o
+  lcdInit                    0x08002265         382      4  Code  Gb  lcd.o
+  lcdLineStatus              0x08000B59          12      4  Code  Gb  lcd.o
+  lcdPrint                   0x08002635          30      4  Code  Gb  lcd.o
+  lcdPutc                    0x0800261D          22      4  Code  Gb  lcd.o
+  lcdSend                    0x08000B75          48      4  Code  Lc  lcd.o
+  lcdSetCursor               0x080025D1          74      4  Code  Gb  lcd.o
+  lcdUiHit                   0x080026D5          86      4  Code  Gb  lcd_ui.o
+  lcdUiInit                  0x08002655          50      4  Code  Gb  lcd_ui.o
+  lcdUiService               0x0800272D         374      4  Code  Gb  lcd_ui.o
+  lcdWriteNibble             0x08002559          94      4  Code  Lc  lcd.o
+  main                       0x080028A5         522      4  Code  Gb  main.o
+  memcpy                     0x08001521          92      4  Code  Wk  strasmops_arm.o (strops_unaligned_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  memset                     0x08001585                  4  Code  Wk  strasmops_arm.o (strops_unaligned_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  openDrainPin               0x08000BD1          88      4  Code  Lc  lcd.o
+  pcfWrite                   0x08002521          54      4  Code  Lc  lcd.o
+  pinMode                    0x08000EA1         160      4  Code  Gb  STM32L432KC_GPIO.o
+  pinResistor                0x08002B95         106      4  Code  Gb  STM32L432KC_GPIO.o
+  pinsInit                   0x080008E1         216      4  Code  Lc  imu.o
+  printCentered              0x08000D9D          68      4  Code  Lc  lcd_ui.o
+  printf                     0x08003649          44      2  Code  Wk  prinops.o (libc_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  readPlayer                 0x080019C9          30      4  Code  Lc  game.o
+  regRead                    0x08001CCD         130      4  Code  Lc  imu.o
+  regWrite                   0x08000A39          80      4  Code  Lc  imu.o
+  reset_handler              0x08003529                  2  Code  Gb  STM32L4xx_Startup.o
+  sclHigh                    0x08000C61          24      4  Code  Lc  lcd.o
+  sclHigh                    0x080020C9          98      4  Code  Lc  imu.o
+  sclLow                     0x08000C49          24      4  Code  Lc  lcd.o
+  sclLow                     0x080020AD          26      4  Code  Lc  imu.o
+  sdaHigh                    0x08000A95          24      4  Code  Lc  imu.o
+  sdaHigh                    0x08000D45          24      4  Code  Lc  lcd.o
+  sdaLow                     0x08000D5D          24      4  Code  Lc  lcd.o
+  sdaLow                     0x0800212D          26      4  Code  Lc  imu.o
+  sdaRead                    0x08000AD5          32      4  Code  Lc  imu.o
+  sdaRead                    0x08000C29          32      4  Code  Lc  lcd.o
+  sendChar                   0x080010A9          44      4  Code  Gb  STM32L432KC_USART.o
+  sendStatus                 0x0800306D         214      4  Code  Lc  web.o
+  sendString                 0x080010D5          44      4  Code  Gb  STM32L432KC_USART.o
+  spiSendReceive             0x08001065          68      4  Code  Gb  STM32L432KC_SPI.o
+  stopPlayback               0x0800181D          74      4  Code  Lc  audio.o
+  strcmp                     0x08003309         102      4  Code  Wk  strasmops_arm.o (strops_unaligned_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  strcpy                     0x08003371          46      4  Code  Wk  strasmops_arm.o (strops_unaligned_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  strlen                     0x0800376D          44      2  Code  Wk  strops.o (strops_unaligned_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  strstr                     0x08003799          56      2  Code  Wk  strops.o (strops_unaligned_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  uartEnableRxInterrupt      0x08001101          40      4  Code  Gb  STM32L432KC_USART.o
+  uartReadLine               0x08002ED5         250      4  Code  Gb  STM32L432KC_USART.o
+  vfprintf                   0x080035C5          28      2  Code  Wk  prinops.o (libc_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  vfprintf_l                 0x080035E1         104      2  Code  Wk  prinops.o (libc_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  webInit                    0x08001155          20      4  Code  Gb  web.o
+  webService                 0x08002FD1         154      4  Code  Gb  web.o
+  writeArmed                 0x080006F5         100      4  Code  Lc  fpga.o
 
 Function symbols by address:
 
      Address  Symbol name                      Size  Align  Type  Bd  Object File
   ----------  -------------------------  ----------  -----  ----  --  -----------
   0x0800018D  SystemInit                         92      4  Code  Gb  system_stm32l4xx.o
-  0x08000219  audioInit                         356      4  Code  Gb  audio.o
-  0x0800037D  dacSetNow                          48      4  Code  Lc  audio.o
-  0x080003AD  __NVIC_EnableIRQ                   44      4  Code  Lc  audio.o
-  0x080003D9  audioPlay                         112      4  Code  Gb  audio.o
-  0x08000449  audioBusy                          12      4  Code  Gb  audio.o
-  0x08000455  DMA1_Channel4_IRQHandler           40      4  Code  Gb  audio.o
-  0x0800047D  __NVIC_EnableIRQ                   44      4  Code  Lc  fpga.o
-  0x080004A9  csDelay                            24      4  Code  Lc  fpga.o
-  0x080004C1  fpgaSetArmed                       60      4  Code  Gb  fpga.o
-  0x080004FD  lcdDelayUs                         72      4  Code  Gb  lcd.o
-  0x08000545  lcdDelayMs                         28      4  Code  Gb  lcd.o
-  0x08000561  lcdLineStatus                      12      4  Code  Gb  lcd.o
-  0x0800056D  lcdClear                           16      4  Code  Gb  lcd.o
-  0x0800057D  lcdSend                            48      4  Code  Lc  lcd.o
-  0x080005AD  lcdBacklight                       44      4  Code  Gb  lcd.o
-  0x080005D9  openDrainPin                       88      4  Code  Lc  lcd.o
-  0x08000631  sdaRead                            32      4  Code  Lc  lcd.o
-  0x08000651  sclLow                             24      4  Code  Lc  lcd.o
-  0x08000669  sclHigh                            24      4  Code  Lc  lcd.o
-  0x08000681  i2cStart                           44      4  Code  Lc  lcd.o
-  0x080006AD  i2cWriteByte                      120      4  Code  Lc  lcd.o
-  0x08000725  i2cStop                            40      4  Code  Lc  lcd.o
-  0x0800074D  sdaHigh                            24      4  Code  Lc  lcd.o
-  0x08000765  sdaLow                             24      4  Code  Lc  lcd.o
-  0x0800077D  drawIdle                           28      4  Code  Lc  lcd_ui.o
-  0x08000799  lcdUiService                      380      4  Code  Gb  lcd_ui.o
-  0x08000915  SysTick_Handler                    16      4  Code  Gb  main.o
-  0x08000925  gpioEnable                         80      4  Code  Gb  STM32L432KC_GPIO.o
-  0x08000975  gpioPinToPort                      12      4  Code  Gb  STM32L432KC_GPIO.o
-  0x08000981  gpioPortToBase                     64      4  Code  Gb  STM32L432KC_GPIO.o
-  0x080009C1  gpioPinToBase                      20      4  Code  Gb  STM32L432KC_GPIO.o
-  0x080009D5  pinMode                           160      4  Code  Gb  STM32L432KC_GPIO.o
-  0x08000A75  digitalWrite                       72      4  Code  Gb  STM32L432KC_GPIO.o
-  0x08000ABD  configureClock                     48      4  Code  Gb  STM32L432KC_RCC.o
-  0x08000AED  initSPI                           172      4  Code  Gb  STM32L432KC_SPI.o
-  0x08000B99  spiSendReceive                     68      4  Code  Gb  STM32L432KC_SPI.o
-  0x08000BDD  _start                             14      4  Code  Gb  SEGGER_THUMB_Startup.o
-  0x08000BE7  __startup_complete                         4  Code  Gb  SEGGER_THUMB_Startup.o
-  0x08000BE7  __SEGGER_init_done                         4  Code  Gb  SEGGER_THUMB_Startup.o
-  0x08000BEB  exit                                2      4  Code  Gb  SEGGER_THUMB_Startup.o
-  0x08000BF1  HardFault_Handler                          4  Code  Wk  STM32L4xx_Startup.o
-  0x08000C19  SystemCoreClockUpdate             370      4  Code  Gb  system_stm32l4xx.o
-  0x08000D8B  NMI_Handler                                2  Code  Wk  stm32l432xx_Vectors.o
-  0x08000D8D  __NVIC_SetPriority                 62      4  Code  Lc  audio.o
-  0x08000DCB  MemManage_Handler                          2  Code  Wk  stm32l432xx_Vectors.o
-  0x08000DCD  stopPlayback                       74      4  Code  Lc  audio.o
-  0x08000E17  BusFault_Handler                           2  Code  Wk  stm32l432xx_Vectors.o
-  0x08000E19  audioService                        2      4  Code  Gb  audio.o
-  0x08000E1B  UsageFault_Handler                         2  Code  Wk  stm32l432xx_Vectors.o
-  0x08000E1D  audioTestTone                     274      4  Code  Gb  audio.o
-  0x08000F2F  SVC_Handler                                2  Code  Wk  stm32l432xx_Vectors.o
-  0x08000F31  fpgaInit                          294      4  Code  Gb  fpga.o
-  0x08001057  DebugMon_Handler                           2  Code  Wk  stm32l432xx_Vectors.o
-  0x08001059  __NVIC_SetPriority                 62      4  Code  Lc  fpga.o
-  0x08001097  PendSV_Handler                             2  Code  Wk  stm32l432xx_Vectors.o
-  0x08001099  EXTI9_5_IRQHandler                 42      4  Code  Gb  fpga.o
-  0x080010C3  WWDG_IRQHandler                            2  Code  Wk  stm32l432xx_Vectors.o
-  0x080010C5  EXTI0_IRQHandler                   38      4  Code  Gb  fpga.o
-  0x080010EB  PVD_PVM_IRQHandler                         2  Code  Wk  stm32l432xx_Vectors.o
-  0x080010ED  fpgaHitPending                     42      4  Code  Gb  fpga.o
-  0x08001117  TAMP_STAMP_IRQHandler                      2  Code  Wk  stm32l432xx_Vectors.o
-  0x08001119  fpgaFirePending                    42      4  Code  Gb  fpga.o
-  0x08001143  RTC_WKUP_IRQHandler                        2  Code  Wk  stm32l432xx_Vectors.o
-  0x08001145  lcdInit                           382      4  Code  Gb  lcd.o
-  0x080012C3  FLASH_IRQHandler                           2  Code  Wk  stm32l432xx_Vectors.o
-  0x080012C5  dwtInit                            46      4  Code  Lc  lcd.o
-  0x080012F3  RCC_IRQHandler                             2  Code  Wk  stm32l432xx_Vectors.o
-  0x080012F5  i2cPinsInit                       190      4  Code  Lc  lcd.o
-  0x080013B3  EXTI1_IRQHandler                           2  Code  Wk  stm32l432xx_Vectors.o
-  0x080013B5  findBackpack                       74      4  Code  Lc  lcd.o
-  0x080013FF  EXTI2_IRQHandler                           2  Code  Wk  stm32l432xx_Vectors.o
-  0x08001401  pcfWrite                           54      4  Code  Lc  lcd.o
-  0x08001437  EXTI3_IRQHandler                           2  Code  Wk  stm32l432xx_Vectors.o
-  0x08001439  lcdWriteNibble                     94      4  Code  Lc  lcd.o
-  0x08001497  EXTI4_IRQHandler                           2  Code  Wk  stm32l432xx_Vectors.o
-  0x08001499  lcdCommand                         22      4  Code  Lc  lcd.o
-  0x080014AF  DMA1_Channel1_IRQHandler                   2  Code  Wk  stm32l432xx_Vectors.o
-  0x080014B1  lcdSetCursor                       74      4  Code  Gb  lcd.o
-  0x080014FB  DMA1_Channel2_IRQHandler                   2  Code  Wk  stm32l432xx_Vectors.o
-  0x080014FD  lcdPutc                            22      4  Code  Gb  lcd.o
-  0x08001513  DMA1_Channel3_IRQHandler                   2  Code  Wk  stm32l432xx_Vectors.o
-  0x08001515  lcdPrint                           30      4  Code  Gb  lcd.o
-  0x08001533  DMA1_Channel5_IRQHandler                   2  Code  Wk  stm32l432xx_Vectors.o
-  0x08001535  lcdUiInit                          50      4  Code  Gb  lcd_ui.o
-  0x08001567  DMA1_Channel6_IRQHandler                   2  Code  Wk  stm32l432xx_Vectors.o
-  0x08001569  lcdUiHit                           66      4  Code  Gb  lcd_ui.o
-  0x080015AB  DMA1_Channel7_IRQHandler                   2  Code  Wk  stm32l432xx_Vectors.o
-  0x080015AD  main                              434      4  Code  Gb  main.o
-  0x0800175F  ADC1_IRQHandler                            2  Code  Wk  stm32l432xx_Vectors.o
-  0x08001761  SysTick_Config                     78      4  Code  Lc  main.o
-  0x080017AF  CAN1_TX_IRQHandler                         2  Code  Wk  stm32l432xx_Vectors.o
-  0x080017B1  __NVIC_SetPriority                 62      4  Code  Lc  main.o
-  0x080017EF  CAN1_RX0_IRQHandler                        2  Code  Wk  stm32l432xx_Vectors.o
-  0x080017F1  configureFlash                     26      4  Code  Gb  STM32L432KC_FLASH.o
-  0x0800180B  CAN1_RX1_IRQHandler                        2  Code  Wk  stm32l432xx_Vectors.o
-  0x0800180D  gpioPinOffset                      14      4  Code  Gb  STM32L432KC_GPIO.o
-  0x0800181B  CAN1_SCE_IRQHandler                        2  Code  Wk  stm32l432xx_Vectors.o
-  0x0800181D  digitalRead                        38      4  Code  Gb  STM32L432KC_GPIO.o
-  0x08001843  TIM1_BRK_TIM15_IRQHandler                  2  Code  Wk  stm32l432xx_Vectors.o
-  0x08001845  pinResistor                       106      4  Code  Gb  STM32L432KC_GPIO.o
-  0x080018AF  TIM1_UP_TIM16_IRQHandler                   2  Code  Wk  stm32l432xx_Vectors.o
-  0x080018B1  configurePLL                      114      4  Code  Gb  STM32L432KC_RCC.o
-  0x08001923  TIM1_TRG_COM_IRQHandler                    2  Code  Wk  stm32l432xx_Vectors.o
-  0x08001925  USART1_IRQHandler                 126      4  Code  Gb  STM32L432KC_USART.o
-  0x080019A3  TIM1_CC_IRQHandler                         2  Code  Wk  stm32l432xx_Vectors.o
-  0x080019A5  TIM2_IRQHandler                            2  Code  Wk  stm32l432xx_Vectors.o
-  0x080019A7  I2C1_EV_IRQHandler                         2  Code  Wk  stm32l432xx_Vectors.o
-  0x080019A9  I2C1_ER_IRQHandler                         2  Code  Wk  stm32l432xx_Vectors.o
-  0x080019AB  SPI1_IRQHandler                            2  Code  Wk  stm32l432xx_Vectors.o
-  0x080019AD  USART2_IRQHandler                          2  Code  Wk  stm32l432xx_Vectors.o
-  0x080019AF  EXTI15_10_IRQHandler                       2  Code  Wk  stm32l432xx_Vectors.o
-  0x080019B1  RTC_Alarm_IRQHandler                       2  Code  Wk  stm32l432xx_Vectors.o
-  0x080019B3  SPI3_IRQHandler                            2  Code  Wk  stm32l432xx_Vectors.o
-  0x080019B5  TIM6_DAC_IRQHandler                        2  Code  Wk  stm32l432xx_Vectors.o
-  0x080019B7  TIM7_IRQHandler                            2  Code  Wk  stm32l432xx_Vectors.o
-  0x080019B9  DMA2_Channel1_IRQHandler                   2  Code  Wk  stm32l432xx_Vectors.o
-  0x080019BB  DMA2_Channel2_IRQHandler                   2  Code  Wk  stm32l432xx_Vectors.o
-  0x080019BD  DMA2_Channel3_IRQHandler                   2  Code  Wk  stm32l432xx_Vectors.o
-  0x080019BF  DMA2_Channel4_IRQHandler                   2  Code  Wk  stm32l432xx_Vectors.o
-  0x080019C1  DMA2_Channel5_IRQHandler                   2  Code  Wk  stm32l432xx_Vectors.o
-  0x080019C3  COMP_IRQHandler                            2  Code  Wk  stm32l432xx_Vectors.o
-  0x080019C5  LPTIM1_IRQHandler                          2  Code  Wk  stm32l432xx_Vectors.o
-  0x080019C7  LPTIM2_IRQHandler                          2  Code  Wk  stm32l432xx_Vectors.o
-  0x080019C9  USB_IRQHandler                             2  Code  Wk  stm32l432xx_Vectors.o
-  0x080019CB  DMA2_Channel6_IRQHandler                   2  Code  Wk  stm32l432xx_Vectors.o
-  0x080019CD  DMA2_Channel7_IRQHandler                   2  Code  Wk  stm32l432xx_Vectors.o
-  0x080019CF  LPUART1_IRQHandler                         2  Code  Wk  stm32l432xx_Vectors.o
-  0x080019D1  QUADSPI_IRQHandler                         2  Code  Wk  stm32l432xx_Vectors.o
-  0x080019D3  I2C3_EV_IRQHandler                         2  Code  Wk  stm32l432xx_Vectors.o
-  0x080019D5  I2C3_ER_IRQHandler                         2  Code  Wk  stm32l432xx_Vectors.o
-  0x080019D7  SAI1_IRQHandler                            2  Code  Wk  stm32l432xx_Vectors.o
-  0x080019D9  SWPMI1_IRQHandler                          2  Code  Wk  stm32l432xx_Vectors.o
-  0x080019DB  TSC_IRQHandler                             2  Code  Wk  stm32l432xx_Vectors.o
-  0x080019DD  RNG_IRQHandler                             2  Code  Wk  stm32l432xx_Vectors.o
-  0x080019DF  FPU_IRQHandler                             2  Code  Wk  stm32l432xx_Vectors.o
-  0x080019E1  CRS_IRQHandler                             2  Code  Wk  stm32l432xx_Vectors.o
-  0x080019E3  reset_handler                              2  Code  Gb  STM32L4xx_Startup.o
-  0x080019E3  Reset_Handler                              2  Code  Gb  STM32L4xx_Startup.o
-  0x08002D39  __SEGGER_init_ctors                26      4  Code  Wk  SEGGER_crtinit.o (SEGGER_crtinit_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
-  0x08002D89  __SEGGER_init_zero                 18      2  Code  Wk  SEGGER_crtinit.o (SEGGER_crtinit_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
-  0x08002D9B  __SEGGER_init_copy                 20      2  Code  Wk  SEGGER_crtinit.o (SEGGER_crtinit_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x08000219  audioInit                         336      4  Code  Gb  audio.o
+  0x08000369  dacSetNow                          48      4  Code  Lc  audio.o
+  0x08000399  __NVIC_EnableIRQ                   44      4  Code  Lc  audio.o
+  0x080003C5  audioPlay                         112      4  Code  Gb  audio.o
+  0x08000435  audioBusy                          12      4  Code  Gb  audio.o
+  0x08000441  audioTestTone                     276      4  Code  Gb  audio.o
+  0x08000555  DMA1_Channel4_IRQHandler           40      4  Code  Gb  audio.o
+  0x0800057D  fpgaInit                          276      4  Code  Gb  fpga.o
+  0x08000691  __NVIC_EnableIRQ                   44      4  Code  Lc  fpga.o
+  0x080006BD  csDelay                            24      4  Code  Lc  fpga.o
+  0x080006D5  fpgaSetArmed                       32      4  Code  Gb  fpga.o
+  0x080006F5  writeArmed                        100      4  Code  Lc  fpga.o
+  0x08000759  gameInit                           12      4  Code  Gb  game.o
+  0x08000765  gameReset                          52      4  Code  Gb  game.o
+  0x08000799  gameStart                          72      4  Code  Gb  game.o
+  0x080007E1  gameTick                           76      4  Code  Gb  game.o
+  0x0800082D  gameHit                           132      4  Code  Gb  game.o
+  0x080008B1  gamePhase                          12      4  Code  Gb  game.o
+  0x080008BD  gameLives                          12      4  Code  Gb  game.o
+  0x080008C9  gameHits                           12      4  Code  Gb  game.o
+  0x080008D5  gamePlayer                         12      4  Code  Gb  game.o
+  0x080008E1  pinsInit                          216      4  Code  Lc  imu.o
+  0x080009B9  delayUs                            72      4  Code  Lc  imu.o
+  0x08000A01  i2cRecover                         56      4  Code  Lc  imu.o
+  0x08000A39  regWrite                           80      4  Code  Lc  imu.o
+  0x08000A89  imuLocked                          12      4  Code  Gb  imu.o
+  0x08000A95  sdaHigh                            24      4  Code  Lc  imu.o
+  0x08000AAD  i2cStop                            40      4  Code  Lc  imu.o
+  0x08000AD5  sdaRead                            32      4  Code  Lc  imu.o
+  0x08000AF5  lcdDelayUs                         72      4  Code  Gb  lcd.o
+  0x08000B3D  lcdDelayMs                         28      4  Code  Gb  lcd.o
+  0x08000B59  lcdLineStatus                      12      4  Code  Gb  lcd.o
+  0x08000B65  lcdClear                           16      4  Code  Gb  lcd.o
+  0x08000B75  lcdSend                            48      4  Code  Lc  lcd.o
+  0x08000BA5  lcdBacklight                       44      4  Code  Gb  lcd.o
+  0x08000BD1  openDrainPin                       88      4  Code  Lc  lcd.o
+  0x08000C29  sdaRead                            32      4  Code  Lc  lcd.o
+  0x08000C49  sclLow                             24      4  Code  Lc  lcd.o
+  0x08000C61  sclHigh                            24      4  Code  Lc  lcd.o
+  0x08000C79  i2cStart                           44      4  Code  Lc  lcd.o
+  0x08000CA5  i2cWriteByte                      120      4  Code  Lc  lcd.o
+  0x08000D1D  i2cStop                            40      4  Code  Lc  lcd.o
+  0x08000D45  sdaHigh                            24      4  Code  Lc  lcd.o
+  0x08000D5D  sdaLow                             24      4  Code  Lc  lcd.o
+  0x08000D75  drawRest                           40      4  Code  Lc  lcd_ui.o
+  0x08000D9D  printCentered                      68      4  Code  Lc  lcd_ui.o
+  0x08000DE1  SysTick_Handler                    16      4  Code  Gb  main.o
+  0x08000DF1  gpioEnable                         80      4  Code  Gb  STM32L432KC_GPIO.o
+  0x08000E41  gpioPinToPort                      12      4  Code  Gb  STM32L432KC_GPIO.o
+  0x08000E4D  gpioPortToBase                     64      4  Code  Gb  STM32L432KC_GPIO.o
+  0x08000E8D  gpioPinToBase                      20      4  Code  Gb  STM32L432KC_GPIO.o
+  0x08000EA1  pinMode                           160      4  Code  Gb  STM32L432KC_GPIO.o
+  0x08000F41  digitalWrite                       72      4  Code  Gb  STM32L432KC_GPIO.o
+  0x08000F89  configureClock                     48      4  Code  Gb  STM32L432KC_RCC.o
+  0x08000FB9  initSPI                           172      4  Code  Gb  STM32L432KC_SPI.o
+  0x08001065  spiSendReceive                     68      4  Code  Gb  STM32L432KC_SPI.o
+  0x080010A9  sendChar                           44      4  Code  Gb  STM32L432KC_USART.o
+  0x080010D5  sendString                         44      4  Code  Gb  STM32L432KC_USART.o
+  0x08001101  uartEnableRxInterrupt              40      4  Code  Gb  STM32L432KC_USART.o
+  0x08001129  __NVIC_EnableIRQ                   44      4  Code  Lc  STM32L432KC_USART.o
+  0x08001155  webInit                            20      4  Code  Gb  web.o
+  0x08001169  _start                             14      4  Code  Gb  SEGGER_THUMB_Startup.o
+  0x08001173  __startup_complete                         4  Code  Gb  SEGGER_THUMB_Startup.o
+  0x08001173  __SEGGER_init_done                         4  Code  Gb  SEGGER_THUMB_Startup.o
+  0x08001177  exit                                2      4  Code  Gb  SEGGER_THUMB_Startup.o
+  0x0800117D  HardFault_Handler                          4  Code  Wk  STM32L4xx_Startup.o
+  0x080011A5  __SEGGER_RTL_vfprintf_int_nwp  
+                                                892      4  Code  Gb  __SEGGER_RTL_vfprintf_int_nwp.o (libc_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x080011A5  __SEGGER_RTL_vfprintf             892      4  Code  Gb  __SEGGER_RTL_vfprintf_int_nwp.o (libc_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x08001521  memcpy                             92      4  Code  Wk  strasmops_arm.o (strops_unaligned_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x08001521  __aeabi_memcpy                             4  Code  Wk  strasmops_arm.o (strops_unaligned_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x0800153F  __aeabi_memcpy8                            4  Code  Wk  strasmops_arm.o (strops_unaligned_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x0800153F  __aeabi_memcpy4                            4  Code  Wk  strasmops_arm.o (strops_unaligned_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x0800157D  __aeabi_memclr8                            4  Code  Wk  strasmops_arm.o (strops_unaligned_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x0800157D  __aeabi_memclr4                            4  Code  Wk  strasmops_arm.o (strops_unaligned_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x0800157D  __aeabi_memclr                    104      4  Code  Wk  strasmops_arm.o (strops_unaligned_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x0800157F  __aeabi_memset8                            4  Code  Wk  strasmops_arm.o (strops_unaligned_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x0800157F  __aeabi_memset4                            4  Code  Wk  strasmops_arm.o (strops_unaligned_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x0800157F  __aeabi_memset                             4  Code  Wk  strasmops_arm.o (strops_unaligned_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x08001585  memset                                     4  Code  Wk  strasmops_arm.o (strops_unaligned_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x08001669  SystemCoreClockUpdate             370      4  Code  Gb  system_stm32l4xx.o
+  0x080017DB  NMI_Handler                                2  Code  Wk  stm32l432xx_Vectors.o
+  0x080017DD  __NVIC_SetPriority                 62      4  Code  Lc  audio.o
+  0x0800181B  MemManage_Handler                          2  Code  Wk  stm32l432xx_Vectors.o
+  0x0800181D  stopPlayback                       74      4  Code  Lc  audio.o
+  0x08001867  BusFault_Handler                           2  Code  Wk  stm32l432xx_Vectors.o
+  0x08001869  audioService                        2      4  Code  Gb  audio.o
+  0x0800186B  UsageFault_Handler                         2  Code  Wk  stm32l432xx_Vectors.o
+  0x0800186D  __NVIC_SetPriority                 62      4  Code  Lc  fpga.o
+  0x080018AB  SVC_Handler                                2  Code  Wk  stm32l432xx_Vectors.o
+  0x080018AD  EXTI9_5_IRQHandler                 42      4  Code  Gb  fpga.o
+  0x080018D7  DebugMon_Handler                           2  Code  Wk  stm32l432xx_Vectors.o
+  0x080018D9  EXTI0_IRQHandler                   38      4  Code  Gb  fpga.o
+  0x080018FF  PendSV_Handler                             2  Code  Wk  stm32l432xx_Vectors.o
+  0x08001901  fpgaHitPending                     42      4  Code  Gb  fpga.o
+  0x0800192B  WWDG_IRQHandler                            2  Code  Wk  stm32l432xx_Vectors.o
+  0x0800192D  fpgaFirePending                    42      4  Code  Gb  fpga.o
+  0x08001957  PVD_PVM_IRQHandler                         2  Code  Wk  stm32l432xx_Vectors.o
+  0x08001959  fpgaReadStatus                     54      4  Code  Gb  fpga.o
+  0x0800198F  TAMP_STAMP_IRQHandler                      2  Code  Wk  stm32l432xx_Vectors.o
+  0x08001991  fpgaSetMotionLock                  54      4  Code  Gb  fpga.o
+  0x080019C7  RTC_WKUP_IRQHandler                        2  Code  Wk  stm32l432xx_Vectors.o
+  0x080019C9  readPlayer                         30      4  Code  Lc  game.o
+  0x080019E7  FLASH_IRQHandler                           2  Code  Wk  stm32l432xx_Vectors.o
+  0x080019E9  gameElapsedMs                      74      4  Code  Gb  game.o
+  0x08001A33  RCC_IRQHandler                             2  Code  Wk  stm32l432xx_Vectors.o
+  0x08001A35  imuInit                           390      4  Code  Gb  imu.o
+  0x08001BBB  EXTI1_IRQHandler                           2  Code  Wk  stm32l432xx_Vectors.o
+  0x08001BBD  delayInit                          46      4  Code  Lc  imu.o
+  0x08001BEB  EXTI2_IRQHandler                           2  Code  Wk  stm32l432xx_Vectors.o
+  0x08001BED  i2cScan                           222      4  Code  Lc  imu.o
+  0x08001CCB  EXTI3_IRQHandler                           2  Code  Wk  stm32l432xx_Vectors.o
+  0x08001CCD  regRead                           130      4  Code  Lc  imu.o
+  0x08001D4F  EXTI4_IRQHandler                           2  Code  Wk  stm32l432xx_Vectors.o
+  0x08001D51  imuService                        766      4  Code  Gb  imu.o
+  0x0800204F  DMA1_Channel1_IRQHandler                   2  Code  Wk  stm32l432xx_Vectors.o
+  0x08002051  isqrt32                            90      4  Code  Lc  imu.o
+  0x080020AB  DMA1_Channel2_IRQHandler                   2  Code  Wk  stm32l432xx_Vectors.o
+  0x080020AD  sclLow                             26      4  Code  Lc  imu.o
+  0x080020C7  DMA1_Channel3_IRQHandler                   2  Code  Wk  stm32l432xx_Vectors.o
+  0x080020C9  sclHigh                            98      4  Code  Lc  imu.o
+  0x0800212B  DMA1_Channel5_IRQHandler                   2  Code  Wk  stm32l432xx_Vectors.o
+  0x0800212D  sdaLow                             26      4  Code  Lc  imu.o
+  0x08002147  DMA1_Channel6_IRQHandler                   2  Code  Wk  stm32l432xx_Vectors.o
+  0x08002149  i2cStart                           38      4  Code  Lc  imu.o
+  0x0800216F  DMA1_Channel7_IRQHandler                   2  Code  Wk  stm32l432xx_Vectors.o
+  0x08002171  i2cWriteByte                      114      4  Code  Lc  imu.o
+  0x080021E3  ADC1_IRQHandler                            2  Code  Wk  stm32l432xx_Vectors.o
+  0x080021E5  i2cReadByte                       126      4  Code  Lc  imu.o
+  0x08002263  CAN1_TX_IRQHandler                         2  Code  Wk  stm32l432xx_Vectors.o
+  0x08002265  lcdInit                           382      4  Code  Gb  lcd.o
+  0x080023E3  CAN1_RX0_IRQHandler                        2  Code  Wk  stm32l432xx_Vectors.o
+  0x080023E5  dwtInit                            46      4  Code  Lc  lcd.o
+  0x08002413  CAN1_RX1_IRQHandler                        2  Code  Wk  stm32l432xx_Vectors.o
+  0x08002415  i2cPinsInit                       190      4  Code  Lc  lcd.o
+  0x080024D3  CAN1_SCE_IRQHandler                        2  Code  Wk  stm32l432xx_Vectors.o
+  0x080024D5  findBackpack                       74      4  Code  Lc  lcd.o
+  0x0800251F  TIM1_BRK_TIM15_IRQHandler                  2  Code  Wk  stm32l432xx_Vectors.o
+  0x08002521  pcfWrite                           54      4  Code  Lc  lcd.o
+  0x08002557  TIM1_UP_TIM16_IRQHandler                   2  Code  Wk  stm32l432xx_Vectors.o
+  0x08002559  lcdWriteNibble                     94      4  Code  Lc  lcd.o
+  0x080025B7  TIM1_TRG_COM_IRQHandler                    2  Code  Wk  stm32l432xx_Vectors.o
+  0x080025B9  lcdCommand                         22      4  Code  Lc  lcd.o
+  0x080025CF  TIM1_CC_IRQHandler                         2  Code  Wk  stm32l432xx_Vectors.o
+  0x080025D1  lcdSetCursor                       74      4  Code  Gb  lcd.o
+  0x0800261B  TIM2_IRQHandler                            2  Code  Wk  stm32l432xx_Vectors.o
+  0x0800261D  lcdPutc                            22      4  Code  Gb  lcd.o
+  0x08002633  I2C1_EV_IRQHandler                         2  Code  Wk  stm32l432xx_Vectors.o
+  0x08002635  lcdPrint                           30      4  Code  Gb  lcd.o
+  0x08002653  I2C1_ER_IRQHandler                         2  Code  Wk  stm32l432xx_Vectors.o
+  0x08002655  lcdUiInit                          50      4  Code  Gb  lcd_ui.o
+  0x08002687  SPI1_IRQHandler                            2  Code  Wk  stm32l432xx_Vectors.o
+  0x08002689  copyLine                           74      4  Code  Lc  lcd_ui.o
+  0x080026D3  USART2_IRQHandler                          2  Code  Wk  stm32l432xx_Vectors.o
+  0x080026D5  lcdUiHit                           86      4  Code  Gb  lcd_ui.o
+  0x0800272B  EXTI15_10_IRQHandler                       2  Code  Wk  stm32l432xx_Vectors.o
+  0x0800272D  lcdUiService                      374      4  Code  Gb  lcd_ui.o
+  0x080028A3  RTC_Alarm_IRQHandler                       2  Code  Wk  stm32l432xx_Vectors.o
+  0x080028A5  main                              522      4  Code  Gb  main.o
+  0x08002AAF  SPI3_IRQHandler                            2  Code  Wk  stm32l432xx_Vectors.o
+  0x08002AB1  SysTick_Config                     78      4  Code  Lc  main.o
+  0x08002AFF  TIM6_DAC_IRQHandler                        2  Code  Wk  stm32l432xx_Vectors.o
+  0x08002B01  __NVIC_SetPriority                 62      4  Code  Lc  main.o
+  0x08002B3F  TIM7_IRQHandler                            2  Code  Wk  stm32l432xx_Vectors.o
+  0x08002B41  configureFlash                     26      4  Code  Gb  STM32L432KC_FLASH.o
+  0x08002B5B  DMA2_Channel1_IRQHandler                   2  Code  Wk  stm32l432xx_Vectors.o
+  0x08002B5D  gpioPinOffset                      14      4  Code  Gb  STM32L432KC_GPIO.o
+  0x08002B6B  DMA2_Channel2_IRQHandler                   2  Code  Wk  stm32l432xx_Vectors.o
+  0x08002B6D  digitalRead                        38      4  Code  Gb  STM32L432KC_GPIO.o
+  0x08002B93  DMA2_Channel3_IRQHandler                   2  Code  Wk  stm32l432xx_Vectors.o
+  0x08002B95  pinResistor                       106      4  Code  Gb  STM32L432KC_GPIO.o
+  0x08002BFF  DMA2_Channel4_IRQHandler                   2  Code  Wk  stm32l432xx_Vectors.o
+  0x08002C01  configurePLL                      114      4  Code  Gb  STM32L432KC_RCC.o
+  0x08002C73  DMA2_Channel5_IRQHandler                   2  Code  Wk  stm32l432xx_Vectors.o
+  0x08002C75  id2Port                            54      4  Code  Gb  STM32L432KC_USART.o
+  0x08002CAB  COMP_IRQHandler                            2  Code  Wk  stm32l432xx_Vectors.o
+  0x08002CAD  initUSART                         358      4  Code  Gb  STM32L432KC_USART.o
+  0x08002E13  LPTIM1_IRQHandler                          2  Code  Wk  stm32l432xx_Vectors.o
+  0x08002E15  __NVIC_SetPriority                 62      4  Code  Lc  STM32L432KC_USART.o
+  0x08002E53  LPTIM2_IRQHandler                          2  Code  Wk  stm32l432xx_Vectors.o
+  0x08002E55  USART1_IRQHandler                 126      4  Code  Gb  STM32L432KC_USART.o
+  0x08002ED3  USB_IRQHandler                             2  Code  Wk  stm32l432xx_Vectors.o
+  0x08002ED5  uartReadLine                      250      4  Code  Gb  STM32L432KC_USART.o
+  0x08002FCF  DMA2_Channel6_IRQHandler                   2  Code  Wk  stm32l432xx_Vectors.o
+  0x08002FD1  webService                        154      4  Code  Gb  web.o
+  0x0800306B  DMA2_Channel7_IRQHandler                   2  Code  Wk  stm32l432xx_Vectors.o
+  0x0800306D  sendStatus                        214      4  Code  Lc  web.o
+  0x08003143  LPUART1_IRQHandler                         2  Code  Wk  stm32l432xx_Vectors.o
+  0x08003145  appendNumber                       98      4  Code  Lc  web.o
+  0x080031A7  QUADSPI_IRQHandler                         2  Code  Wk  stm32l432xx_Vectors.o
+  0x080031A9  __aeabi_ldivmod                    46      4  Code  Wk  intasmops_arm.o (libc_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x080031D7  I2C3_EV_IRQHandler                         2  Code  Wk  stm32l432xx_Vectors.o
+  0x080031D9  __aeabi_uldivmod                  302      4  Code  Wk  intasmops_arm.o (libc_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x08003307  I2C3_ER_IRQHandler                         2  Code  Wk  stm32l432xx_Vectors.o
+  0x08003309  strcmp                            102      4  Code  Wk  strasmops_arm.o (strops_unaligned_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x0800336F  SAI1_IRQHandler                            2  Code  Wk  stm32l432xx_Vectors.o
+  0x08003371  strcpy                             46      4  Code  Wk  strasmops_arm.o (strops_unaligned_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x0800339F  SWPMI1_IRQHandler                          2  Code  Wk  stm32l432xx_Vectors.o
+  0x080033A1  TSC_IRQHandler                             2  Code  Wk  stm32l432xx_Vectors.o
+  0x080033A3  RNG_IRQHandler                             2  Code  Wk  stm32l432xx_Vectors.o
+  0x080033A5  FPU_IRQHandler                             2  Code  Wk  stm32l432xx_Vectors.o
+  0x080033A7  CRS_IRQHandler                             2  Code  Wk  stm32l432xx_Vectors.o
+  0x080033A9  fwrite                             46      2  Code  Wk  fileops.o (libc_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x080033D7  __SEGGER_RTL_prin_flush            26      2  Code  Gb  prinops.o (libc_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x080033F1  __SEGGER_RTL_stream_write          10      2  Code  Lc  prinops.o (libc_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x080033FB  __SEGGER_RTL_X_file_write           6      2  Code  Gb  prinops_rtt.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x08003401  _GetAvailWriteSpace                22      2  Code  Lc  SEGGER_RTT.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x08003417  _WriteNoCheck                      66      2  Code  Lc  SEGGER_RTT.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x08003459  _WriteBlocking                     90      2  Code  Lc  SEGGER_RTT.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x080034B3  SEGGER_RTT_Write                   54      2  Code  Gb  SEGGER_RTT.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x080034E9  __SEGGER_RTL_ascii_mbtowc          50      2  Code  Gb  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x0800351B  __SEGGER_RTL_ascii_wctomb          14      2  Code  Gb  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x08003529  reset_handler                              2  Code  Gb  STM32L4xx_Startup.o
+  0x08003529  Reset_Handler                              2  Code  Gb  STM32L4xx_Startup.o
+  0x08003541  __SEGGER_RTL_putc                 132      2  Code  Gb  prinops.o (libc_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x080035C5  vfprintf                           28      2  Code  Wk  prinops.o (libc_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x080035E1  vfprintf_l                        104      2  Code  Wk  prinops.o (libc_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x08003649  printf                             44      2  Code  Wk  prinops.o (libc_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x08003675  __SEGGER_RTL_X_file_stat           56      2  Code  Gb  prinops_rtt.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x080036AD  __SEGGER_RTL_X_file_bufsize  
+                                                  4      2  Code  Gb  prinops_rtt.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x080036B1  _DoInit                           100      2  Code  Lc  SEGGER_RTT.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x08003715  SEGGER_RTT_WriteNoLock             88      2  Code  Gb  SEGGER_RTT.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x0800376D  strlen                             44      2  Code  Wk  strops.o (strops_unaligned_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x08003799  strstr                             56      2  Code  Wk  strops.o (strops_unaligned_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x080037D1  __SEGGER_RTL_current_locale  
+                                                 24      2  Code  Gb  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x080037E9  __SEGGER_RTL_ascii_isctype  
+                                                 32      2  Code  Lc  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x08003809  __SEGGER_RTL_ascii_toupper  
+                                                 12      2  Code  Lc  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x08003815  __SEGGER_RTL_ascii_tolower  
+                                                 12      2  Code  Lc  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x08003821  __SEGGER_RTL_ascii_iswctype  
+                                                 32      2  Code  Lc  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x08003841  __SEGGER_RTL_ascii_towupper  
+                                                 12      2  Code  Lc  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x0800384D  __SEGGER_RTL_ascii_towlower  
+                                                 12      2  Code  Lc  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x080088A1  __SEGGER_init_ctors                26      4  Code  Wk  SEGGER_crtinit.o (SEGGER_crtinit_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x08008931  __SEGGER_init_zero                 18      2  Code  Wk  SEGGER_crtinit.o (SEGGER_crtinit_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x08008943  __SEGGER_init_copy                 20      2  Code  Wk  SEGGER_crtinit.o (SEGGER_crtinit_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x08008957  __SEGGER_init_zpak                 40      2  Code  Wk  SEGGER_crtinit.o (SEGGER_crtinit_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
 
 Function symbols by descending size:
 
   Symbol name                      Size  Align  Type  Bd  Object File
   -------------------------  ----------  -----  ----  --  -----------
-  main                              434      4  Code  Gb  main.o
+  __SEGGER_RTL_vfprintf             892      4  Code  Gb  __SEGGER_RTL_vfprintf_int_nwp.o (libc_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __SEGGER_RTL_vfprintf_int_nwp  
+                                    892      4  Code  Gb  __SEGGER_RTL_vfprintf_int_nwp.o (libc_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  imuService                        766      4  Code  Gb  imu.o
+  main                              522      4  Code  Gb  main.o
+  imuInit                           390      4  Code  Gb  imu.o
   lcdInit                           382      4  Code  Gb  lcd.o
-  lcdUiService                      380      4  Code  Gb  lcd_ui.o
+  lcdUiService                      374      4  Code  Gb  lcd_ui.o
   SystemCoreClockUpdate             370      4  Code  Gb  system_stm32l4xx.o
-  audioInit                         356      4  Code  Gb  audio.o
-  fpgaInit                          294      4  Code  Gb  fpga.o
-  audioTestTone                     274      4  Code  Gb  audio.o
+  initUSART                         358      4  Code  Gb  STM32L432KC_USART.o
+  audioInit                         336      4  Code  Gb  audio.o
+  __aeabi_uldivmod                  302      4  Code  Wk  intasmops_arm.o (libc_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  audioTestTone                     276      4  Code  Gb  audio.o
+  fpgaInit                          276      4  Code  Gb  fpga.o
+  uartReadLine                      250      4  Code  Gb  STM32L432KC_USART.o
+  i2cScan                           222      4  Code  Lc  imu.o
+  pinsInit                          216      4  Code  Lc  imu.o
+  sendStatus                        214      4  Code  Lc  web.o
   i2cPinsInit                       190      4  Code  Lc  lcd.o
   initSPI                           172      4  Code  Gb  STM32L432KC_SPI.o
   pinMode                           160      4  Code  Gb  STM32L432KC_GPIO.o
+  webService                        154      4  Code  Gb  web.o
+  __SEGGER_RTL_putc                 132      2  Code  Gb  prinops.o (libc_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  gameHit                           132      4  Code  Gb  game.o
+  regRead                           130      4  Code  Lc  imu.o
   USART1_IRQHandler                 126      4  Code  Gb  STM32L432KC_USART.o
+  i2cReadByte                       126      4  Code  Lc  imu.o
   i2cWriteByte                      120      4  Code  Lc  lcd.o
   configurePLL                      114      4  Code  Gb  STM32L432KC_RCC.o
+  i2cWriteByte                      114      4  Code  Lc  imu.o
   audioPlay                         112      4  Code  Gb  audio.o
   pinResistor                       106      4  Code  Gb  STM32L432KC_GPIO.o
+  __aeabi_memclr                    104      4  Code  Wk  strasmops_arm.o (strops_unaligned_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  vfprintf_l                        104      2  Code  Wk  prinops.o (libc_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  strcmp                            102      4  Code  Wk  strasmops_arm.o (strops_unaligned_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  _DoInit                           100      2  Code  Lc  SEGGER_RTT.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  writeArmed                        100      4  Code  Lc  fpga.o
+  appendNumber                       98      4  Code  Lc  web.o
+  sclHigh                            98      4  Code  Lc  imu.o
   lcdWriteNibble                     94      4  Code  Lc  lcd.o
   SystemInit                         92      4  Code  Gb  system_stm32l4xx.o
+  memcpy                             92      4  Code  Wk  strasmops_arm.o (strops_unaligned_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  _WriteBlocking                     90      2  Code  Lc  SEGGER_RTT.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  isqrt32                            90      4  Code  Lc  imu.o
+  SEGGER_RTT_WriteNoLock             88      2  Code  Gb  SEGGER_RTT.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
   openDrainPin                       88      4  Code  Lc  lcd.o
+  lcdUiHit                           86      4  Code  Gb  lcd_ui.o
   gpioEnable                         80      4  Code  Gb  STM32L432KC_GPIO.o
+  regWrite                           80      4  Code  Lc  imu.o
   SysTick_Config                     78      4  Code  Lc  main.o
+  gameTick                           76      4  Code  Gb  game.o
+  copyLine                           74      4  Code  Lc  lcd_ui.o
   findBackpack                       74      4  Code  Lc  lcd.o
+  gameElapsedMs                      74      4  Code  Gb  game.o
   lcdSetCursor                       74      4  Code  Gb  lcd.o
   stopPlayback                       74      4  Code  Lc  audio.o
+  delayUs                            72      4  Code  Lc  imu.o
   digitalWrite                       72      4  Code  Gb  STM32L432KC_GPIO.o
+  gameStart                          72      4  Code  Gb  game.o
   lcdDelayUs                         72      4  Code  Gb  lcd.o
+  printCentered                      68      4  Code  Lc  lcd_ui.o
   spiSendReceive                     68      4  Code  Gb  STM32L432KC_SPI.o
-  lcdUiHit                           66      4  Code  Gb  lcd_ui.o
+  _WriteNoCheck                      66      2  Code  Lc  SEGGER_RTT.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
   gpioPortToBase                     64      4  Code  Gb  STM32L432KC_GPIO.o
   __NVIC_SetPriority                 62      4  Code  Lc  audio.o
   __NVIC_SetPriority                 62      4  Code  Lc  fpga.o
   __NVIC_SetPriority                 62      4  Code  Lc  main.o
-  fpgaSetArmed                       60      4  Code  Gb  fpga.o
+  __NVIC_SetPriority                 62      4  Code  Lc  STM32L432KC_USART.o
+  __SEGGER_RTL_X_file_stat           56      2  Code  Gb  prinops_rtt.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  i2cRecover                         56      4  Code  Lc  imu.o
+  strstr                             56      2  Code  Wk  strops.o (strops_unaligned_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  SEGGER_RTT_Write                   54      2  Code  Gb  SEGGER_RTT.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  fpgaReadStatus                     54      4  Code  Gb  fpga.o
+  fpgaSetMotionLock                  54      4  Code  Gb  fpga.o
+  id2Port                            54      4  Code  Gb  STM32L432KC_USART.o
   pcfWrite                           54      4  Code  Lc  lcd.o
+  gameReset                          52      4  Code  Gb  game.o
+  __SEGGER_RTL_ascii_mbtowc          50      2  Code  Gb  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
   lcdUiInit                          50      4  Code  Gb  lcd_ui.o
   configureClock                     48      4  Code  Gb  STM32L432KC_RCC.o
   dacSetNow                          48      4  Code  Lc  audio.o
   lcdSend                            48      4  Code  Lc  lcd.o
+  __aeabi_ldivmod                    46      4  Code  Wk  intasmops_arm.o (libc_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  delayInit                          46      4  Code  Lc  imu.o
   dwtInit                            46      4  Code  Lc  lcd.o
+  fwrite                             46      2  Code  Wk  fileops.o (libc_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  strcpy                             46      4  Code  Wk  strasmops_arm.o (strops_unaligned_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
   __NVIC_EnableIRQ                   44      4  Code  Lc  audio.o
   __NVIC_EnableIRQ                   44      4  Code  Lc  fpga.o
+  __NVIC_EnableIRQ                   44      4  Code  Lc  STM32L432KC_USART.o
   i2cStart                           44      4  Code  Lc  lcd.o
   lcdBacklight                       44      4  Code  Gb  lcd.o
+  printf                             44      2  Code  Wk  prinops.o (libc_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  sendChar                           44      4  Code  Gb  STM32L432KC_USART.o
+  sendString                         44      4  Code  Gb  STM32L432KC_USART.o
+  strlen                             44      2  Code  Wk  strops.o (strops_unaligned_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
   EXTI9_5_IRQHandler                 42      4  Code  Gb  fpga.o
   fpgaFirePending                    42      4  Code  Gb  fpga.o
   fpgaHitPending                     42      4  Code  Gb  fpga.o
   DMA1_Channel4_IRQHandler           40      4  Code  Gb  audio.o
+  __SEGGER_init_zpak                 40      2  Code  Wk  SEGGER_crtinit.o (SEGGER_crtinit_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  drawRest                           40      4  Code  Lc  lcd_ui.o
+  i2cStop                            40      4  Code  Lc  imu.o
   i2cStop                            40      4  Code  Lc  lcd.o
+  uartEnableRxInterrupt              40      4  Code  Gb  STM32L432KC_USART.o
   EXTI0_IRQHandler                   38      4  Code  Gb  fpga.o
   digitalRead                        38      4  Code  Gb  STM32L432KC_GPIO.o
+  i2cStart                           38      4  Code  Lc  imu.o
+  __SEGGER_RTL_ascii_isctype  
+                                     32      2  Code  Lc  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __SEGGER_RTL_ascii_iswctype  
+                                     32      2  Code  Lc  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  fpgaSetArmed                       32      4  Code  Gb  fpga.o
+  sdaRead                            32      4  Code  Lc  imu.o
   sdaRead                            32      4  Code  Lc  lcd.o
   lcdPrint                           30      4  Code  Gb  lcd.o
-  drawIdle                           28      4  Code  Lc  lcd_ui.o
+  readPlayer                         30      4  Code  Lc  game.o
   lcdDelayMs                         28      4  Code  Gb  lcd.o
+  vfprintf                           28      2  Code  Wk  prinops.o (libc_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __SEGGER_RTL_prin_flush            26      2  Code  Gb  prinops.o (libc_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
   __SEGGER_init_ctors                26      4  Code  Wk  SEGGER_crtinit.o (SEGGER_crtinit_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
   configureFlash                     26      4  Code  Gb  STM32L432KC_FLASH.o
+  sclLow                             26      4  Code  Lc  imu.o
+  sdaLow                             26      4  Code  Lc  imu.o
+  __SEGGER_RTL_current_locale  
+                                     24      2  Code  Gb  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
   csDelay                            24      4  Code  Lc  fpga.o
   sclHigh                            24      4  Code  Lc  lcd.o
   sclLow                             24      4  Code  Lc  lcd.o
+  sdaHigh                            24      4  Code  Lc  imu.o
   sdaHigh                            24      4  Code  Lc  lcd.o
   sdaLow                             24      4  Code  Lc  lcd.o
+  _GetAvailWriteSpace                22      2  Code  Lc  SEGGER_RTT.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
   lcdCommand                         22      4  Code  Lc  lcd.o
   lcdPutc                            22      4  Code  Gb  lcd.o
   __SEGGER_init_copy                 20      2  Code  Wk  SEGGER_crtinit.o (SEGGER_crtinit_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
   gpioPinToBase                      20      4  Code  Gb  STM32L432KC_GPIO.o
+  webInit                            20      4  Code  Gb  web.o
   __SEGGER_init_zero                 18      2  Code  Wk  SEGGER_crtinit.o (SEGGER_crtinit_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
   SysTick_Handler                    16      4  Code  Gb  main.o
   lcdClear                           16      4  Code  Gb  lcd.o
+  __SEGGER_RTL_ascii_wctomb          14      2  Code  Gb  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
   _start                             14      4  Code  Gb  SEGGER_THUMB_Startup.o
   gpioPinOffset                      14      4  Code  Gb  STM32L432KC_GPIO.o
+  __SEGGER_RTL_ascii_tolower  
+                                     12      2  Code  Lc  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __SEGGER_RTL_ascii_toupper  
+                                     12      2  Code  Lc  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __SEGGER_RTL_ascii_towlower  
+                                     12      2  Code  Lc  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __SEGGER_RTL_ascii_towupper  
+                                     12      2  Code  Lc  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
   audioBusy                          12      4  Code  Gb  audio.o
+  gameHits                           12      4  Code  Gb  game.o
+  gameInit                           12      4  Code  Gb  game.o
+  gameLives                          12      4  Code  Gb  game.o
+  gamePhase                          12      4  Code  Gb  game.o
+  gamePlayer                         12      4  Code  Gb  game.o
   gpioPinToPort                      12      4  Code  Gb  STM32L432KC_GPIO.o
+  imuLocked                          12      4  Code  Gb  imu.o
   lcdLineStatus                      12      4  Code  Gb  lcd.o
+  __SEGGER_RTL_stream_write          10      2  Code  Lc  prinops.o (libc_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __SEGGER_RTL_X_file_write           6      2  Code  Gb  prinops_rtt.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __SEGGER_RTL_X_file_bufsize  
+                                      4      2  Code  Gb  prinops_rtt.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
   audioService                        2      4  Code  Gb  audio.o
   exit                                2      4  Code  Gb  SEGGER_THUMB_Startup.o
   ADC1_IRQHandler                            2  Code  Wk  stm32l432xx_Vectors.o
@@ -708,106 +1220,307 @@ Function symbols by descending size:
   UsageFault_Handler                         2  Code  Wk  stm32l432xx_Vectors.o
   WWDG_IRQHandler                            2  Code  Wk  stm32l432xx_Vectors.o
   __SEGGER_init_done                         4  Code  Gb  SEGGER_THUMB_Startup.o
+  __aeabi_memclr4                            4  Code  Wk  strasmops_arm.o (strops_unaligned_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __aeabi_memclr8                            4  Code  Wk  strasmops_arm.o (strops_unaligned_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __aeabi_memcpy                             4  Code  Wk  strasmops_arm.o (strops_unaligned_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __aeabi_memcpy4                            4  Code  Wk  strasmops_arm.o (strops_unaligned_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __aeabi_memcpy8                            4  Code  Wk  strasmops_arm.o (strops_unaligned_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __aeabi_memset                             4  Code  Wk  strasmops_arm.o (strops_unaligned_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __aeabi_memset4                            4  Code  Wk  strasmops_arm.o (strops_unaligned_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __aeabi_memset8                            4  Code  Wk  strasmops_arm.o (strops_unaligned_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
   __startup_complete                         4  Code  Gb  SEGGER_THUMB_Startup.o
+  memset                                     4  Code  Wk  strasmops_arm.o (strops_unaligned_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
   reset_handler                              2  Code  Gb  STM32L4xx_Startup.o
 
 Read-write data symbols by name:
 
   Symbol name                   Address        Size  Align  Type  Bd  Object File
   -------------------------  ----------  ----------  -----  ----  --  -----------
-  SystemCoreClock            0x100000B8           4      4  Init  Gb  system_stm32l4xx.o
-  fire_edge                  0x10000030           4      4  Zero  Lc  fpga.o
-  hit_edge                   0x1000002C           4      4  Zero  Lc  fpga.o
-  lcd_addr                   0x100000B6           1         Zero  Lc  lcd.o
-  lcd_bl                     0x100000B7           1         Init  Lc  lcd.o
-  lcd_lines                  0x100000B5           1         Zero  Lc  lcd.o
-  lcd_swapped                0x10000028           4      4  Zero  Lc  lcd.o
-  ms_ticks                   0x10000024           4      4  Zero  Lc  main.o
-  next_ms                    0x10000020           4      4  Zero  Lc  lcd_ui.o
-  playing                    0x1000001C           4      4  Zero  Lc  audio.o
-  rx_buf                     0x10000034         128         Zero  Lc  STM32L432KC_USART.o
-  rx_head                    0x10000018           4      4  Zero  Lc  STM32L432KC_USART.o
-  rx_tail                    0x10000014           4      4  Zero  Lc  STM32L432KC_USART.o
-  scl_bit                    0x10000010           4      4  Zero  Lc  lcd.o
-  scl_port                   0x1000000C           4      4  Zero  Lc  lcd.o
-  sda_bit                    0x10000008           4      4  Zero  Lc  lcd.o
-  sda_port                   0x10000004           4      4  Zero  Lc  lcd.o
-  state                      0x100000B4           1         Zero  Lc  lcd_ui.o
-  step                       0x10000000           4      4  Zero  Lc  lcd_ui.o
+  SystemCoreClock            0x100008B4           4      4  Init  Gb  system_stm32l4xx.o
+  _SEGGER_RTT                0x10000258         168      4  Zero  Gb  SEGGER_RTT.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __RAL_global_locale        0x10000888          20      4  Init  Gb  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __SEGGER_RTL_global_locale  
+                             0x10000888          20      4  Init  Gb  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __SEGGER_RTL_locale_ptr    0x10000370           4      4  Zero  Gb  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __SEGGER_RTL_stderr_file   0x1000036C           4      4  Zero  Lc  prinops_rtt.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __SEGGER_RTL_stdin_file    0x10000368           4      4  Zero  Lc  prinops_rtt.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __SEGGER_RTL_stdout_file   0x10000364           4      4  Zero  Lc  prinops_rtt.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  _acDownBuffer              0x10000871          16         Zero  Lc  SEGGER_RTT.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  _acUpBuffer                0x100003A0       1 024         Zero  Lc  SEGGER_RTT.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  acc                        0x10000398           6      2  Zero  Lc  imu.o
+  alert                      0x10000860          17         Zero  Lc  lcd_ui.o
+  calm_since_ms              0x10000394           4      4  Zero  Lc  imu.o
+  final_ms                   0x10000390           4      4  Zero  Lc  game.o
+  fire_edge                  0x1000038C           4      4  Zero  Lc  fpga.o
+  game_armed                 0x100008B0           4      4  Init  Lc  fpga.o
+  have_sample                0x10000388           4      4  Zero  Lc  imu.o
+  hit_edge                   0x10000384           4      4  Zero  Lc  fpga.o
+  hits                       0x10000380           4      4  Zero  Lc  game.o
+  last_poll_ms               0x1000037C           4      4  Zero  Lc  imu.o
+  last_sample_ms             0x10000378           4      4  Zero  Lc  imu.o
+  lcd_addr                   0x10000884           1         Zero  Lc  lcd.o
+  lcd_bl                     0x10000885           1         Init  Lc  lcd.o
+  lcd_lines                  0x10000883           1         Zero  Lc  lcd.o
+  lcd_swapped                0x10000374           4      4  Zero  Lc  lcd.o
+  lives                      0x100008A0           4      4  Init  Lc  game.o
+  locked                     0x10000360           4      4  Zero  Lc  imu.o
+  motion_lock                0x1000035C           4      4  Zero  Lc  fpga.o
+  ms_ticks                   0x10000358           4      4  Zero  Lc  main.o
+  next_ms                    0x10000354           4      4  Zero  Lc  lcd_ui.o
+  phase                      0x10000882           1         Zero  Lc  game.o
+  phase_start_ms             0x10000350           4      4  Zero  Lc  game.o
+  player                     0x1000089C           4      4  Init  Lc  game.o
+  playing                    0x1000034C           4      4  Zero  Lc  audio.o
+  present                    0x10000348           4      4  Zero  Lc  imu.o
+  rate                       0x1000039E           2      2  Zero  Lc  imu.o
+  rest                       0x100008B8          34         Init  Lc  lcd_ui.o
+  rx_buf                     0x100007A0         128         Zero  Lc  STM32L432KC_USART.o
+  rx_head                    0x10000344           4      4  Zero  Lc  STM32L432KC_USART.o
+  rx_line                    0x10000820          64         Zero  Lc  STM32L432KC_USART.o
+  rx_line_len                0x10000340           4      4  Zero  Lc  STM32L432KC_USART.o
+  rx_tail                    0x1000033C           4      4  Zero  Lc  STM32L432KC_USART.o
+  scl_bit                    0x10000338           4      4  Zero  Lc  lcd.o
+  scl_mask                   0x10000334           4      4  Zero  Lc  imu.o
+  scl_port                   0x1000032C           4      4  Zero  Lc  imu.o
+  scl_port                   0x10000330           4      4  Zero  Lc  lcd.o
+  sda_bit                    0x10000328           4      4  Zero  Lc  lcd.o
+  sda_mask                   0x10000324           4      4  Zero  Lc  imu.o
+  sda_port                   0x1000031C           4      4  Zero  Lc  imu.o
+  sda_port                   0x10000320           4      4  Zero  Lc  lcd.o
+  state                      0x10000881           1         Zero  Lc  lcd_ui.o
+  stderr                     0x100008AC           4      4  Init  Gb  prinops_rtt.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  stdin                      0x100008A8           4      4  Init  Gb  prinops_rtt.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  stdout                     0x100008A4           4      4  Init  Gb  prinops_rtt.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  step                       0x10000318           4      4  Zero  Lc  lcd_ui.o
+  swing_buf                  0x10000000         600      4  Zero  Lc  imu.o
+  swing_idx                  0x10000314           4      4  Zero  Lc  imu.o
+  swing_sum                  0x10000300          12      4  Zero  Lc  imu.o
+  uart                       0x10000310           4      4  Zero  Lc  web.o
+  yaw_mdeg                   0x1000030C           4      4  Zero  Lc  imu.o
 
 Read-write data symbols by address:
 
      Address  Symbol name                      Size  Align  Type  Bd  Object File
   ----------  -------------------------  ----------  -----  ----  --  -----------
-  0x10000000  step                                4      4  Zero  Lc  lcd_ui.o
-  0x10000004  sda_port                            4      4  Zero  Lc  lcd.o
-  0x10000008  sda_bit                             4      4  Zero  Lc  lcd.o
-  0x1000000C  scl_port                            4      4  Zero  Lc  lcd.o
-  0x10000010  scl_bit                             4      4  Zero  Lc  lcd.o
-  0x10000014  rx_tail                             4      4  Zero  Lc  STM32L432KC_USART.o
-  0x10000018  rx_head                             4      4  Zero  Lc  STM32L432KC_USART.o
-  0x1000001C  playing                             4      4  Zero  Lc  audio.o
-  0x10000020  next_ms                             4      4  Zero  Lc  lcd_ui.o
-  0x10000024  ms_ticks                            4      4  Zero  Lc  main.o
-  0x10000028  lcd_swapped                         4      4  Zero  Lc  lcd.o
-  0x1000002C  hit_edge                            4      4  Zero  Lc  fpga.o
-  0x10000030  fire_edge                           4      4  Zero  Lc  fpga.o
-  0x10000034  rx_buf                            128         Zero  Lc  STM32L432KC_USART.o
-  0x100000B4  state                               1         Zero  Lc  lcd_ui.o
-  0x100000B5  lcd_lines                           1         Zero  Lc  lcd.o
-  0x100000B6  lcd_addr                            1         Zero  Lc  lcd.o
-  0x100000B7  lcd_bl                              1         Init  Lc  lcd.o
-  0x100000B8  SystemCoreClock                     4      4  Init  Gb  system_stm32l4xx.o
+  0x10000000  swing_buf                         600      4  Zero  Lc  imu.o
+  0x10000258  _SEGGER_RTT                       168      4  Zero  Gb  SEGGER_RTT.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x10000300  swing_sum                          12      4  Zero  Lc  imu.o
+  0x1000030C  yaw_mdeg                            4      4  Zero  Lc  imu.o
+  0x10000310  uart                                4      4  Zero  Lc  web.o
+  0x10000314  swing_idx                           4      4  Zero  Lc  imu.o
+  0x10000318  step                                4      4  Zero  Lc  lcd_ui.o
+  0x1000031C  sda_port                            4      4  Zero  Lc  imu.o
+  0x10000320  sda_port                            4      4  Zero  Lc  lcd.o
+  0x10000324  sda_mask                            4      4  Zero  Lc  imu.o
+  0x10000328  sda_bit                             4      4  Zero  Lc  lcd.o
+  0x1000032C  scl_port                            4      4  Zero  Lc  imu.o
+  0x10000330  scl_port                            4      4  Zero  Lc  lcd.o
+  0x10000334  scl_mask                            4      4  Zero  Lc  imu.o
+  0x10000338  scl_bit                             4      4  Zero  Lc  lcd.o
+  0x1000033C  rx_tail                             4      4  Zero  Lc  STM32L432KC_USART.o
+  0x10000340  rx_line_len                         4      4  Zero  Lc  STM32L432KC_USART.o
+  0x10000344  rx_head                             4      4  Zero  Lc  STM32L432KC_USART.o
+  0x10000348  present                             4      4  Zero  Lc  imu.o
+  0x1000034C  playing                             4      4  Zero  Lc  audio.o
+  0x10000350  phase_start_ms                      4      4  Zero  Lc  game.o
+  0x10000354  next_ms                             4      4  Zero  Lc  lcd_ui.o
+  0x10000358  ms_ticks                            4      4  Zero  Lc  main.o
+  0x1000035C  motion_lock                         4      4  Zero  Lc  fpga.o
+  0x10000360  locked                              4      4  Zero  Lc  imu.o
+  0x10000364  __SEGGER_RTL_stdout_file            4      4  Zero  Lc  prinops_rtt.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x10000368  __SEGGER_RTL_stdin_file             4      4  Zero  Lc  prinops_rtt.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x1000036C  __SEGGER_RTL_stderr_file            4      4  Zero  Lc  prinops_rtt.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x10000370  __SEGGER_RTL_locale_ptr             4      4  Zero  Gb  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x10000374  lcd_swapped                         4      4  Zero  Lc  lcd.o
+  0x10000378  last_sample_ms                      4      4  Zero  Lc  imu.o
+  0x1000037C  last_poll_ms                        4      4  Zero  Lc  imu.o
+  0x10000380  hits                                4      4  Zero  Lc  game.o
+  0x10000384  hit_edge                            4      4  Zero  Lc  fpga.o
+  0x10000388  have_sample                         4      4  Zero  Lc  imu.o
+  0x1000038C  fire_edge                           4      4  Zero  Lc  fpga.o
+  0x10000390  final_ms                            4      4  Zero  Lc  game.o
+  0x10000394  calm_since_ms                       4      4  Zero  Lc  imu.o
+  0x10000398  acc                                 6      2  Zero  Lc  imu.o
+  0x1000039E  rate                                2      2  Zero  Lc  imu.o
+  0x100003A0  _acUpBuffer                     1 024         Zero  Lc  SEGGER_RTT.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x100007A0  rx_buf                            128         Zero  Lc  STM32L432KC_USART.o
+  0x10000820  rx_line                            64         Zero  Lc  STM32L432KC_USART.o
+  0x10000860  alert                              17         Zero  Lc  lcd_ui.o
+  0x10000871  _acDownBuffer                      16         Zero  Lc  SEGGER_RTT.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x10000881  state                               1         Zero  Lc  lcd_ui.o
+  0x10000882  phase                               1         Zero  Lc  game.o
+  0x10000883  lcd_lines                           1         Zero  Lc  lcd.o
+  0x10000884  lcd_addr                            1         Zero  Lc  lcd.o
+  0x10000885  lcd_bl                              1         Init  Lc  lcd.o
+  0x10000888  __SEGGER_RTL_global_locale  
+                                                 20      4  Init  Gb  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x10000888  __RAL_global_locale                20      4  Init  Gb  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x1000089C  player                              4      4  Init  Lc  game.o
+  0x100008A0  lives                               4      4  Init  Lc  game.o
+  0x100008A4  stdout                              4      4  Init  Gb  prinops_rtt.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x100008A8  stdin                               4      4  Init  Gb  prinops_rtt.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x100008AC  stderr                              4      4  Init  Gb  prinops_rtt.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x100008B0  game_armed                          4      4  Init  Lc  fpga.o
+  0x100008B4  SystemCoreClock                     4      4  Init  Gb  system_stm32l4xx.o
+  0x100008B8  rest                               34         Init  Lc  lcd_ui.o
 
 Read-write data symbols by descending size:
 
   Symbol name                      Size  Align  Type  Bd  Object File
   -------------------------  ----------  -----  ----  --  -----------
+  _acUpBuffer                     1 024         Zero  Lc  SEGGER_RTT.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  swing_buf                         600      4  Zero  Lc  imu.o
+  _SEGGER_RTT                       168      4  Zero  Gb  SEGGER_RTT.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
   rx_buf                            128         Zero  Lc  STM32L432KC_USART.o
+  rx_line                            64         Zero  Lc  STM32L432KC_USART.o
+  rest                               34         Init  Lc  lcd_ui.o
+  __RAL_global_locale                20      4  Init  Gb  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __SEGGER_RTL_global_locale  
+                                     20      4  Init  Gb  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  alert                              17         Zero  Lc  lcd_ui.o
+  _acDownBuffer                      16         Zero  Lc  SEGGER_RTT.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  swing_sum                          12      4  Zero  Lc  imu.o
+  acc                                 6      2  Zero  Lc  imu.o
   SystemCoreClock                     4      4  Init  Gb  system_stm32l4xx.o
+  __SEGGER_RTL_locale_ptr             4      4  Zero  Gb  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __SEGGER_RTL_stderr_file            4      4  Zero  Lc  prinops_rtt.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __SEGGER_RTL_stdin_file             4      4  Zero  Lc  prinops_rtt.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __SEGGER_RTL_stdout_file            4      4  Zero  Lc  prinops_rtt.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  calm_since_ms                       4      4  Zero  Lc  imu.o
+  final_ms                            4      4  Zero  Lc  game.o
   fire_edge                           4      4  Zero  Lc  fpga.o
+  game_armed                          4      4  Init  Lc  fpga.o
+  have_sample                         4      4  Zero  Lc  imu.o
   hit_edge                            4      4  Zero  Lc  fpga.o
+  hits                                4      4  Zero  Lc  game.o
+  last_poll_ms                        4      4  Zero  Lc  imu.o
+  last_sample_ms                      4      4  Zero  Lc  imu.o
   lcd_swapped                         4      4  Zero  Lc  lcd.o
+  lives                               4      4  Init  Lc  game.o
+  locked                              4      4  Zero  Lc  imu.o
+  motion_lock                         4      4  Zero  Lc  fpga.o
   ms_ticks                            4      4  Zero  Lc  main.o
   next_ms                             4      4  Zero  Lc  lcd_ui.o
+  phase_start_ms                      4      4  Zero  Lc  game.o
+  player                              4      4  Init  Lc  game.o
   playing                             4      4  Zero  Lc  audio.o
+  present                             4      4  Zero  Lc  imu.o
   rx_head                             4      4  Zero  Lc  STM32L432KC_USART.o
+  rx_line_len                         4      4  Zero  Lc  STM32L432KC_USART.o
   rx_tail                             4      4  Zero  Lc  STM32L432KC_USART.o
   scl_bit                             4      4  Zero  Lc  lcd.o
+  scl_mask                            4      4  Zero  Lc  imu.o
+  scl_port                            4      4  Zero  Lc  imu.o
   scl_port                            4      4  Zero  Lc  lcd.o
   sda_bit                             4      4  Zero  Lc  lcd.o
+  sda_mask                            4      4  Zero  Lc  imu.o
+  sda_port                            4      4  Zero  Lc  imu.o
   sda_port                            4      4  Zero  Lc  lcd.o
+  stderr                              4      4  Init  Gb  prinops_rtt.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  stdin                               4      4  Init  Gb  prinops_rtt.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  stdout                              4      4  Init  Gb  prinops_rtt.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
   step                                4      4  Zero  Lc  lcd_ui.o
+  swing_idx                           4      4  Zero  Lc  imu.o
+  uart                                4      4  Zero  Lc  web.o
+  yaw_mdeg                            4      4  Zero  Lc  imu.o
+  rate                                2      2  Zero  Lc  imu.o
   lcd_addr                            1         Zero  Lc  lcd.o
   lcd_bl                              1         Init  Lc  lcd.o
   lcd_lines                           1         Zero  Lc  lcd.o
+  phase                               1         Zero  Lc  game.o
   state                               1         Zero  Lc  lcd_ui.o
 
 Read-only data symbols by name:
 
   Symbol name                   Address        Size  Align  Type  Bd  Object File
   -------------------------  ----------  ----------  -----  ----  --  -----------
-  AHBPrescTable              0x08001A18          16         Cnst  Gb  system_stm32l4xx.o
+  AHBPrescTable              0x08003AF0          16         Cnst  Gb  system_stm32l4xx.o
   MSIRangeTable              0x080001E8          48      4  Cnst  Gb  system_stm32l4xx.o
-  __SEGGER_init_data__       0x08002D80         [8]      4  Cnst  Lc  [ Linker created ]
-  __SEGGER_init_table__      0x08002D5C        [36]      4  Cnst  Lc  [ Linker created ]
-  findBackpack.candidates    0x08001A2C          16         Cnst  Lc  lcd.o
-  hit_sound                  0x080020A8       3 216         Cnst  Lc  main.o
-  lcdSetCursor.row_start     0x08001A28           4         Cnst  Lc  lcd.o
-  shot_sound                 0x08001A3C       1 644         Cnst  Lc  main.o
+  _DoInit._aInitStr          0x08003A63          17         Cnst  Lc  SEGGER_RTT.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __SEGGER_RTL_ascii_ctype_map  
+                             0x08008820         128         Cnst  Lc  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __SEGGER_RTL_ascii_ctype_mask  
+                             0x08003ADE          13         Cnst  Lc  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __SEGGER_RTL_c_locale      0x080015E4          12      4  Cnst  Gb  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __SEGGER_RTL_c_locale_abbrev_day_names  
+                             0x08003A8F          29         Cnst  Gb  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __SEGGER_RTL_c_locale_abbrev_month_names  
+                             0x08003AAC          49         Cnst  Gb  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __SEGGER_RTL_c_locale_am_pm_indicator  
+                             0x080038F8           7         Cnst  Gb  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __SEGGER_RTL_c_locale_data  
+                             0x08001610          88      4  Cnst  Gb  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __SEGGER_RTL_c_locale_date_format  
+                             0x08003A7D           9         Cnst  Gb  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __SEGGER_RTL_c_locale_date_time_format  
+                             0x080038FF          15         Cnst  Gb  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __SEGGER_RTL_c_locale_day_names  
+                             0x08003990          58         Cnst  Gb  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __SEGGER_RTL_c_locale_month_names  
+                             0x080038A1          87         Cnst  Gb  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __SEGGER_RTL_c_locale_time_format  
+                             0x08003A86           9         Cnst  Gb  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __SEGGER_RTL_codeset_ascii  
+                             0x080015F0          32      4  Cnst  Gb  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __SEGGER_RTL_data_empty_string  
+                             0x08003ADD           1         Cnst  Gb  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __SEGGER_RTL_data_utf8_period  
+                             0x080039CC           2         Cnst  Gb  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __SEGGER_RTL_hex_lc        0x08008810          16         Cnst  Gb  prinops.o (libc_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __SEGGER_RTL_hex_uc        0x08008800          16         Cnst  Gb  prinops.o (libc_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  __SEGGER_init_data__       0x080088F8        [56]      4  Cnst  Lc  [ Linker created ]
+  __SEGGER_init_table__      0x080088C4        [52]      4  Cnst  Lc  [ Linker created ]
+  findBackpack.candidates    0x08003B5C          16         Cnst  Lc  lcd.o
+  hit_sound                  0x080041D8       3 216         Cnst  Lc  main.o
+  lcdSetCursor.row_start     0x08003B58           4         Cnst  Lc  lcd.o
+  shot_sound                 0x08003B6C       1 644         Cnst  Lc  main.o
+  webpage                    0x08004E68      14 736         Cnst  Lc  web.o
 
 Read-only data symbols by address:
 
      Address  Symbol name                      Size  Align  Type  Bd  Object File
   ----------  -------------------------  ----------  -----  ----  --  -----------
   0x080001E8  MSIRangeTable                      48      4  Cnst  Gb  system_stm32l4xx.o
-  0x08001A18  AHBPrescTable                      16         Cnst  Gb  system_stm32l4xx.o
-  0x08001A28  lcdSetCursor.row_start              4         Cnst  Lc  lcd.o
-  0x08001A2C  findBackpack.candidates            16         Cnst  Lc  lcd.o
-  0x08001A3C  shot_sound                      1 644         Cnst  Lc  main.o
-  0x080020A8  hit_sound                       3 216         Cnst  Lc  main.o
-  0x08002D5C  __SEGGER_init_table__            [36]      4  Cnst  Lc  [ Linker created ]
-  0x08002D80  __SEGGER_init_data__              [8]      4  Cnst  Lc  [ Linker created ]
+  0x080015E4  __SEGGER_RTL_c_locale              12      4  Cnst  Gb  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x080015F0  __SEGGER_RTL_codeset_ascii  
+                                                 32      4  Cnst  Gb  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x08001610  __SEGGER_RTL_c_locale_data  
+                                                 88      4  Cnst  Gb  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x080038A1  __SEGGER_RTL_c_locale_month_names  
+                                                 87         Cnst  Gb  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x080038F8  __SEGGER_RTL_c_locale_am_pm_indicator  
+                                                  7         Cnst  Gb  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x080038FF  __SEGGER_RTL_c_locale_date_time_format  
+                                                 15         Cnst  Gb  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x08003990  __SEGGER_RTL_c_locale_day_names  
+                                                 58         Cnst  Gb  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x080039CC  __SEGGER_RTL_data_utf8_period  
+                                                  2         Cnst  Gb  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x08003A63  _DoInit._aInitStr                  17         Cnst  Lc  SEGGER_RTT.o (prinops_rtt_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x08003A7D  __SEGGER_RTL_c_locale_date_format  
+                                                  9         Cnst  Gb  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x08003A86  __SEGGER_RTL_c_locale_time_format  
+                                                  9         Cnst  Gb  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x08003A8F  __SEGGER_RTL_c_locale_abbrev_day_names  
+                                                 29         Cnst  Gb  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x08003AAC  __SEGGER_RTL_c_locale_abbrev_month_names  
+                                                 49         Cnst  Gb  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x08003ADD  __SEGGER_RTL_data_empty_string  
+                                                  1         Cnst  Gb  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x08003ADE  __SEGGER_RTL_ascii_ctype_mask  
+                                                 13         Cnst  Lc  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x08003AF0  AHBPrescTable                      16         Cnst  Gb  system_stm32l4xx.o
+  0x08003B58  lcdSetCursor.row_start              4         Cnst  Lc  lcd.o
+  0x08003B5C  findBackpack.candidates            16         Cnst  Lc  lcd.o
+  0x08003B6C  shot_sound                      1 644         Cnst  Lc  main.o
+  0x080041D8  hit_sound                       3 216         Cnst  Lc  main.o
+  0x08004E68  webpage                        14 736         Cnst  Lc  web.o
+  0x08008800  __SEGGER_RTL_hex_uc                16         Cnst  Gb  prinops.o (libc_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x08008810  __SEGGER_RTL_hex_lc                16         Cnst  Gb  prinops.o (libc_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x08008820  __SEGGER_RTL_ascii_ctype_map  
+                                                128         Cnst  Lc  mbops.o (mbops_timeops_v7em_fpv4_sp_d16_hard_t_le_eabi_balanced.a)
+  0x080088C4  __SEGGER_init_table__            [52]      4  Cnst  Lc  [ Linker created ]
+  0x080088F8  __SEGGER_init_data__             [56]      4  Cnst  Lc  [ Linker created ]
 
 Untyped symbols by name:
 
@@ -817,27 +1530,27 @@ Untyped symbols by name:
   __FLASH1_segment_size__    0x00040000                     ----  Gb  [ Linker created ]
   __FLASH1_segment_start__   0x08000000                     ----  Gb  [ Linker created ]
   __FLASH1_segment_used_end__  
-                             0x08002DAE                     ----  Gb  [ Linker created ]
+                             0x0800897E                     ----  Gb  [ Linker created ]
   __FLASH1_segment_used_size__  
-                             0x00002DAE                     ----  Gb  [ Linker created ]
+                             0x0000897E                     ----  Gb  [ Linker created ]
   __FLASH1_segment_used_start__  
                              0x08000000                     ----  Gb  [ Linker created ]
   __FLASH_segment_end__      0x08040000                     ----  Gb  [ Linker created ]
   __FLASH_segment_size__     0x00040000                     ----  Gb  [ Linker created ]
   __FLASH_segment_start__    0x08000000                     ----  Gb  [ Linker created ]
   __FLASH_segment_used_end__  
-                             0x08002DAE                     ----  Gb  [ Linker created ]
+                             0x0800897E                     ----  Gb  [ Linker created ]
   __FLASH_segment_used_size__  
-                             0x00002DAE                     ----  Gb  [ Linker created ]
+                             0x0000897E                     ----  Gb  [ Linker created ]
   __FLASH_segment_used_start__  
                              0x08000000                     ----  Gb  [ Linker created ]
   __HEAPSIZE__               0x00000400                     ----  Gb  [ Linker created ]
   __RAM1_segment_end__       0x10004000                     ----  Gb  [ Linker created ]
   __RAM1_segment_size__      0x00004000                     ----  Gb  [ Linker created ]
   __RAM1_segment_start__     0x10000000                     ----  Gb  [ Linker created ]
-  __RAM1_segment_used_end__  0x100000BC                     ----  Gb  [ Linker created ]
+  __RAM1_segment_used_end__  0x100008DA                     ----  Gb  [ Linker created ]
   __RAM1_segment_used_size__  
-                             0x000000BC                     ----  Gb  [ Linker created ]
+                             0x000008DA                     ----  Gb  [ Linker created ]
   __RAM1_segment_used_start__  
                              0x10000000                     ----  Gb  [ Linker created ]
   __RAM2_segment_end__       0x2000C000                     ----  Gb  [ Linker created ]
@@ -857,8 +1570,8 @@ Untyped symbols by name:
                              0x10000000                     ----  Gb  [ Linker created ]
   __STACKSIZE_PROCESS__      0x00000000                     ----  Gb  [ Linker created ]
   __STACKSIZE__              0x00000800                     ----  Gb  [ Linker created ]
-  __ctors_end__              0x08001A18                     ----  Gb  [ Linker created ]
-  __ctors_start__            0x08001A14                     ----  Gb  [ Linker created ]
+  __ctors_end__              0x08003AF0                     ----  Gb  [ Linker created ]
+  __ctors_start__            0x08003AEC                     ----  Gb  [ Linker created ]
   __stack_end__              0x2000C000                     ----  Gb  [ Linker created ]
   __thread_pointer$          0x00000000                     ----  Gb  [ Linker created ]
   _vectors                   0x08000000       [396]    512  Code  Gb  stm32l432xx_Vectors.o
@@ -870,17 +1583,17 @@ Untyped symbols by address:
   ----------  -------------------------  ----------  -----  ----  --  -----------
   0x00000000  __thread_pointer$                             ----  Gb  [ Linker created ]
   0x00000000  __STACKSIZE_PROCESS__                         ----  Gb  [ Linker created ]
-  0x000000BC  __RAM1_segment_used_size__  
-                                                            ----  Gb  [ Linker created ]
   0x00000400  __HEAPSIZE__                                  ----  Gb  [ Linker created ]
   0x00000800  __STACKSIZE__                                 ----  Gb  [ Linker created ]
   0x00000800  __RAM2_segment_used_size__  
                                                             ----  Gb  [ Linker created ]
-  0x00002DAE  __FLASH_segment_used_size__  
-                                                            ----  Gb  [ Linker created ]
-  0x00002DAE  __FLASH1_segment_used_size__  
+  0x000008DA  __RAM1_segment_used_size__  
                                                             ----  Gb  [ Linker created ]
   0x00004000  __RAM1_segment_size__                         ----  Gb  [ Linker created ]
+  0x0000897E  __FLASH_segment_used_size__  
+                                                            ----  Gb  [ Linker created ]
+  0x0000897E  __FLASH1_segment_used_size__  
+                                                            ----  Gb  [ Linker created ]
   0x0000C000  __RAM2_segment_size__                         ----  Gb  [ Linker created ]
   0x00040000  __FLASH_segment_size__                        ----  Gb  [ Linker created ]
   0x00040000  __FLASH1_segment_size__                       ----  Gb  [ Linker created ]
@@ -892,11 +1605,11 @@ Untyped symbols by address:
                                                             ----  Gb  [ Linker created ]
   0x08000000  __FLASH1_segment_start__                      ----  Gb  [ Linker created ]
   0x0800018C  _vectors_end                             512  Code  Lc  stm32l432xx_Vectors.o
-  0x08001A14  __ctors_start__                               ----  Gb  [ Linker created ]
-  0x08001A18  __ctors_end__                                 ----  Gb  [ Linker created ]
-  0x08002DAE  __FLASH_segment_used_end__  
+  0x08003AEC  __ctors_start__                               ----  Gb  [ Linker created ]
+  0x08003AF0  __ctors_end__                                 ----  Gb  [ Linker created ]
+  0x0800897E  __FLASH_segment_used_end__  
                                                             ----  Gb  [ Linker created ]
-  0x08002DAE  __FLASH1_segment_used_end__  
+  0x0800897E  __FLASH1_segment_used_end__  
                                                             ----  Gb  [ Linker created ]
   0x08040000  __FLASH_segment_end__                         ----  Gb  [ Linker created ]
   0x08040000  __FLASH1_segment_end__                        ----  Gb  [ Linker created ]
@@ -906,7 +1619,7 @@ Untyped symbols by address:
   0x10000000  __RAM1_segment_used_start__  
                                                             ----  Gb  [ Linker created ]
   0x10000000  __RAM1_segment_start__                        ----  Gb  [ Linker created ]
-  0x100000BC  __RAM1_segment_used_end__                     ----  Gb  [ Linker created ]
+  0x100008DA  __RAM1_segment_used_end__                     ----  Gb  [ Linker created ]
   0x10004000  __RAM1_segment_end__                          ----  Gb  [ Linker created ]
   0x1000C000  __RAM_segment_used_size__                     ----  Gb  [ Linker created ]
   0x1000C000  __RAM_segment_size__                          ----  Gb  [ Linker created ]
@@ -928,16 +1641,16 @@ Untyped symbols by address:
 
 Memory breakdown:
 
-    6 676 bytes read-only  code    + 
-    5 014 bytes read-only  data    =  11 690 bytes read-only (total)
-    2 236 bytes read-write data
+   14 358 bytes read-only  code    + 
+   20 835 bytes read-only  data    =  35 193 bytes read-only (total)
+    4 312 bytes read-write data
 
 Region summary:
 
   Name        Range                     Size                 Used               Unused       Alignment Loss
   ----------  -----------------  -----------  -------------------  -------------------  -------------------
-  FLASH       08000000-0803FFFF      262 144        11 694   4.46       250 450  95.54             0   0.00
-  RAM1        10000000-10003FFF       16 384           188   1.15        16 196  98.85             0   0.00
+  FLASH       08000000-0803FFFF      262 144        35 197  13.43       226 947  86.57             0   0.00
+  RAM1        10000000-10003FFF       16 384         2 264  13.82        14 120  86.18             0   0.00
   RAM2        20000000-2000BFFF       49 152         2 048   4.17        47 104  95.83             0   0.00
 
 Link complete: 0 errors.

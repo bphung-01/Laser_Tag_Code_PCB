@@ -21,8 +21,13 @@
 // about 1.3 ms; FIRE/HIT are caught by interrupts and audio runs on DMA, so
 // the main loop can afford it.
 
+#include <stdio.h>
 #include "imu.h"
 #include "STM32L432KC_GPIO.h"
+
+// 1 = at startup, print every I2C address that answers on the IMU pins and
+// why imuInit() failed (debug console, same place as the duel results).
+#define IMU_DEBUG_PRINT 1
 
 #define REG_CHIP_ID    0x00
 #define REG_ERR        0x02
@@ -191,8 +196,8 @@ static int regRead(uint8_t reg, uint8_t *buf, int n) {
 }
 
 static void pinsInit(void) {
-    gpioEnable(GPIO_PORT_A);
-    gpioEnable(GPIO_PORT_B);
+    gpioEnable(gpioPinToPort(IMU_SCL_PIN));
+    gpioEnable(gpioPinToPort(IMU_SDA_PIN));
 
     scl_port = gpioPinToBase(IMU_SCL_PIN);
     sda_port = gpioPinToBase(IMU_SDA_PIN);
@@ -249,6 +254,28 @@ static int32_t atan2Tenths(int32_t y, int32_t x) {
 // Public functions
 ///////////////////////////////////////////////////////////////////////////////
 
+#if IMU_DEBUG_PRINT
+// Sends each 7-bit address (0x08-0x77) and prints the ones that ACK.
+static void i2cScan(void) {
+    printf("IMU: scanning I2C, SCL pin %d, SDA pin %d\n", IMU_SCL_PIN, IMU_SDA_PIN);
+    printf("IMU: idle lines SCL=%d SDA=%d (both should be 1)\n",
+           (scl_port->IDR & scl_mask) != 0, sdaRead());
+    int found = 0;
+    for (uint8_t addr = 0x08; addr <= 0x77; addr++) {
+        i2cStart();
+        int ack = i2cWriteByte(addr << 1);
+        i2cStop();
+        if (ack) {
+            printf("IMU: device answered at 0x%X%s\n", addr,
+                   addr == 0x68 ? " (BMI160, SAO=GND)" :
+                   addr == 0x69 ? " (BMI160, SAO=3.3V: change IMU_I2C_ADDR)" : "");
+            found++;
+        }
+    }
+    if (!found) printf("IMU: no device answered (check CS, power, pull-ups, wiring)\n");
+}
+#endif
+
 int imuInit(void) {
     delayInit();
     pinsInit();
@@ -259,8 +286,26 @@ int imuInit(void) {
     locked  = 0;
     have_sample = 0;
 
+#if IMU_DEBUG_PRINT
+    i2cScan();
+#endif
+
     uint8_t id = 0;
-    if (!regRead(REG_CHIP_ID, &id, 1) || id != CHIP_ID_VALUE) return 0;
+    if (!regRead(REG_CHIP_ID, &id, 1)) {
+#if IMU_DEBUG_PRINT
+        printf("IMU: no ACK at 0x%X\n", IMU_I2C_ADDR);
+#endif
+        return 0;
+    }
+    if (id != CHIP_ID_VALUE) {
+#if IMU_DEBUG_PRINT
+        printf("IMU: chip ID 0x%X, expected 0x%X\n", id, CHIP_ID_VALUE);
+#endif
+        return 0;
+    }
+#if IMU_DEBUG_PRINT
+    printf("IMU: chip ID 0x%X OK\n", id);
+#endif
 
     // Still in suspend mode here, so leave 1 ms between writes
     regWrite(REG_ACC_RANGE, ACC_RANGE_2G);   delayUs(1000);
@@ -273,6 +318,9 @@ int imuInit(void) {
     uint8_t pmu = 0, err = 0;
     if (!regRead(REG_PMU_STATUS, &pmu, 1)) return 0;
     if (!regRead(REG_ERR, &err, 1))        return 0;
+#if IMU_DEBUG_PRINT
+    printf("IMU: PMU_STATUS 0x%X (want 0x14), ERR 0x%X (want 0x00)\n", pmu, err);
+#endif
     if (((pmu >> 4) & 0x3) != 0x1)         return 0;   // accel normal
     if (((pmu >> 2) & 0x3) != 0x1)         return 0;   // gyro normal
     if (err != 0)                          return 0;

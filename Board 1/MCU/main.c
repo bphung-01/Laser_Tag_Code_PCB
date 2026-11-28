@@ -37,8 +37,12 @@
 // The FPGA decides what counts as a hit: only the other player's shots, or
 // every shot (including your own) when SW6 switch 1 is ON (test mode).
 
-// 1 = single-board duel; 0 = scoreboard game through the ESP8266.
+// 1 = single-board duel (duel.c); 0 = scoreboard game through the ESP8266.
 #define STANDALONE_TEST 1
+
+// 1 = LCD test only: runs lcdTest() forever and nothing else (no sounds,
+//     FPGA or Wi-Fi). LCD on PA8 (SCL) / PA12 (SDA), see lcd.h.
+#define LCD_TEST 0
 
 // Scoreboard build only: 1 = play tune.h over and over (speaker/amp test).
 #define PLAY_TUNE_ON_REPEAT 0
@@ -47,6 +51,8 @@
 #include "audio.h"
 #include "fpga.h"
 #include "imu.h"
+#include "lcd.h"
+#include "lcd_ui.h"
 
 #if STANDALONE_TEST
 #include "duel.h"
@@ -55,20 +61,6 @@
 #include "web.h"
 #include "hit_sound.h"
 #include "shot_sound.h"
-#include "lcd.h"
-#include "lcd_ui.h"
-
-// 1 = play tune.h over and over (speaker/amp test).
-#define PLAY_TUNE_ON_REPEAT 0
-
-// 1 = standalone test: no Wi-Fi/scoreboard, no game, no lives. The blaster
-//     is always armed, every shot plays the shot sound and every hit plays
-//     the hit sound. Set back to 0 for the normal game with the scoreboard.
-#define STANDALONE_TEST 1
-
-// 1 = LCD test only: runs lcdTest() forever and nothing else (no sounds,
-//     FPGA or Wi-Fi). LCD on PA8 (SCL) / PA12 (SDA), see lcd.h.
-#define LCD_TEST 0
 
 #if HIT_SOUND_RATE != AUDIO_SAMPLE_RATE
 #error "hit_sound.h sample rate doesn't match AUDIO_SAMPLE_RATE; re-export at 8000 Hz"
@@ -174,6 +166,10 @@ int main(void) {
     fpgaInit();             // interrupts on PA6/PB0; SPI idle (CS high)
     int imu_ok = imuInit(); // ~120 ms; everything still works without it
 
+    // LCD (PA8 SCL / PA12 SDA): resting screen, animates on hits (and, in
+    // the duel, on each step of a round). Everything runs the same without it.
+    int lcd_ok = lcdUiInit();
+
 #if STANDALONE_TEST
     duelInit(imu_ok);       // armed the whole time; SW3 starts a round
 #else
@@ -181,10 +177,6 @@ int main(void) {
     pinMode(TEST_BTN_PIN, GPIO_INPUT);
     pinResistor(TEST_BTN_PIN, GPIO_PULL_UP);
 #endif
-
-    // LCD (PA8 SCL / PA12 SDA): idle screen, animates on each counted hit.
-    // The game runs the same without it.
-    int lcd_ok = lcdUiInit();
 
     __enable_irq();
 
@@ -209,6 +201,14 @@ int main(void) {
         }
     }
 
+#if STANDALONE_TEST
+    while (1) {
+        audioService();
+        imuService(ms_ticks);
+        duelService(ms_ticks);  // owns FIRE/HIT, sounds, SW3 and LCD screens
+        lcdUiService(ms_ticks); // LCD animation, one small step per pass
+    }
+#else
     // What is playing right now (so a sound is never restarted over itself)
     enum { SND_NONE, SND_SHOT, SND_HIT } playing = SND_NONE;
     int hit_pending = 0;    // hit sound waiting for the shot sound to end
@@ -243,12 +243,7 @@ int main(void) {
         // Only counts while a game is live. The page picks up the new lives
         // count the next time it asks for the status.
         if (fpgaHitPending()) {
-#if STANDALONE_TEST
-            int counted = 1;    // every hit plays the sound, no lives
-#else
-            int counted = gameHit(ms_ticks);
-#endif
-            if (counted) {
+            if (gameHit(ms_ticks)) {
                 hit_pending = 1;
                 lcdUiHit(ms_ticks);
             }
