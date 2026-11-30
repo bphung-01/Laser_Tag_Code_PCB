@@ -1,10 +1,15 @@
 // main.c
-// Laser tag MCU. STANDALONE_TEST below picks one of two builds:
+// Laser tag MCU. config.h picks the build:
 //
-//   STANDALONE_TEST 1: single-board cowboy duel (duel.c). SW3 starts a
-//     round: the "wahwah" intro, a random wait, then "DRAW!". Firing or
-//     moving before DRAW is a misfire. After DRAW, your shot hits your own
-//     receiver (SW6 switch 1 ON) and the reaction times and shot angle are
+//   STANDALONE_TEST 1: cowboy duel (duel.c).
+//     DUEL_LINKED 1: two boards over Wi-Fi. The phone page (LaserTagDuel
+//       Wi-Fi, http://192.168.4.1) or SW3 starts a round on both boards;
+//       both play the "wahwah" intro, a shared random wait, then "DRAW!".
+//       Each LCD shows YOU WIN / YOU LOSE. Both ESP clicks run
+//       ESP8266/lasertag_link; SW6 test mode OFF.
+//     DUEL_LINKED 0: single-board test. SW3 starts a round; your shot hits
+//       your own receiver (SW6 switch 1 ON).
+//     Firing or moving before DRAW is a misfire. Results and times are also
 //     printed over the debug probe (ITM printf, see _write below).
 //
 //   STANDALONE_TEST 0: the scoreboard game (game.c) served through the
@@ -16,11 +21,14 @@
 //   SW7 2  PA9  <-> P25   USART1 TX  (ESP8266)         ON or OFF (FPGA ignores P25)
 //   SW7 3  PA5  <-> P26   DAC audio out                OFF
 //   SW7 4  PA6  <-  P27   HIT interrupt (lights D4)    ON
-//   SW7 5  PA11  -> P20   SPI CS                       ON
+//   SW7 5  PA11 <-> P20   (not used)                   OFF
 //   SW7 6  PB5   -> P10   SPI MOSI                     ON
 //   SW7 7  PB4  <-  P12   SPI MISO                     ON
 //   SW7 8  PB3   -> P21   SPI SCK                      ON
+//   PB1   -> FPGA P20     SPI CS                       jumper wire (Nucleo D6)
 //   PB0  <- FPGA P18      FIRE interrupt               jumper wire
+//   PA11  -> WiFi ESP click EN (mikroBUS CS position), held high. It used to
+//           be the SPI CS, which switched the ESP off on every transfer.
 //   PA5  -> DAC audio  -> 10 uF -> volume pot -> LM386 pin 3
 //   PA9  -> USART1 TX, PA10 <- USART1 RX, 125000 baud to the ESP8266 (E155
 //           course web server firmware; TX and RX cross over)
@@ -37,8 +45,7 @@
 // The FPGA decides what counts as a hit: only the other player's shots, or
 // every shot (including your own) when SW6 switch 1 is ON (test mode).
 
-// 1 = single-board duel (duel.c); 0 = scoreboard game through the ESP8266.
-#define STANDALONE_TEST 1
+#include "config.h"         // STANDALONE_TEST, DUEL_LINKED
 
 // 1 = LCD test only: runs lcdTest() forever and nothing else (no sounds,
 //     FPGA or Wi-Fi). LCD on PA8 (SCL) / PA12 (SDA), see lcd.h.
@@ -53,12 +60,16 @@
 #include "imu.h"
 #include "lcd.h"
 #include "lcd_ui.h"
+#include "web.h"
+
+// The ESP8266 link: scoreboard build, and the two-board duel
+#define USE_ESP (!STANDALONE_TEST || DUEL_LINKED)
+#define BAUD_RATE 125000   // fixed by the ESP8266 firmware (course and lasertag_link)
 
 #if STANDALONE_TEST
 #include "duel.h"
 #else
 #include "game.h"
-#include "web.h"
 #include "hit_sound.h"
 #include "shot_sound.h"
 
@@ -74,7 +85,6 @@
 #endif
 
 #define TEST_BTN_PIN  PA7
-#define BAUD_RATE     125000   // fixed by the ESP8266 course firmware
 #endif
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -155,7 +165,10 @@ int main(void) {
     lcdTest();              // never returns
 #endif
 
-#if !STANDALONE_TEST
+    // First, so PA11 (the ESP's EN) is driven high as early as possible.
+    fpgaInit();             // ESP EN high; interrupts on PA6/PB0; SPI idle (CS high)
+
+#if USE_ESP
     // The serial port belongs to the ESP8266: only web.c sends on it.
     USART_TypeDef *uart = initUSART(USART1_ID, BAUD_RATE);
     uartEnableRxInterrupt();
@@ -163,7 +176,6 @@ int main(void) {
 #endif
 
     audioInit();
-    fpgaInit();             // interrupts on PA6/PB0; SPI idle (CS high)
     int imu_ok = imuInit(); // ~120 ms; everything still works without it
 
     // LCD (PA8 SCL / PA12 SDA): resting screen, animates on hits (and, in
@@ -171,7 +183,7 @@ int main(void) {
     int lcd_ok = lcdUiInit();
 
 #if STANDALONE_TEST
-    duelInit(imu_ok);       // armed the whole time; SW3 starts a round
+    duelInit(imu_ok);       // SW3 (or, linked, the phone page) starts a round
 #else
     gameInit();             // idle, blaster disarmed until a game goes live
     pinMode(TEST_BTN_PIN, GPIO_INPUT);
@@ -205,6 +217,9 @@ int main(void) {
     while (1) {
         audioService();
         imuService(ms_ticks);
+#if DUEL_LINKED
+        webService(ms_ticks);   // phone page requests, messages from the other board
+#endif
         duelService(ms_ticks);  // owns FIRE/HIT, sounds, SW3 and LCD screens
         lcdUiService(ms_ticks); // LCD animation, one small step per pass
     }

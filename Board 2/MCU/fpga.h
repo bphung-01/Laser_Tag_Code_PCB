@@ -7,7 +7,11 @@
 //   PB3  SCK   -> FPGA P21  (SW7 switch 8)
 //   PB4  MISO  <- FPGA P12  (SW7 switch 7)
 //   PB5  MOSI  -> FPGA P10  (SW7 switch 6)
-//   PA11 CS    -> FPGA P20  (SW7 switch 5), active low, held high when idle
+//   PB1  CS    -> FPGA P20  (jumper wire from Nucleo D6; SW7 switch 5 OFF),
+//                           active low, held high when idle
+//   PA11 ESP EN            held high. PA11 is also the mikroBUS socket's CS
+//                           position = the WiFi ESP click's EN pin, so it
+//                           can't be the SPI CS.
 //
 // The FPGA decides what counts as a hit (only the other player's shots, or
 // every packet when SW6 switch 1 is ON for single-board testing).

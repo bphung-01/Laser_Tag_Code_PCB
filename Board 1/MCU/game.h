@@ -37,7 +37,7 @@ int gameHit(uint32_t now);
 game_phase_t gamePhase(void);
 int          gameLives(void);
 int          gameHits(void);
-int          gamePlayer(void);              // 1 or 2 (from the FPGA MY_ID: 1010 = 1, 1100 = 2)
+int          gamePlayer(void);              // 1 or 2 (PLAYER in config.h)
 uint32_t     gameElapsedMs(uint32_t now);   // time since the game went live
 
 #endif

@@ -26,6 +26,9 @@ gerbers/
 # SolidWorks temp/lock files
 ~$*
 
+# Arduino "Export Compiled Binary" output
+ESP8266/**/build/
+
 # Segger Embedded Studio Output
 **/segger_project/Output/
 *.emSession

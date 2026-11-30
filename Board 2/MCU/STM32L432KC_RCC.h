@@ -12,6 +12,9 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 void configurePLL(void);
-void configureClock(void);
+void configureClock(void);   // 80 MHz; also trims the MSI to the 32.768 kHz crystal
+
+// 1 if configureClock() locked the MSI to the crystal (0: crystal didn't start)
+int clockLockedToCrystal(void);
 
 #endif

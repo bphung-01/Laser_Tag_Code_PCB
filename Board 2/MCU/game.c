@@ -1,6 +1,7 @@
 // game.c
 // Game state for one laser tag unit. See game.h.
 
+#include "config.h"
 #include "game.h"
 #include "fpga.h"
 
@@ -12,7 +13,7 @@ static uint32_t phase_start_ms = 0;   // when the countdown / live phase began
 static uint32_t final_ms = 0;         // match length, frozen at game over
 
 static void readPlayer(void) {
-    player = (fpgaReadStatus() & FPGA_STATUS_ME_P2) ? 2 : 1;
+    player = PLAYER;            // config.h: set per board
 }
 
 void gameInit(void) {
@@ -31,7 +32,6 @@ void gameReset(void) {
 void gameStart(uint32_t now) {
     if (phase == GAME_COUNTDOWN || phase == GAME_LIVE) return;
     gameReset();
-    readPlayer();               // re-read the ID in case the FPGA was reflashed
     phase = GAME_COUNTDOWN;
     phase_start_ms = now;
 }

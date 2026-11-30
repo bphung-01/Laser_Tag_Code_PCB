@@ -12,12 +12,16 @@ SW7 connects MCU pins to FPGA pins:
 | 2 | PA9 | P25 | USART1 TX (ESP8266) | ON or OFF (FPGA ignores P25) |
 | 3 | PA5 | P26 | DAC audio out | **OFF** |
 | 4 | PA6 | P27 | HIT interrupt, FPGA → MCU (lights D4) | **ON** |
-| 5 | PA11 | P20 | SPI CS | **ON** |
+| 5 | PA11 | P20 | not used (PA11 = WiFi ESP click EN, see below) | **OFF** |
 | 6 | PB5 | P10 | SPI MOSI | **ON** |
 | 7 | PB4 | P12 | SPI MISO | **ON** |
 | 8 | PB3 | P21 | SPI SCK (lights LD3/D5) | **ON** |
 
 Other pins:
+- **Jumper wire MCU PB1 (Nucleo D6) → FPGA P20**: SPI CS. It used to be PA11
+  through SW7 switch 5, but on the E155 board PA11 also goes to the mikroBUS
+  socket's CS position, which on the WiFi ESP click is the ESP's **EN** pin:
+  every SPI transfer switched the ESP off. PA11 is now held high (ESP on).
 - **Jumper wire FPGA P18 → MCU PB0**: FIRE interrupt (one rising edge per shot).
 - FPGA **P13**: IR LED driver (TN2106 gate). It moved from P20, which is now CS.
 - FPGA P19: TSOP4838 output.
@@ -31,7 +35,38 @@ Other pins:
   to GND (address 0x68). Power it from 3.3 V, not 5 V. Add 4.7 kΩ pull-ups
   to 3.3 V on SCL and SDA if the breakout has none.
 
-## Cowboy duel (`duel.c`, `STANDALONE_TEST 1`)
+## Build settings (`config.h`)
+
+| `STANDALONE_TEST` | `DUEL_LINKED` | Build |
+|---|---|---|
+| 1 | 1 | Two-board cowboy duel over Wi-Fi (default) |
+| 1 | 0 | Single-board test duel |
+| 0 | – | Scoreboard game |
+
+The MCU code is the same for Board 1 and Board 2 except `PLAYER` in
+`config.h` (1 or 2), which must match the FPGA's `MY_ID`.
+
+## Two-board cowboy duel (`DUEL_LINKED 1`)
+
+Both boards' ESP clicks run `ESP8266/lasertag_link` (Board 1's as host). See
+`ESP8266/README.md` for flashing them and for how to play: join the
+**LaserTagDuel** Wi-Fi on a phone, open http://192.168.4.1 and press
+**Start duel**. **SW6 test mode OFF** on both boards.
+
+- Both boards play the intro and DRAW together. The board that started the
+  round sends START; the other answers ACK, and the round trip time moves
+  the leader's DRAW so the two line up.
+- You lose if you get hit, misfire (fire or swing big before DRAW, aim too
+  high/low at the shot) or don't fire within 5 s. Your board tells the other
+  one, which shows YOU WIN. Both lost, or both missed: NO WINNER.
+- One shot each per round.
+- The clock is locked to the Nucleo's 32.768 kHz crystal
+  (`STM32L432KC_RCC.c`), so both boards count the random wait the same.
+  The debug output at startup says whether the crystal started.
+- Messages between the boards are `#LT:` lines on the ESP serial link
+  (`web.c`); the list is at the top of the two-board code in `duel.c`.
+
+## Single-board test duel (`DUEL_LINKED 0`)
 
 Single-board test of the duel. Turn **SW6 switch 1 ON** (FPGA test mode) so
 your own shot counts as a hit, and aim the IR LED at the TSOP4838 or bounce
@@ -109,8 +144,9 @@ How it talks to the ESP8266:
   A hit shows on the page within about half a second.
 
 This is a one-board demo: the page shows both players, but only this board's
-player loses lives. Which player the board is comes from the FPGA: `MY_ID` in
-`FPGA2/ir_test_top.sv` (1010 = player 1, 1100 = player 2), read over SPI.
+player loses lives. Which player the board is comes from `PLAYER` in
+`config.h`, which must match the FPGA's `MY_ID` in `FPGA2/ir_test_top.sv`
+(1010 = player 1, 1100 = player 2).
 
 ### Editing the page
 

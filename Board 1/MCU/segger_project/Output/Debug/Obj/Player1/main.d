@@ -1,5 +1,6 @@
 Output/Debug/Obj/Player1/main.o: \
   C:\Users\jgsen\Downloads\Github\ Repositories\Laser_Tag_Code_PCB\Board\ 1\MCU\main.c \
+  C:\Users\jgsen\Downloads\Github\ Repositories\Laser_Tag_Code_PCB\Board\ 1\MCU\config.h \
   C:\Users\jgsen\Downloads\Github\ Repositories\Laser_Tag_Code_PCB\Board\ 1\MCU\STM32L432KC.h \
   C:\Program\ Files\SEGGER\SEGGER\ Embedded\ Studio\ 8.30c\include\stdio.h \
   C:\Program\ Files\SEGGER\SEGGER\ Embedded\ Studio\ 8.30c\include\__SEGGER_RTL.h \
@@ -26,7 +27,5 @@ Output/Debug/Obj/Player1/main.o: \
   C:\Users\jgsen\Downloads\Github\ Repositories\Laser_Tag_Code_PCB\Board\ 1\MCU\imu.h \
   C:\Users\jgsen\Downloads\Github\ Repositories\Laser_Tag_Code_PCB\Board\ 1\MCU\lcd.h \
   C:\Users\jgsen\Downloads\Github\ Repositories\Laser_Tag_Code_PCB\Board\ 1\MCU\lcd_ui.h \
-  C:\Users\jgsen\Downloads\Github\ Repositories\Laser_Tag_Code_PCB\Board\ 1\MCU\game.h \
   C:\Users\jgsen\Downloads\Github\ Repositories\Laser_Tag_Code_PCB\Board\ 1\MCU\web.h \
-  C:\Users\jgsen\Downloads\Github\ Repositories\Laser_Tag_Code_PCB\Board\ 1\MCU\hit_sound.h \
-  C:\Users\jgsen\Downloads\Github\ Repositories\Laser_Tag_Code_PCB\Board\ 1\MCU\shot_sound.h
+  C:\Users\jgsen\Downloads\Github\ Repositories\Laser_Tag_Code_PCB\Board\ 1\MCU\duel.h
