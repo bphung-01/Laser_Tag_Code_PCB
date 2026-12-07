@@ -29,6 +29,11 @@
 
 #include <stdint.h>
 
+// 0 = IMU disabled for now: imuInit() skips the sensor and returns 0, so the
+// game runs with no swing/aim misfires, no angles and no motion lock.
+// Set back to 1 to turn it on again.
+#define IMU_ENABLED   0
+
 #define IMU_SCL_PIN   PB6
 #define IMU_SDA_PIN   PB7
 #define IMU_I2C_ADDR  0x68    // 0x69 if SAO is tied to 3.3 V

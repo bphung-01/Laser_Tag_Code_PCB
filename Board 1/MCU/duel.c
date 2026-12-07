@@ -208,21 +208,6 @@ static void printResult(int hit, uint32_t t_hit) {
         printf(", DRAW -> hit %lu ms\n", (unsigned long)(t_hit - t_draw));
     } else {
         printf(", no hit within %d ms (MISS)\n", DUEL_HIT_TIMEOUT_MS);
-
-        // Which half failed? The FPGA keeps the shooter ID of the last good
-        // packet it decoded (status bits 3:0, cleared only by an FPGA reset).
-        uint8_t id = fpgaReadStatus() & FPGA_STATUS_ID;
-        if (id == PLAYER1_ID || id == PLAYER2_ID) {
-            printf("  FPGA has decoded a packet from player %d since its last "
-                   "reset, so IR reception works.\n"
-                   "  Check SW6 switch 1 ON (test mode) and SW7 switch 4 ON "
-                   "(HIT line P27 -> PA6).\n", (id == PLAYER1_ID) ? 1 : 2);
-        } else {
-            printf("  FPGA has not decoded any packet since its last reset: "
-                   "the IR isn't reaching the receiver.\n"
-                   "  Check the aim/distance, the TSOP4838 wiring to P19, and "
-                   "that the IR LED flashes (phone camera).\n");
-        }
     }
 
     if (imuPresent()) {
@@ -245,15 +230,9 @@ void duelInit(int imu_ok) {
     pinMode(DUEL_START_BTN, GPIO_INPUT);
     pinResistor(DUEL_START_BTN, GPIO_PULL_UP);
 
-    // Stay armed the whole time: presses before DRAW must reach the MCU so
-    // they can be called misfires. The motion checks are done here, not by
-    // disarming the FPGA.
-    fpgaSetMotionLock(0);
-    fpgaSetArmed(1);
-
     printf("\nCowboy duel (single board). SW6 switch 1 ON so your own shot "
            "counts as a hit.\n");
-    printf("IMU: %s\n", imu_ok ? "found"
+    printf("IMU: %s\n", !IMU_ENABLED ? "disabled (IMU_ENABLED 0 in imu.h)" : imu_ok ? "found"
                                : "NOT found (no swing or aim misfires, no angles)");
     printf("Press SW3 to start a round.\n\n");
 
@@ -482,8 +461,6 @@ static void beginRound(uint32_t now, uint32_t wait) {
     (void)fpgaHitPending();
     imuSwingReset();
     max_swing = 0;
-    fpgaSetArmed(1);                    // presses before DRAW must reach us
-                                        // so they can be called misfires
 
     printf("Round %lu (%s, wait %lu ms): get ready...\n",
            (unsigned long)round_no, leader ? "leader" : "follower",
@@ -516,7 +493,6 @@ static void enterResult(uint32_t now, result_t r) {
     result   = r;
     t_result = now;
     state    = ST_RESULT;
-    fpgaSetArmed(0);                    // one shot per round
 }
 
 static void win(uint32_t now) {
@@ -574,7 +550,6 @@ static void noWinner(uint32_t now, const char *why) {
 static void noLink(void) {
     printf("Round %lu: no answer from player %d - no link\n",
            (unsigned long)round_no, otherPlayer());
-    fpgaSetArmed(0);
     audioTestTone(150);                 // short beep; also stops the intro
     result = RES_NO_LINK;
     leader = 0;
@@ -644,37 +619,12 @@ void duelInit(int imu_ok) {
 
     player = PLAYER;                    // config.h: set per board
 
-    // Sanity check only (never blocks): if the FPGA answers and says it is
-    // the other player, its MY_ID and config.h's PLAYER don't match.
-    // Bits 7-6 of a real status byte are always 0.
-    uint8_t status = fpgaReadStatus();
-    int fpga_player = (status & FPGA_STATUS_ME_P2) ? 2 : 1;
-    printf("FPGA status byte: %u (0x20/32 or 0x30/48 right after an FPGA reset; "
-           "0 or 255 = FPGA not answering on SPI). CS on %s.\n", (unsigned)status,
-           FPGA_CS_ON_PA11 ? "PA11 (SW7 switch 5 ON)" : "PB1 (D6 jumper to P20, SW7 switch 5 OFF)");
-    if (status == 0x00 || status == 0xFF) {
-#if FPGA_CS_ON_PA11
-        printf("WARNING: no answer from the FPGA over SPI. Check SW7 switches 5-8 ON "
-               "and that the FPGA is programmed and running.\n");
-#else
-        printf("WARNING: no answer from the FPGA over SPI. Check the PB1 (D6) -> P20 "
-               "jumper, SW7 switch 5 OFF, switches 6-8 ON, and that the FPGA is programmed.\n");
-#endif
-    } else if ((status & 0xC0) == 0 && fpga_player != player) {
-        printf("WARNING: config.h says player %d but the FPGA says player %d. "
-               "Check MY_ID in FPGA2/ir_test_top.sv and PLAYER in config.h.\n",
-               player, fpga_player);
-    }
-
-    fpgaSetMotionLock(0);               // the duel does its own motion checks
-    fpgaSetArmed(0);                    // armed only during a round
-
     printf("\nCowboy duel, two boards over Wi-Fi. This board is player %d.\n", player);
     printf("SW6 test mode must be OFF on both boards.\n");
     printf("Clock: %s\n", clockLockedToCrystal()
                           ? "locked to the 32.768 kHz crystal"
                           : "crystal did NOT start (wait timing may differ by ~1%)");
-    printf("IMU: %s\n", imu_ok ? "found"
+    printf("IMU: %s\n", !IMU_ENABLED ? "disabled (IMU_ENABLED 0 in imu.h)" : imu_ok ? "found"
                                : "NOT found (no swing or aim misfires, no angles)");
     printf("Start a round from the phone (LaserTagDuel Wi-Fi, "
            "http://192.168.4.1) or with SW3.\n\n");
@@ -797,7 +747,6 @@ void duelService(uint32_t now) {
         if (fired) {
             t_fire     = now;
             shot_fired = 1;
-            fpgaSetArmed(0);            // one shot per round
             shot_elev  = imuElevationTenths();
             shot_yaw   = imuYawTenths();
             if (imuPresent() && (shot_elev < DUEL_AIM_MIN_DEG * 10 ||

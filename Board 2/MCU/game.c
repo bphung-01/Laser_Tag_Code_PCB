@@ -3,7 +3,6 @@
 
 #include "config.h"
 #include "game.h"
-#include "fpga.h"
 
 static game_phase_t phase = GAME_IDLE;
 static int      lives  = GAME_LIVES;
@@ -26,7 +25,6 @@ void gameReset(void) {
     lives    = GAME_LIVES;
     hits     = 0;
     final_ms = 0;
-    fpgaSetArmed(0);
 }
 
 void gameStart(uint32_t now) {
@@ -40,7 +38,6 @@ void gameTick(uint32_t now) {
     if (phase == GAME_COUNTDOWN && (now - phase_start_ms) >= GAME_COUNTDOWN_MS) {
         phase = GAME_LIVE;
         phase_start_ms = now;
-        fpgaSetArmed(1);
     }
 }
 
@@ -53,7 +50,6 @@ int gameHit(uint32_t now) {
     if (lives == 0) {
         phase    = GAME_OVER;
         final_ms = now - phase_start_ms;
-        fpgaSetArmed(0);
         // Later: play the "you lose" sound here.
     }
     return 1;

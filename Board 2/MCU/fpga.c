@@ -1,53 +1,24 @@
 // fpga.c
-// SPI + interrupt link to the FPGA. See fpga.h.
+// Interrupt link to the FPGA. See fpga.h.
+// (The SPI link was removed for now; the FPGA stays armed after its reset.)
 
 #include "fpga.h"
 #include "STM32L432KC_GPIO.h"
-#include "STM32L432KC_SPI.h"
 
-// SPI chip select, chosen in config.h (FPGA_CS_ON_PA11):
-//   PA11 through SW7 switch 5 (original wiring), or
-//   PB1 (Nucleo D6) by jumper wire to FPGA P20, SW7 switch 5 OFF.
-// On the E155 board PA11 also goes to the mikroBUS socket's CS position,
-// which on the WiFi ESP click is the ESP's EN pin, so with CS on PA11 every
-// transfer resets the ESP unless the click's EN pin is kept out of the socket.
-#include "config.h"
-#if FPGA_CS_ON_PA11
-#define CS_PIN     PA11
-#else
-#define CS_PIN     PB1
-#define ESP_EN_PIN PA11   // WiFi ESP click EN: held high so the ESP stays on
-#endif
+#define ESP_EN_PIN PA11   // WiFi ESP click EN (mikroBUS CS position): held high
 #define HIT_PIN    PA6
 #define FIRE_PIN   PB0
 
-#define CMD_READ_STATUS 0x00
-#define CMD_WRITE_CTRL  0x01
-
-#define SPI_BR_1_25MHZ  5   // 80 MHz / 64
-
 static volatile int hit_edge  = 0;
 static volatile int fire_edge = 0;
-
-// The FPGA's armed bit = game_armed AND NOT motion_lock.
-static int game_armed  = 1;   // what game.c / main.c asked for (FPGA resets armed)
-static int motion_lock = 0;   // 1 while the IMU sees the gun rotating
 
 void fpgaInit(void) {
     gpioEnable(GPIO_PORT_A);
     gpioEnable(GPIO_PORT_B);
 
-#ifdef ESP_EN_PIN
     // ESP enable: high, and never touched again
     digitalWrite(ESP_EN_PIN, PIO_HIGH);
     pinMode(ESP_EN_PIN, GPIO_OUTPUT);
-#endif
-
-    // CS idles high (not selected)
-    digitalWrite(CS_PIN, PIO_HIGH);
-    pinMode(CS_PIN, GPIO_OUTPUT);
-
-    initSPI(SPI_BR_1_25MHZ, 0, 0);   // mode 0
 
     RCC->APB2ENR |= RCC_APB2ENR_SYSCFGEN;
 
@@ -105,43 +76,4 @@ int fpgaFirePending(void) {
         return 1;
     }
     return 0;
-}
-
-// Short delay so the FPGA (24 MHz, 3-clock synchronizer) sees CS change
-// before the first SCK edge / after the last one. ~1 us at 80 MHz.
-static void csDelay(void) {
-    for (volatile int i = 0; i < 20; i++);
-}
-
-uint8_t fpgaReadStatus(void) {
-    digitalWrite(CS_PIN, PIO_LOW);
-    csDelay();
-    uint8_t status = spiSendReceive(CMD_READ_STATUS);
-    csDelay();
-    digitalWrite(CS_PIN, PIO_HIGH);
-    csDelay();
-    return status;
-}
-
-static void writeArmed(void) {
-    int armed = game_armed && !motion_lock;
-    digitalWrite(CS_PIN, PIO_LOW);
-    csDelay();
-    spiSendReceive(CMD_WRITE_CTRL);
-    spiSendReceive(armed ? 0x01 : 0x00);
-    csDelay();
-    digitalWrite(CS_PIN, PIO_HIGH);
-    csDelay();
-}
-
-void fpgaSetArmed(int armed) {
-    game_armed = armed ? 1 : 0;
-    writeArmed();
-}
-
-void fpgaSetMotionLock(int locked) {
-    locked = locked ? 1 : 0;
-    if (locked == motion_lock) return;   // only send SPI on a change
-    motion_lock = locked;
-    writeArmed();
 }

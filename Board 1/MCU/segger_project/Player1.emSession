@@ -79,10 +79,11 @@
  </Watch4>
  <Files>
   <SessionOpenFile windowGroup="DockEditLeft" x="0" y="0" useTextEdit="1" path="main.c" left="0" top="0" codecName="Default"/>
-  <SessionOpenFile windowGroup="DockEditLeft" x="0" y="158" useTextEdit="1" path="../main.c" left="0" selected="1" top="147" codecName="Default"/>
+  <SessionOpenFile windowGroup="DockEditLeft" x="30" y="210" useTextEdit="1" path="../main.c" left="0" top="250" codecName="Default"/>
   <SessionOpenFile windowGroup="DockEditLeft" x="0" y="127" useTextEdit="1" path="STM32L4xx/Source/STM32L4xx_Startup.s" left="0" top="112" codecName="Default"/>
   <SessionOpenFile windowGroup="DockEditLeft" x="0" y="95" useTextEdit="1" path="../duel.c" left="0" top="84" codecName="Default"/>
   <SessionOpenFile windowGroup="DockEditLeft" x="8" y="85" useTextEdit="1" path="../imu.c" left="0" top="74" codecName="Default"/>
+  <SessionOpenFile windowGroup="DockEditLeft" x="0" y="0" useTextEdit="1" path="../../../Board 2/MCU/segger_project/Player2.emProject" left="0" selected="1" top="0" codecName="Default"/>
  </Files>
- <EMStudioWindow activeProject="Player1" fileDialogDefaultFilter="*" autoConnectTarget="J-Link" buildConfiguration="Debug" sessionSettings="" debugSearchFileMap="" fileDialogInitialDirectory="C:/Users/busin/Documents/GitHub/E155_Labs/Laser_Tag_Code_PCB/Board 1/MCU" debugSearchPath="" autoConnectCapabilities="3711"/>
+ <EMStudioWindow activeProject="Player1" fileDialogDefaultFilter="*" autoConnectTarget="J-Link" buildConfiguration="Debug" sessionSettings="" debugSearchFileMap="" fileDialogInitialDirectory="C:/Users/jgsen/Downloads/Github Repositories/Laser_Tag_Code_PCB/Board 2/MCU/segger_project" debugSearchPath="" autoConnectCapabilities="3711"/>
 </session>

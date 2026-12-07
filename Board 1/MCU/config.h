@@ -11,15 +11,6 @@
 // debug output at startup.
 #define PLAYER 1
 
-// SPI chip select to the FPGA (FPGA pin P20):
-// 1 = PA11 through SW7 switch 5 ON, no jumper (the original wiring). PA11 is
-//     also the WiFi ESP click's EN pin, so every FPGA transfer resets the
-//     ESP, unless the click's EN pin is kept out of the socket (tape over
-//     the socket's CS hole).
-// 0 = PB1 (Nucleo D6) by jumper wire to FPGA P20, SW7 switch 5 OFF; PA11 is
-//     held high so the ESP stays on.
-#define FPGA_CS_ON_PA11 1
-
 // 1 = cowboy duel (duel.c). 0 = scoreboard game (game.c) through the ESP8266.
 #define STANDALONE_TEST 1
 

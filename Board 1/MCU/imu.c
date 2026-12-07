@@ -277,6 +277,11 @@ static void i2cScan(void) {
 #endif
 
 int imuInit(void) {
+#if !IMU_ENABLED
+    present = 0;
+    locked  = 0;
+    return 0;                       // disabled in imu.h: leave PB6/PB7 alone
+#endif
     delayInit();
     pinsInit();
     delayUs(10000);                 // BMI160 powers up in under 10 ms (2.2)

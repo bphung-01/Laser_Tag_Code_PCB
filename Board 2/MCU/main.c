@@ -13,22 +13,16 @@
 //     printed over the debug probe (ITM printf, see _write below).
 //
 //   STANDALONE_TEST 0: the scoreboard game (game.c) served through the
-//     ESP8266 (web.c). The blaster is disarmed until a game is live, and
-//     also while the gun rotates (IMU motion lock).
+//     ESP8266 (web.c).
 //
 // Pin plan (E155 FA23 Development Board v4, SW7 = MCU <-> FPGA bridges):
 //   SW7 1  PA10 <-> P23   USART1 RX  (ESP8266)         ON or OFF (FPGA ignores P23)
 //   SW7 2  PA9  <-> P25   USART1 TX  (ESP8266)         ON or OFF (FPGA ignores P25)
 //   SW7 3  PA5  <-> P26   DAC audio out                OFF
 //   SW7 4  PA6  <-  P27   HIT interrupt (lights D4)    ON
-//   SW7 5  PA11 <-> P20   (not used)                   OFF
-//   SW7 6  PB5   -> P10   SPI MOSI                     ON
-//   SW7 7  PB4  <-  P12   SPI MISO                     ON
-//   SW7 8  PB3   -> P21   SPI SCK                      ON
-//   PB1   -> FPGA P20     SPI CS                       jumper wire (Nucleo D6)
+//   SW7 5-8               SPI (removed for now)        OFF
 //   PB0  <- FPGA P18      FIRE interrupt               jumper wire
-//   PA11  -> WiFi ESP click EN (mikroBUS CS position), held high. It used to
-//           be the SPI CS, which switched the ESP off on every transfer.
+//   PA11  -> WiFi ESP click EN (mikroBUS CS position), held high.
 //   PA5  -> DAC audio  -> 10 uF -> volume pot -> LM386 pin 3
 //   PA9  -> USART1 TX, PA10 <- USART1 RX, 125000 baud to the ESP8266 (E155
 //           course web server firmware; TX and RX cross over)
@@ -166,7 +160,7 @@ int main(void) {
 #endif
 
     // First, so PA11 (the ESP's EN) is driven high as early as possible.
-    fpgaInit();             // ESP EN high; interrupts on PA6/PB0; SPI idle (CS high)
+    fpgaInit();             // ESP EN high; interrupts on PA6/PB0
 
 #if USE_ESP
     // The serial port belongs to the ESP8266: only web.c sends on it.
@@ -185,7 +179,7 @@ int main(void) {
 #if STANDALONE_TEST
     duelInit(imu_ok);       // SW3 (or, linked, the phone page) starts a round
 #else
-    gameInit();             // idle, blaster disarmed until a game goes live
+    gameInit();             // idle until a game goes live
     pinMode(TEST_BTN_PIN, GPIO_INPUT);
     pinResistor(TEST_BTN_PIN, GPIO_PULL_UP);
 #endif
@@ -193,7 +187,7 @@ int main(void) {
     __enable_irq();
 
     // Short beep: MCU and speaker work, IMU found. Long beep: IMU not found.
-    audioTestTone(imu_ok ? 150 : 600);
+    audioTestTone((imu_ok || !IMU_ENABLED) ? 150 : 600);
 
     // No LCD found: after the startup beep, a pause, then the LCD fault code
     // (same as the LCD test): 1 = lines OK but no answer (GND/VCC),
@@ -234,9 +228,7 @@ int main(void) {
     while (1) {
         audioService();
 
-        // ---- Motion lock: no firing while the gun is rotating ----
         imuService(ms_ticks);
-        fpgaSetMotionLock(imuLocked());
 
         // ---- Scoreboard page requests and game timing ----
         webService(ms_ticks);
