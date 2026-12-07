@@ -280,7 +280,7 @@ int imuInit(void) {
 #if !IMU_ENABLED
     present = 0;
     locked  = 0;
-    return 0;                       // disabled in imu.h: leave PB6/PB7 alone
+    return 0;                       // disabled in imu.h: leave the IMU pins alone
 #endif
     delayInit();
     pinsInit();

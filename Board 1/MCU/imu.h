@@ -9,20 +9,7 @@
 //   - imuLocked(): 1 while a watched axis rotates fast (scoreboard build's
 //     motion lock).
 //
-// Wiring (E155 board, both pins only go to the J6 header):
-//   BMI160 SCL  -> PB6  (J6 pin 17, Nucleo D5)
-//   BMI160 SDA  -> PB7  (J6 pin 18, Nucleo D4)
-//   Nucleo solder bridges SB16 (PB6-PA6) and SB18 (PB7-PA5) must be
-//   removed, or these pins are shorted to HIT and the DAC audio. PB6/PB7 are
-//   also the hardware I2C1 pins (AF4), if this driver is ever replaced.
-//   PC15 (J6 pin 14) did not work: no device answered there.
-//   This bus is separate from the LCD's (PA8/PA12): the LCD backpack pulls
-//   its lines up to 5 V, which the BMI160 can't take.
-//   BMI160 CS   -> 3.3 V   (selects I2C at power-up, data sheet 3.2.1)
-//   BMI160 SAO  -> GND     (I2C address 0x68; to 3.3 V for 0x69)
-//   BMI160 3V3  -> 3.3 V, GND -> GND
-//   4.7 kOhm pull-ups from SCL and SDA to 3.3 V if the breakout has none.
-//   INT1/INT2 and the bottom row (OCS, SCX, SDX) are not used.
+// Pins and wiring: see ../PINOUT.md.
 
 #ifndef IMU_H
 #define IMU_H
@@ -36,7 +23,7 @@
 
 #define IMU_SCL_PIN   PB6
 #define IMU_SDA_PIN   PB7
-#define IMU_I2C_ADDR  0x68    // 0x69 if SAO is tied to 3.3 V
+#define IMU_I2C_ADDR  0x68
 
 // Which breakout axis points down the barrel, toward the target (axis
 // arrows printed on the breakout, data sheet Figure 42), and its sign:

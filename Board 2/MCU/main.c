@@ -15,34 +15,22 @@
 //   STANDALONE_TEST 0: the scoreboard game (game.c) served through the
 //     ESP8266 (web.c).
 //
-// Pin plan (E155 FA23 Development Board v4, SW7 = MCU <-> FPGA bridges):
-//   SW7 1  PA10 <-> P23   USART1 RX  (ESP8266)         ON or OFF (FPGA ignores P23)
-//   SW7 2  PA9  <-> P25   USART1 TX  (ESP8266)         ON or OFF (FPGA ignores P25)
-//   SW7 3  PA5  <-> P26   DAC audio out                OFF
-//   SW7 4  PA6  <-  P27   HIT interrupt (lights D4)    ON
-//   SW7 5-8               SPI (removed for now)        OFF
-//   PB0  <- FPGA P18      FIRE interrupt               jumper wire
-//   PA11  -> WiFi ESP click EN (mikroBUS CS position), held high.
-//   PA5  -> DAC audio  -> 10 uF -> volume pot -> LM386 pin 3
-//   PA9  -> USART1 TX, PA10 <- USART1 RX, 125000 baud to the ESP8266 (E155
-//           course web server firmware; TX and RX cross over)
-//   PA7  <- SW3 push button: duel build = start a round;
-//           scoreboard build = play the hit sound (speaker test)
-//   PB6  -- BMI160 SCL, PB7 -- BMI160 SDA (software I2C, J6 pins 17 and 18;
-//           Nucleo solder bridges SB16 and SB18 removed)
-//   PA8  -- LCD SCL,    PA12 -- LCD SDA   (software I2C, 5 V backpack, lcd.h)
+// Pins and wiring: see ../PINOUT.md.
+//
+// SW3: duel build = start a round; scoreboard build = play the hit sound
+// (speaker test).
 //
 // Startup beep: short = IMU found, long = IMU not found.
 //
-// FIRE (PB0) rising edge: this unit just fired -> shot sound.
-// HIT  (PA6) rising edge: this unit got hit    -> hit sound.
+// FIRE rising edge: this unit just fired -> shot sound.
+// HIT  rising edge: this unit got hit    -> hit sound.
 // The FPGA decides what counts as a hit: only the other player's shots, or
 // every shot (including your own) when SW6 switch 1 is ON (test mode).
 
 #include "config.h"         // STANDALONE_TEST, DUEL_LINKED
 
 // 1 = LCD test only: runs lcdTest() forever and nothing else (no sounds,
-//     FPGA or Wi-Fi). LCD on PA8 (SCL) / PA12 (SDA), see lcd.h.
+//     FPGA or Wi-Fi).
 #define LCD_TEST 0
 
 // Scoreboard build only: 1 = play tune.h over and over (speaker/amp test).
@@ -122,8 +110,8 @@ static void lcdTest(void) {
         //  with a pull-up is connected to this pin".)
         //   1 beep : both lines see the backpack's pull-ups, but no device
         //            answered -> check GND is shared, VCC on 5 V
-        //   2 beeps: SDA (PA12) low -> SDA wire missing / wrong pin
-        //   3 beeps: SCL (PA8) low  -> SCL wire missing / wrong pin
+        //   2 beeps: SDA low  -> SDA wire missing / wrong pin
+        //   3 beeps: SCL low  -> SCL wire missing / wrong pin
         //   4 beeps: both low       -> module not connected or unpowered
         uint8_t lines = lcdLineStatus();
         int beeps;
@@ -159,8 +147,8 @@ int main(void) {
     lcdTest();              // never returns
 #endif
 
-    // First, so PA11 (the ESP's EN) is driven high as early as possible.
-    fpgaInit();             // ESP EN high; interrupts on PA6/PB0
+    // First, so the ESP's EN is driven high as early as possible.
+    fpgaInit();             // ESP EN high; HIT/FIRE interrupts
 
 #if USE_ESP
     // The serial port belongs to the ESP8266: only web.c sends on it.
@@ -172,7 +160,7 @@ int main(void) {
     audioInit();
     int imu_ok = imuInit(); // ~120 ms; everything still works without it
 
-    // LCD (PA8 SCL / PA12 SDA): resting screen, animates on hits (and, in
+    // LCD: resting screen, animates on hits (and, in
     // the duel, on each step of a round). Everything runs the same without it.
     int lcd_ok = lcdUiInit();
 
@@ -191,7 +179,7 @@ int main(void) {
 
     // No LCD found: after the startup beep, a pause, then the LCD fault code
     // (same as the LCD test): 1 = lines OK but no answer (GND/VCC),
-    // 2 = SDA (PA12) not connected, 3 = SCL (PA8) not connected,
+    // 2 = SDA not connected, 3 = SCL not connected,
     // 4 = neither connected / module unpowered. The game runs anyway.
     if (!lcd_ok) {
         uint8_t lines = lcdLineStatus();

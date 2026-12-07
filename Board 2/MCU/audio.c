@@ -1,14 +1,10 @@
 // audio.c
 // DAC + DMA sound playback. See audio.h.
 //
-// Resources used (AUDIO_DAC_CHANNEL in audio.h picks the pin):
-//   Channel 2: PA5  DAC1_OUT2, DMA1 channel 4, request 5
-//              SW7 switch 3 connects PA5 to FPGA P26. Keep that switch OFF.
-//              NUCLEO-L432KC solder bridge SB18 (PA5-PB7) must be removed:
-//              PB7 is the IMU's SDA.
-//   Channel 1: PA4  DAC1_OUT1, DMA1 channel 3, request 6
-//              Shares a net with SW2
-//              (don't press SW2 while using it).
+// Resources used (AUDIO_DAC_CHANNEL in audio.h picks the channel;
+// pins: see ../PINOUT.md):
+//   Channel 2: DAC1_OUT2, DMA1 channel 4, request 5
+//   Channel 1: DAC1_OUT1, DMA1 channel 3, request 6
 //   TIM6       sample clock, update event -> TRGO -> DAC trigger (TSEL = 000)
 //
 // The DAC only updates its output on a TIM6 trigger (TEN = 1). To change the

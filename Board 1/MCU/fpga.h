@@ -1,10 +1,10 @@
 // fpga.h
 // Talks to the FPGA over two interrupt lines:
 //
-//   PA6  HIT   <- FPGA P27  (SW7 switch 4), 1 ms pulse per hit
-//   PB0  FIRE  <- FPGA P18  (jumper wire), rising edge = this unit fired
-//   PA11 ESP EN            held high. PA11 is also the mikroBUS socket's CS
-//                           position = the WiFi ESP click's EN pin.
+//   HIT   1 ms pulse per hit
+//   FIRE  rising edge = this unit fired
+//
+// Also holds the WiFi ESP click's EN pin high. Pins: see ../PINOUT.md.
 //
 // The SPI link (arming the blaster, reading the status byte) is removed for
 // now: the MCU never talks to the FPGA over SPI, so the FPGA stays armed

@@ -34,7 +34,7 @@ USART_TypeDef * initUSART(int USART_ID, int baud_rate) {
             RCC->CCIPR &= ~RCC_CCIPR_USART1SEL;
             RCC->CCIPR |= (0b10 << RCC_CCIPR_USART1SEL_Pos); // Set HSI16 (16 MHz) as USART clock source
 
-            // Configure correct alternate functions (AF7 = USART1 on PA9/PA10)
+            // Configure correct alternate functions (AF7 = USART1)
             GPIOA->AFR[1] &= ~(GPIO_AFRH_AFSEL9 | GPIO_AFRH_AFSEL10);
             GPIOA->AFR[1] |= (0b111 << GPIO_AFRH_AFSEL9_Pos) | (0b111 << GPIO_AFRH_AFSEL10_Pos);
 

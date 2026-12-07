@@ -1,9 +1,6 @@
 // lcd.c
 // HD44780 16x2 LCD through a PCF8574 I2C backpack, 4-bit mode.
-// See lcd.h for wiring.
-//
-// PCF8574 output bits -> LCD pins (standard backpack):
-//   P0 = RS, P1 = RW, P2 = EN, P3 = backlight, P4..P7 = D4..D7
+// Backpack bit mapping: see ../PINOUT.md.
 // RW is always 0 (write only), so the driver waits fixed times instead of
 // reading the busy flag.
 

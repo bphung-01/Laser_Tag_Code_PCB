@@ -1,7 +1,6 @@
 // STM32L432KC_SPI.h
 // Header for SPI1 functions (master mode)
 //
-// Pins (AF5): PB3 = SCK, PB4 = MISO, PB5 = MOSI.
 // Chip select is a plain GPIO handled by the caller.
 
 #ifndef STM32L4_SPI_H

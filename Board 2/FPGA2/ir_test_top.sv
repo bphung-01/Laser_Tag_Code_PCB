@@ -9,32 +9,13 @@
 // Point the IR LED at the TSOP4838 (or bounce it off a wall), press SW0,
 // and the board should see its own shot.
 //
-// Pins (E155 FA23 Development Board v4):
-//
-//   Signal       FPGA pin  Connects to
-//   fire_n       P34       SW0 push button
-//   reset_n      P43       SW1 push button
-//   test_sw_n    P32       SW6 DIP, 1st switch
-//   ir_tx        P13       -> TN2106 gate (IR LED driver)
-//   ir_rx_n      P19       <- TSOP4838 OUT
-//   hit_int      P27       SW7 switch 4 -> MCU PA6 (also lights D4)
-//   fire_int     P18       jumper wire  -> MCU PB0
-//   spi_cs_n     P20       SW7 switch 5 <- MCU PA11
-//   spi_mosi     P10       SW7 switch 6 <- MCU PB5
-//   spi_miso     P12       SW7 switch 7 -> MCU PB4
-//   spi_sck      P21       SW7 switch 8 <- MCU PB3 (also lights D5)
-//
-//   Add a jumper wire from FPGA P18 to MCU PB0 (shot interrupt).
-//   SW7 switches 4-8 ON. Switch 3 (PA5 audio) OFF. Switches 1-2 (PA10/PA9,
-//   the MCU's USART1) may be ON or OFF: P23/P25 are unused here.
-//   SW0, SW1 and SW6 connect to GND, so turn on internal pull-ups for them.
-//   (SW6 switch 3, P31, is no longer used: the ID is fixed by MY_ID.)
+// Pins and wiring: see ../PINOUT.md.
 //
 // Behavior:
 //   SW0          press to fire (debounced: one shot per press). Ignored while
 //                armed = 0 (set over SPI; it is 1 after reset).
 //   SW1          hold to reset
-//   SW6 (P32)    test mode. OFF = only the OTHER player's shots are hits.
+//   SW6          test mode. OFF = only the OTHER player's shots are hits.
 //                ON = every valid packet is a hit, including your own shots
 //                (lets one board test hits by shooting its own receiver).
 //   D6-D8        not driven (debug LEDs removed)
@@ -51,17 +32,17 @@
 //   3:0    ID     shooter ID of the last valid packet (1010 = P1, 1100 = P2)
 
 module ir_test_top (
-    input  logic fire_n,       // SW0, active low
-    input  logic reset_n,      // SW1, active low
-    input  logic test_sw_n,    // SW6 DIP, ON = low = count own shots
-    input  logic ir_rx_n,      // TSOP4838 OUT
+    input  logic fire_n,       // fire button, active low
+    input  logic reset_n,      // reset button, active low
+    input  logic test_sw_n,    // ON = low = count own shots
+    input  logic ir_rx_n,      // IR receiver output
     output logic ir_tx,        // IR LED driver
-    output logic hit_int,      // to MCU PA6: rising edge = hit
-    output logic fire_int,     // to MCU PB0: rising edge = shot fired
-    input  logic spi_sck,      // from MCU PB3
-    input  logic spi_cs_n,     // from MCU PA11
-    input  logic spi_mosi,     // from MCU PB5
-    output logic spi_miso      // to MCU PB4
+    output logic hit_int,      // to MCU: rising edge = hit
+    output logic fire_int,     // to MCU: rising edge = shot fired
+    input  logic spi_sck,
+    input  logic spi_cs_n,
+    input  logic spi_mosi,
+    output logic spi_miso
 );
 
     // ---------------------------------------------------------------

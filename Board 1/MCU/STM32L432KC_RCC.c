@@ -7,7 +7,7 @@ static int msi_locked = 0;
 
 // The internal MSI oscillator (4 MHz) can be about 1% off, so two boards
 // counting the same 5 s wait could end up ~50 ms apart. The Nucleo has a
-// 32.768 kHz crystal (LSE, on PC14/PC15); with MSIPLLEN the MSI keeps itself
+// 32.768 kHz crystal (LSE); with MSIPLLEN the MSI keeps itself
 // trimmed to it, and everything clocked from MSI (here: the PLL, so the CPU
 // and SysTick) is as accurate as the crystal. If the crystal doesn't start,
 // the MSI just runs untrimmed as before.

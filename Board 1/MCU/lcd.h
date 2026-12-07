@@ -1,19 +1,8 @@
 // lcd.h
 // 16x2 character LCD (HD44780) on a PCF8574 I2C backpack ("LCD1602 I2C").
 //
-// I2C is bit-banged on two free GPIOs, because every hardware I2C pin pair
-// on the STM32L432KC is already used on this board:
-//   PA9/PA10 = USART1 (ESP8266), PA7/PB4 = SW3 button / SPI MISO,
-//   PB6/PB7 = BMI160 IMU (kept on its own bus so the LCD backpack's 5 V
-//   pull-ups never reach the IMU).
-//
-// Wiring (LCD backpack -> Nucleo):
-//   GND -> GND
-//   VCC -> 5V            (the LCD needs 5 V; 3.3 V gives a blank/faint screen)
-//   SDA -> PA12 (D2)
-//   SCL -> PA8  (D9)
-// The backpack has its own pull-ups to 5 V. PA8 and PA12 are 5 V tolerant and
-// the driver only ever pulls them low (open drain), so no level shifter needed.
+// I2C is bit-banged on two free GPIOs (every hardware I2C pin pair is
+// already in use). Pins and wiring: see ../PINOUT.md.
 //
 // If the backlight is on but you only see a row of solid blocks (or nothing),
 // turn the blue contrast pot on the back of the backpack.

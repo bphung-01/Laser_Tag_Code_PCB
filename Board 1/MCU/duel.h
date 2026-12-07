@@ -50,7 +50,7 @@
 #include <stdint.h>
 #include "config.h"
 
-#define DUEL_START_BTN        PA7    // SW3
+#define DUEL_START_BTN        PA7
 #define DUEL_WAIT_MIN_MS     2000    // random silence between intro and DRAW
 #define DUEL_WAIT_MAX_MS     5000
 #define DUEL_SHOT_TIMEOUT_MS 5000    // no shot this long after DRAW: round over

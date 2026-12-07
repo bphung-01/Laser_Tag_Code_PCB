@@ -5,7 +5,7 @@
 #include "fpga.h"
 #include "STM32L432KC_GPIO.h"
 
-#define ESP_EN_PIN PA11   // WiFi ESP click EN (mikroBUS CS position): held high
+#define ESP_EN_PIN PA11
 #define HIT_PIN    PA6
 #define FIRE_PIN   PB0
 
@@ -22,18 +22,18 @@ void fpgaInit(void) {
 
     RCC->APB2ENR |= RCC_APB2ENR_SYSCFGEN;
 
-    // HIT: PA6 -> EXTI line 6, rising edge
+    // HIT: EXTI line 6, rising edge
     pinMode(HIT_PIN, GPIO_INPUT);
-    pinResistor(HIT_PIN, GPIO_PULL_DOWN);   // stays low if SW7 switch 4 is OFF
+    pinResistor(HIT_PIN, GPIO_PULL_DOWN);   // stays low if disconnected
     SYSCFG->EXTICR[1] &= ~SYSCFG_EXTICR2_EXTI6;   // 000 = port A
     EXTI->RTSR1 |= EXTI_RTSR1_RT6;
     EXTI->FTSR1 &= ~EXTI_FTSR1_FT6;
     EXTI->PR1    = EXTI_PR1_PIF6;                 // clear anything stale
     EXTI->IMR1  |= EXTI_IMR1_IM6;
 
-    // FIRE: PB0 -> EXTI line 0, rising edge
+    // FIRE: EXTI line 0, rising edge
     pinMode(FIRE_PIN, GPIO_INPUT);
-    pinResistor(FIRE_PIN, GPIO_PULL_DOWN);  // stays low if the jumper is missing
+    pinResistor(FIRE_PIN, GPIO_PULL_DOWN);  // stays low if disconnected
     SYSCFG->EXTICR[0] = (SYSCFG->EXTICR[0] & ~SYSCFG_EXTICR1_EXTI0)
                       | SYSCFG_EXTICR1_EXTI0_PB;  // 001 = port B
     EXTI->RTSR1 |= EXTI_RTSR1_RT0;

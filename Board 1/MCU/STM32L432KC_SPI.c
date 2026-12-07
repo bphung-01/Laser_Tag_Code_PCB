@@ -9,7 +9,7 @@ void initSPI(int br, int cpol, int cpha) {
     gpioEnable(GPIO_PORT_B);
     RCC->APB2ENR |= RCC_APB2ENR_SPI1EN;
 
-    // PB3 = SCK, PB4 = MISO, PB5 = MOSI, all alternate function 5
+    // SCK, MISO, MOSI: alternate function 5
     pinMode(PB3, GPIO_ALT);
     pinMode(PB4, GPIO_ALT);
     pinMode(PB5, GPIO_ALT);

@@ -1,6 +1,6 @@
 // audio.h
-// Plays 8-bit unsigned mono samples through the DAC (PA5 or PA4, see
-// AUDIO_DAC_CHANNEL below).
+// Plays 8-bit unsigned mono samples through the DAC (see AUDIO_DAC_CHANNEL
+// below).
 //
 // How it works:
 //   TIM6 overflows once per sample (8 kHz) and triggers the DAC.
@@ -20,10 +20,8 @@
 
 #define AUDIO_SAMPLE_RATE 8000   // Hz; must match the rate of the sound arrays
 
-// Which DAC output to use:
-//   2 = PA5. The NUCLEO-L432KC's SB18 (PA5-PB7) must be removed, since
-//       PB7 is the IMU's SDA.
-//   1 = PA4. Also wired to the SW2 push button; don't press SW2.
+// Which DAC output to use: 2 = DAC1_OUT2, 1 = DAC1_OUT1.
+// Pins and wiring: see ../PINOUT.md.
 #define AUDIO_DAC_CHANNEL 2
 
 // 1 = DMA feeds the DAC (CPU free while playing).
