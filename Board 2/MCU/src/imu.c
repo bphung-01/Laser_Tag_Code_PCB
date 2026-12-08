@@ -22,9 +22,9 @@
 #define ACC_CONF_100HZ  0x28
 #define GYR_RANGE_1000  0x01
 #define GYR_CONF_100HZ  0x28
-#define LSB_PER_10DPS   328     // 32.8 LSB per deg/s, times 10
+#define LSB_PER_10DPS   328
 
-#define SWING_N (IMU_SWING_WINDOW_MS / IMU_POLL_MS)   // samples in the window
+#define SWING_N (IMU_SWING_WINDOW_MS / IMU_POLL_MS)
 
 static int      present = 0;
 static int16_t  acc[3]  = {0, 0, 0};
@@ -53,13 +53,13 @@ static void delayUs(uint32_t us) {
 
 // Hardware I2C1: PB6 = SCL, PB7 = SDA, 100 kHz
 
-#define I2C_TIMING_100K  0x30420F13u   // 100 kHz from the 16 MHz HSI (RM0394)
+#define I2C_TIMING_100K  0x30420F13u
 #define I2C_TIMEOUT_US   2000
 
 // Turns I2C1 off and on again: releases the bus and clears every flag.
 static void i2cReset(void) {
     I2C1->CR1 &= ~I2C_CR1_PE;
-    (void)I2C1->CR1;                   // PE must stay low for 3 APB cycles
+    (void)I2C1->CR1;
     (void)I2C1->CR1;
     (void)I2C1->CR1;
     I2C1->CR1 |= I2C_CR1_PE;
@@ -168,10 +168,10 @@ static uint32_t isqrt32(uint32_t v) {
 // atan(num/den) in tenths of a degree, for 0 <= num <= den, den > 0.
 // atan(x) ~ 45x - x(x-1)(14.02 + 3.80x) degrees; error under 0.1 deg.
 static int32_t atanUnitTenths(int64_t num, int64_t den) {
-    int64_t x = (num << 16) / den;                  // Q16, 0..65536
-    int64_t a = 450 * x;                            // 450x, Q16
-    int64_t b = (x * (x - 65536)) >> 16;            // x(x-1), Q16, <= 0
-    int64_t c = (1402 * 65536 + 380 * x) / 10;      // 140.2 + 38.0x, Q16
+    int64_t x = (num << 16) / den;
+    int64_t a = 450 * x;
+    int64_t b = (x * (x - 65536)) >> 16;
+    int64_t c = (1402 * 65536 + 380 * x) / 10;
     return (int32_t)((a - ((b * c) >> 16) + 32768) >> 16);
 }
 
@@ -189,10 +189,10 @@ static int32_t atan2Tenths(int32_t y, int32_t x) {
 int imuInit(void) {
 #if !IMU_ENABLED
     present = 0;
-    return 0;                       // disabled in imu.h: leave the IMU pins alone
+    return 0;
 #endif
     delayInit();
-    delayUs(10000);                 // BMI160 powers up in under 10 ms (2.2)
+    delayUs(10000);
     i2cInit();
 
     present = 0;
@@ -211,14 +211,14 @@ int imuInit(void) {
     regWrite(REG_ACC_CONF,  ACC_CONF_100HZ); delayUs(1000);
     regWrite(REG_GYR_RANGE, GYR_RANGE_1000); delayUs(1000);
     regWrite(REG_GYR_CONF,  GYR_CONF_100HZ); delayUs(1000);
-    regWrite(REG_CMD, CMD_ACC_NORMAL);       delayUs(5000);     // max 3.8 ms
-    regWrite(REG_CMD, CMD_GYR_NORMAL);       delayUs(100000);   // max 80 ms
+    regWrite(REG_CMD, CMD_ACC_NORMAL);       delayUs(5000);
+    regWrite(REG_CMD, CMD_GYR_NORMAL);       delayUs(100000);
 
     uint8_t pmu = 0, err = 0;
     if (!regRead(REG_PMU_STATUS, &pmu, 1)) return 0;
     if (!regRead(REG_ERR, &err, 1))        return 0;
-    if (((pmu >> 4) & 0x3) != 0x1)         return 0;   // accel normal
-    if (((pmu >> 2) & 0x3) != 0x1)         return 0;   // gyro normal
+    if (((pmu >> 4) & 0x3) != 0x1)         return 0;
+    if (((pmu >> 2) & 0x3) != 0x1)         return 0;
     if (err != 0)                          return 0;
 
     present = 1;
@@ -232,9 +232,9 @@ void imuService(uint32_t now_ms) {
     if ((now_ms - last_poll_ms) < IMU_POLL_MS) return;
     last_poll_ms = now_ms;
 
-    // GYR_X..Z then ACC_X..Z in one burst (0x0C-0x17)
+
     uint8_t b[12];
-    if (!regRead(REG_GYR_X, b, 12)) return;   // keep last state on a bad read
+    if (!regRead(REG_GYR_X, b, 12)) return;
 
     int16_t gyr[3];
     for (int i = 0; i < 3; i++) {
@@ -242,9 +242,8 @@ void imuService(uint32_t now_ms) {
         acc[i] = (int16_t)(b[6 + 2 * i] | (b[6 + 2 * i + 1] << 8));
     }
 
-    // Rotation in millidegrees = raw * dt * 10 / 328 (32.8 LSB per deg/s)
     uint32_t dt = have_sample ? (now_ms - last_sample_ms) : 0;
-    if (dt > 100) dt = 100;              // after a long stall, don't jump
+    if (dt > 100) dt = 100;
     last_sample_ms = now_ms;
     have_sample = 1;
 
@@ -270,7 +269,7 @@ int32_t imuElevationTenths(void) {
 int32_t imuSwingTenths(void) {
     uint32_t sq = 0;
     for (int i = 0; i < 3; i++) {
-        int32_t t = swing_sum[i] / 100;          // millidegrees -> tenths
+        int32_t t = swing_sum[i] / 100;
         sq += (uint32_t)(t * t);
     }
     return (int32_t)isqrt32(sq);

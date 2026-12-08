@@ -6,7 +6,7 @@
 
 #define SILENCE 128u
 
-// DAC channel 2 (PA5) and the DMA channel that serves it
+// DAC channel 2 on PA5 and the DMA channel
 #define DAC_PIN        PA5
 #define DAC_DHR8R      (DAC1->DHR8R2)
 #define DAC_EN         DAC_CR_EN2
@@ -27,10 +27,10 @@
 
 static volatile int playing = 0;
 
-// Put `value` on the DAC output right now (TIM6 must be stopped).
+// Put value on the DAC output right now, stopping TIM6
 static void dacSetNow(uint8_t value) {
     DAC_DHR8R = value;
-    TIM6->EGR = TIM_EGR_UG;   // update event -> TRGO -> DAC loads DHR
+    TIM6->EGR = TIM_EGR_UG;
     TIM6->SR  = 0;
 }
 
@@ -44,25 +44,25 @@ void audioInit(void) {
     pinMode(DAC_PIN, GPIO_ANALOG);
     pinResistor(DAC_PIN, GPIO_FLOATING);
 
-    // TIM6: one update per sample
-    TIM6->CR1 = 0;                        // stopped
-    TIM6->PSC = 0;                        // count at the timer clock (80 MHz)
-    TIM6->ARR = (SystemCoreClock / AUDIO_SAMPLE_RATE) - 1;   // 80e6/8000 = 10000
-    TIM6->CR2 = (TIM6->CR2 & ~TIM_CR2_MMS) | TIM_CR2_MMS_1;  // MMS = 010: update -> TRGO
-    TIM6->EGR = TIM_EGR_UG;               // load PSC/ARR now
+    //TIM6: one update per sample
+    TIM6->CR1 = 0;
+    TIM6->PSC = 0;
+    TIM6->ARR = (SystemCoreClock / AUDIO_SAMPLE_RATE) - 1;
+    TIM6->CR2 = (TIM6->CR2 & ~TIM_CR2_MMS) | TIM_CR2_MMS_1;
+    TIM6->EGR = TIM_EGR_UG;
     TIM6->SR  = 0;
 
     // DAC
-    DAC1->CR  &= ~DAC_EN;                 // config bits only change while disabled
-    DAC1->MCR &= ~DAC_MODE;               // normal mode, output buffer on, to pin
-    DAC1->CR  &= ~(DAC_TSEL | DAC_WAVE | DAC_DMAEN);  // TSEL = 000: TIM6 TRGO
+    DAC1->CR  &= ~DAC_EN;
+    DAC1->MCR &= ~DAC_MODE;
+    DAC1->CR  &= ~(DAC_TSEL | DAC_WAVE | DAC_DMAEN);
     DAC1->CR  |= DAC_TEN;
     DAC1->CR  |= DAC_EN;
-    for (volatile int i = 0; i < 1000; i++);   // DAC wake-up time (~10 us)
-    dacSetNow(SILENCE);                   // idle at mid-scale (~1.65 V)
+    for (volatile int i = 0; i < 1000; i++);
+    dacSetNow(SILENCE);
 
     // DMA
-    DMA_CH->CCR = 0;                      // disabled while configuring
+    DMA_CH->CCR = 0;
     DMA1_CSELR->CSELR = (DMA1_CSELR->CSELR & ~DMA_CSEL_MSK)
                       | (DMA_REQUEST << DMA_CSEL_POS);
     DMA_CH->CPAR = (uint32_t) &DAC_DHR8R;
@@ -78,7 +78,7 @@ static void stopPlayback(void) {
     DMA_CH->CCR &= ~DMA_CCR_EN;
     DAC1->CR &= ~DAC_DMAEN;
     DMA1->IFCR = DMA_CGIF;
-    DAC1->SR = DAC_DMAUDR;                // clear underrun flag if set
+    DAC1->SR = DAC_DMAUDR;
 }
 
 void audioPlay(const uint8_t *samples, uint32_t length) {
@@ -90,10 +90,10 @@ void audioPlay(const uint8_t *samples, uint32_t length) {
     DMA_CH->CNDTR = length;
     playing = 1;
     DMA_CH->CCR |= DMA_CCR_EN;
-    DAC1->CR |= DAC_DMAEN;                // each TIM6 trigger now requests a byte
+    DAC1->CR |= DAC_DMAEN;
 
     TIM6->CNT = 0;
-    TIM6->CR1 |= TIM_CR1_CEN;             // go
+    TIM6->CR1 |= TIM_CR1_CEN;
 }
 
 int audioBusy(void) {
@@ -105,14 +105,14 @@ void audioBeep(uint32_t ms) {
     stopPlayback();
     playing = 1;
 
-    TIM6->PSC = (SystemCoreClock / 1000000) - 1;   // 1 us ticks
-    TIM6->ARR = 999;                               // update every 1 ms
+    TIM6->PSC = (SystemCoreClock / 1000000) - 1;
+    TIM6->ARR = 999;
     TIM6->EGR = TIM_EGR_UG;
     TIM6->SR  = 0;
     TIM6->CR1 |= TIM_CR1_CEN;
 
     for (uint32_t i = 0; i < ms; i++) {
-        DAC_DHR8R = (i & 1) ? 64 : 192;            // 500 Hz square wave
+        DAC_DHR8R = (i & 1) ? 64 : 192;
         while (!(TIM6->SR & TIM_SR_UIF));
         TIM6->SR = 0;
     }
@@ -121,7 +121,7 @@ void audioBeep(uint32_t ms) {
     TIM6->CR1 &= ~TIM_CR1_CEN;
     TIM6->PSC = 0;
     TIM6->ARR = (SystemCoreClock / AUDIO_SAMPLE_RATE) - 1;
-    dacSetNow(SILENCE);                            // also reloads PSC/ARR
+    dacSetNow(SILENCE);
     playing = 0;
 }
 
@@ -129,7 +129,7 @@ void audioBeep(uint32_t ms) {
 void DMA_IRQHandler(void) {
     if (DMA1->ISR & DMA_TCIF) {
         stopPlayback();
-        dacSetNow(SILENCE);   // park the output at mid-scale (no click/DC step)
+        dacSetNow(SILENCE);
         playing = 0;
     }
 }

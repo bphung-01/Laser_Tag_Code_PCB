@@ -20,17 +20,17 @@ void initSPI(int br, int cpol, int cpha) {
     // Default (low) output speed: enough for 1.25 MHz, less ringing
     GPIOB->OSPEEDR &= ~(GPIO_OSPEEDR_OSPEED3 | GPIO_OSPEEDR_OSPEED5);
 
-    SPI1->CR1 = 0;   // disabled while configuring
+    SPI1->CR1 = 0;
     SPI1->CR1 = (br << SPI_CR1_BR_Pos)
               | (cpol ? SPI_CR1_CPOL : 0)
               | (cpha ? SPI_CR1_CPHA : 0)
               | SPI_CR1_MSTR
-              | SPI_CR1_SSM | SPI_CR1_SSI;   // software chip select (we drive CS)
+              | SPI_CR1_SSM | SPI_CR1_SSI;
 
     // 8-bit frames (DS = 0111). FRXTH = 1 so RXNE sets after 8 bits, not 16.
     SPI1->CR2 = (7 << SPI_CR2_DS_Pos) | SPI_CR2_FRXTH;
 
-    SPI1->CR1 |= SPI_CR1_SPE;   // enable
+    SPI1->CR1 |= SPI_CR1_SPE;
 }
 
 uint8_t spiSendReceive(uint8_t send) {

@@ -1,24 +1,24 @@
 // lcd_ui.c
-// Resting screen and animations on the 16x2 LCD. See lcd_ui.h.
+// Resting screen and animations on the 16x2 LCD
 
 #include "lcd.h"
 #include "lcd_ui.h"
 
-#define BLOCK 0xFF   // solid 5x8 block in the HD44780 character ROM
+#define BLOCK 0xFF
 
 // Animation timing
-#define BURST_STEPS    8     // block columns 7..0 and 8..15
+#define BURST_STEPS    8
 #define BURST_STEP_MS  25
-#define FLASH_TOGGLES  6     // backlight off/on 3 times
+#define FLASH_TOGGLES  6
 #define FLASH_STEP_MS  120
 
 typedef enum {
-    UI_OFF,        // no LCD found
-    UI_IDLE,       // resting screen up, nothing to do
-    UI_BURST,      // blocks spreading out from the center
-    UI_TEXT,       // clear and write the alert text ("** HIT! **")
-    UI_FLASH,      // blink the backlight
-    UI_RESTORE     // redraw the resting screen
+    UI_OFF,
+    UI_IDLE,
+    UI_BURST,
+    UI_TEXT,
+    UI_FLASH,
+    UI_RESTORE
 } ui_state_t;
 
 static ui_state_t state = UI_OFF;
@@ -66,7 +66,7 @@ void lcdUiSetRest(const char *line1, const char *line2) {
 void lcdUiShow(const char *line1, const char *line2) {
     lcdUiSetRest(line1, line2);
     if (state == UI_OFF) return;
-    lcdBacklight(1);                     // in case a flash was mid-blink
+    lcdBacklight(1);
     drawRest();
     state = UI_IDLE;
 }
@@ -77,7 +77,7 @@ void lcdUiHit(uint32_t now) {
     lcdBacklight(1);
     state   = UI_BURST;
     step    = 0;
-    next_ms = now;                       // first step right away
+    next_ms = now;
 }
 
 void lcdUiAlert(uint32_t now, const char *text) {
@@ -90,7 +90,7 @@ void lcdUiAlert(uint32_t now, const char *text) {
 
 void lcdUiService(uint32_t now) {
     if (state == UI_OFF || state == UI_IDLE) return;
-    if ((int32_t)(now - next_ms) < 0) return;   // not time for the next step
+    if ((int32_t)(now - next_ms) < 0) return;
 
     switch (state) {
     case UI_BURST: {

@@ -12,9 +12,9 @@
 // HD44780 commands
 #define LCD_CLEAR        0x01
 #define LCD_HOME         0x02
-#define LCD_ENTRY_MODE   0x06   // increment cursor, no display shift
-#define LCD_DISPLAY_ON   0x0C   // display on, cursor off, blink off
-#define LCD_FUNC_4BIT_2L 0x28   // 4-bit bus, 2 lines, 5x8 font
+#define LCD_ENTRY_MODE   0x06
+#define LCD_DISPLAY_ON   0x0C
+#define LCD_FUNC_4BIT_2L 0x28
 #define LCD_SET_DDRAM    0x80
 
 static uint8_t lcd_addr = 0;
@@ -54,10 +54,10 @@ static inline int  sdaRead(void) { return (sda_port->IDR & sda_bit) != 0; }
 static void openDrainPin(int pin) {
     GPIO_TypeDef *port = gpioPinToBase(pin);
     int off = gpioPinOffset(pin);
-    port->BSRR   = 1u << off;          
-    port->OTYPER |= 1u << off;         
-    port->OSPEEDR |= 0b10u << (2*off); 
-    pinResistor(pin, GPIO_PULL_UP);     
+    port->BSRR   = 1u << off;
+    port->OTYPER |= 1u << off;
+    port->OSPEEDR |= 0b10u << (2*off);
+    pinResistor(pin, GPIO_PULL_UP);
     pinMode(pin, GPIO_OUTPUT);
 }
 
@@ -70,9 +70,9 @@ static void i2cPinsInit(int scl_pin, int sda_pin) {
     sda_bit  = 1u << gpioPinOffset(sda_pin);
     openDrainPin(scl_pin);
     openDrainPin(sda_pin);
-    lcdDelayUs(100);               
+    lcdDelayUs(100);
 
-  
+
     for (int i = 0; i < 9 && !sdaRead(); i++) {
         sclLow();  lcdDelayUs(I2C_HALF_US);
         sclHigh(); lcdDelayUs(I2C_HALF_US);
@@ -99,7 +99,7 @@ static int i2cWriteByte(uint8_t b) {
         sclHigh(); lcdDelayUs(I2C_HALF_US);
         sclLow();
     }
-    sdaHigh();                       // release SDA for the ACK bit
+    sdaHigh();
     lcdDelayUs(I2C_HALF_US);
     sclHigh(); lcdDelayUs(I2C_HALF_US);
     int ack = !sdaRead();
@@ -110,7 +110,7 @@ static int i2cWriteByte(uint8_t b) {
 // Writes one byte to the PCF8574. Returns 1 on ACK.
 static int pcfWrite(uint8_t addr, uint8_t data) {
     i2cStart();
-    int ok = i2cWriteByte((uint8_t)(addr << 1));   // R/W = 0
+    int ok = i2cWriteByte((uint8_t)(addr << 1));
     if (ok) ok = i2cWriteByte(data);
     i2cStop();
     return ok;
@@ -121,9 +121,9 @@ static int pcfWrite(uint8_t addr, uint8_t data) {
 static void lcdWriteNibble(uint8_t nib, uint8_t rs) {
     uint8_t out = (nib & 0xF0) | lcd_bl | rs;
     pcfWrite(lcd_addr, out | PCF_EN);
-    lcdDelayUs(1);                   // EN pulse width >= 450 ns
+    lcdDelayUs(1);
     pcfWrite(lcd_addr, out);
-    lcdDelayUs(50);                  // most commands take 37 us
+    lcdDelayUs(50);
 }
 
 static void lcdSend(uint8_t value, uint8_t rs) {
@@ -146,7 +146,7 @@ static uint8_t findBackpack(void) {
 
 uint8_t lcdInit(void) {
     dwtInit();
-    lcdDelayMs(100);               
+    lcdDelayMs(100);
 
     i2cPinsInit(LCD_SCL_PIN, LCD_SDA_PIN);
     pinResistor(LCD_SCL_PIN, GPIO_PULL_UP);
@@ -157,22 +157,22 @@ uint8_t lcdInit(void) {
         i2cPinsInit(LCD_SDA_PIN, LCD_SCL_PIN);
         lcd_addr = findBackpack();
         if (!lcd_addr) {
-            i2cPinsInit(LCD_SCL_PIN, LCD_SDA_PIN);   
+            i2cPinsInit(LCD_SCL_PIN, LCD_SDA_PIN);
             return 0;
         }
     }
 
-    lcdDelayMs(50);                  
+    lcdDelayMs(50);
 
 
     pcfWrite(lcd_addr, lcd_bl);
     lcdWriteNibble(0x30, 0); lcdDelayMs(5);
     lcdWriteNibble(0x30, 0); lcdDelayUs(150);
     lcdWriteNibble(0x30, 0); lcdDelayUs(150);
-    lcdWriteNibble(0x20, 0); lcdDelayUs(150);  
+    lcdWriteNibble(0x20, 0); lcdDelayUs(150);
 
     lcdCommand(LCD_FUNC_4BIT_2L);
-    lcdCommand(0x08);             
+    lcdCommand(0x08);
     lcdClear();
     lcdCommand(LCD_ENTRY_MODE);
     lcdCommand(LCD_DISPLAY_ON);
@@ -181,7 +181,7 @@ uint8_t lcdInit(void) {
 
 void lcdClear(void) {
     lcdCommand(LCD_CLEAR);
-    lcdDelayMs(2);                   
+    lcdDelayMs(2);
 }
 
 void lcdSetCursor(uint8_t col, uint8_t row) {

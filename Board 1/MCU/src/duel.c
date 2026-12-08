@@ -34,18 +34,18 @@
 #define PLAYER 1
 
 typedef enum {
-    ST_IDLE,     // waiting for the phone page or SW3
-    ST_INTRO,    // intro sound playing
-    ST_WAIT,     // random silence before DRAW
-    ST_DRAWN,    // DRAW played, waiting for the shot
-    ST_SHOT,     // shot fired, waiting for the hit
-    ST_RESULT    // result shown, still listening for the other board's LOST
+    ST_IDLE,
+    ST_INTRO,
+    ST_WAIT,
+    ST_DRAWN,
+    ST_SHOT,
+    ST_RESULT
 } duel_state_t;
 
 static duel_state_t state = ST_IDLE;
 static uint32_t round_no   = 0;
-static uint32_t t_phase    = 0;    // when the intro / wait started
-static uint32_t wait_ms    = 0;    // this round's random wait
+static uint32_t t_phase    = 0;
+static uint32_t wait_ms    = 0;
 static uint32_t t_draw     = 0;
 static uint32_t t_fire     = 0;
 static int32_t  shot_elev  = 0;
@@ -60,7 +60,7 @@ static int     sound_q_count = 0;
 static int      btn_stable = 1, btn_last = 1;
 static uint32_t btn_changed_ms = 0;
 
-static uint32_t rand32(void) {          // xorshift32
+static uint32_t rand32(void) {
     rng ^= rng << 13;
     rng ^= rng >> 17;
     rng ^= rng << 5;
@@ -99,7 +99,7 @@ static int startPressed(uint32_t now) {
         btn_changed_ms = now;
     } else if (b != btn_stable && (now - btn_changed_ms) >= 30) {
         btn_stable = b;
-        return !b;                      // active low
+        return !b;
     }
     return 0;
 }
@@ -126,18 +126,18 @@ enum { WHY_NONE, WHY_HIT, WHY_EARLY, WHY_SWING, WHY_AIM, WHY_SLOW };
 #define LOST_SENDS        3
 #define LOST_SEND_GAP_MS 50
 
-static const int player     = PLAYER;    // this board: 1 or 2
-static int      link_up     = 0;         // the two ESPs are connected
-static int      leader      = 0;         // this board started the round
-static int      acked       = 0;         // leader: the other board answered
+static const int player     = PLAYER;
+static int      link_up     = 0;
+static int      leader      = 0;
+static int      acked       = 0;
 static int      start_tries = 0;
 static uint32_t t_start_sent = 0;
-static uint32_t start_wait   = 0;        // the wait in the last START sent
+static uint32_t start_wait   = 0;
 static result_t result      = RES_NONE;
-static int      my_why      = WHY_NONE;  // why this board lost
-static int      other_why   = WHY_NONE;  // why the other board lost
+static int      my_why      = WHY_NONE;
+static int      other_why   = WHY_NONE;
 static int      shot_fired  = 0;
-static int      lost_left   = 0;         // LOST copies still to send
+static int      lost_left   = 0;
 static uint32_t t_lost_sent = 0;
 static uint32_t t_result    = 0;
 
@@ -183,7 +183,7 @@ static void showIdle(void) {
 }
 
 static uint32_t randomWait(uint32_t now) {
-    rng ^= DWT->CYCCNT ^ (now * 2654435761u);   // human timing -> random
+    rng ^= DWT->CYCCNT ^ (now * 2654435761u);
     if (rng == 0) rng = 1;
     return DUEL_WAIT_MIN_MS + rand32() % (DUEL_WAIT_MAX_MS - DUEL_WAIT_MIN_MS + 1);
 }
@@ -198,7 +198,7 @@ static void beginRound(uint32_t now, uint32_t wait) {
     shot_fired  = 0;
     lost_left   = 0;
     clearSoundQueue();
-    (void)fpgaFirePending();            // drop anything from before the round
+    (void)fpgaFirePending();
     (void)fpgaHitPending();
     imuSwingReset();
 
@@ -235,8 +235,8 @@ static void win(uint32_t now) {
     int before_draw = (state == ST_INTRO || state == ST_WAIT);
     enterResult(now, RES_WIN);
     clearSoundQueue();
-    if (before_draw) audioPlay(win_sound, WIN_SOUND_LENGTH);   // cuts the intro
-    else             queueSound(win_sound, WIN_SOUND_LENGTH);  // after the "pew"
+    if (before_draw) audioPlay(win_sound, WIN_SOUND_LENGTH);
+    else             queueSound(win_sound, WIN_SOUND_LENGTH);
 
     char l2[LCD_UI_LINE];
     if (other_why == WHY_HIT && shot_fired) {
@@ -250,7 +250,7 @@ static void win(uint32_t now) {
 
 static void lose(uint32_t now, int why) {
     my_why = why;
-    sendMsg("LOST", (uint32_t)why);     // first copy right away
+    sendMsg("LOST", (uint32_t)why);
     lost_left   = LOST_SENDS - 1;
     t_lost_sent = now;
     enterResult(now, RES_LOSE);
@@ -266,9 +266,9 @@ static void lose(uint32_t now, int why) {
     } else {
         lcdUiSetRest("YOU LOSE", myWhyText(why));
         lcdUiAlert(now, (why == WHY_SLOW) ? "Too slow!" : "!! MISFIRE !!");
-        audioBeep(400);             // buzz; also stops any sound playing
+        audioBeep(400);
         clearSoundQueue();
-        queueSound(lose_sound, LOSE_SOUND_LENGTH);   // right after the buzz
+        queueSound(lose_sound, LOSE_SOUND_LENGTH);
     }
 }
 
@@ -278,7 +278,7 @@ static void noWinner(uint32_t now, const char *why) {
 }
 
 static void noLink(void) {
-    audioBeep(150);                 // short beep; also stops the intro
+    audioBeep(150);
     result = RES_NO_LINK;
     leader = 0;
     char l1[LCD_UI_LINE];
@@ -329,7 +329,7 @@ static void onLost(int why, uint32_t now) {
         break;
 
     default:
-        break;                          // a late repeat after the round
+        break;
     }
 }
 
@@ -384,8 +384,8 @@ void duelStatusLine(char *buf, int size, uint32_t now) {
 }
 
 void duelService(uint32_t now) {
-    int fired = fpgaFirePending();      // reading clears them; events that
-    int hit   = fpgaHitPending();       // don't matter in a state are dropped
+    int fired = fpgaFirePending();
+    int hit   = fpgaHitPending();
 
     serviceSoundQueue();
 
@@ -402,7 +402,7 @@ void duelService(uint32_t now) {
         if (start_tries < DUEL_START_TRIES) {
             start_tries++;
             sendStart(now);
-            round_no--;                 // the same round, restarted
+            round_no--;
             beginRound(now, start_wait);
         } else {
             noLink();
@@ -426,12 +426,12 @@ void duelService(uint32_t now) {
         }
 
         if (state == ST_INTRO) {
-            if (!audioBusy()) {         // intro finished: start the wait
+            if (!audioBusy()) {
                 state = ST_WAIT;
                 char line[LCD_UI_LINE];
                 roundLine(line, sizeof line);
                 lcdUiShow(line, "Steady...");
-                t_phase = now;          // after the LCD write: wait is exact
+                t_phase = now;
             }
         } else if ((now - t_phase) >= wait_ms) {
             audioPlay(draw_sound, DRAW_SOUND_LENGTH);

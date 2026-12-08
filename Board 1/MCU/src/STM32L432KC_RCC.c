@@ -27,14 +27,14 @@ int clockLockedToCrystal(void) {
 
 void configurePLL() {
 
-   RCC->CR &= ~_FLD2VAL(RCC_CR_PLLON, RCC->CR); 
-   while (_FLD2VAL(RCC_CR_PLLRDY, 1) != 0); 
+   RCC->CR &= ~_FLD2VAL(RCC_CR_PLLON, RCC->CR);
+   while (_FLD2VAL(RCC_CR_PLLRDY, 1) != 0);
    //Load configuration
    RCC->PLLCFGR |= _VAL2FLD(RCC_PLLCFGR_PLLSRC, RCC_PLLCFGR_PLLSRC_MSI);
    RCC->PLLCFGR |= _VAL2FLD(RCC_PLLCFGR_PLLM, 0b001);
-   RCC->PLLCFGR |= _VAL2FLD(RCC_PLLCFGR_PLLN, 80);    
-   RCC->PLLCFGR |= _VAL2FLD(RCC_PLLCFGR_PLLR, 0b00);  
-   RCC->PLLCFGR |= RCC_PLLCFGR_PLLREN;                
+   RCC->PLLCFGR |= _VAL2FLD(RCC_PLLCFGR_PLLN, 80);
+   RCC->PLLCFGR |= _VAL2FLD(RCC_PLLCFGR_PLLR, 0b00);
+   RCC->PLLCFGR |= RCC_PLLCFGR_PLLREN;
 
    //Enable PLL and wait until it's locked
    RCC->CR |= RCC_CR_PLLON;

@@ -23,18 +23,18 @@ void fpgaInit(void) {
 
     // HIT: EXTI line 6, rising edge
     pinMode(HIT_PIN, GPIO_INPUT);
-    pinResistor(HIT_PIN, GPIO_PULL_DOWN);   // stays low if disconnected
-    SYSCFG->EXTICR[1] &= ~SYSCFG_EXTICR2_EXTI6;   // 000 = port A
+    pinResistor(HIT_PIN, GPIO_PULL_DOWN);
+    SYSCFG->EXTICR[1] &= ~SYSCFG_EXTICR2_EXTI6;
     EXTI->RTSR1 |= EXTI_RTSR1_RT6;
     EXTI->FTSR1 &= ~EXTI_FTSR1_FT6;
-    EXTI->PR1    = EXTI_PR1_PIF6;                 // clear anything stale
+    EXTI->PR1    = EXTI_PR1_PIF6;
     EXTI->IMR1  |= EXTI_IMR1_IM6;
 
     // FIRE: EXTI line 0, rising edge
     pinMode(FIRE_PIN, GPIO_INPUT);
-    pinResistor(FIRE_PIN, GPIO_PULL_DOWN);  // stays low if disconnected
+    pinResistor(FIRE_PIN, GPIO_PULL_DOWN);
     SYSCFG->EXTICR[0] = (SYSCFG->EXTICR[0] & ~SYSCFG_EXTICR1_EXTI0)
-                      | SYSCFG_EXTICR1_EXTI0_PB;  // 001 = port B
+                      | SYSCFG_EXTICR1_EXTI0_PB;
     EXTI->RTSR1 |= EXTI_RTSR1_RT0;
     EXTI->FTSR1 &= ~EXTI_FTSR1_FT0;
     EXTI->PR1    = EXTI_PR1_PIF0;
@@ -48,14 +48,14 @@ void fpgaInit(void) {
 
 void EXTI9_5_IRQHandler(void) {
     if (EXTI->PR1 & EXTI_PR1_PIF6) {
-        EXTI->PR1 = EXTI_PR1_PIF6;   // write 1 to clear
+        EXTI->PR1 = EXTI_PR1_PIF6;
         hit_edge = 1;
     }
 }
 
 void EXTI0_IRQHandler(void) {
     if (EXTI->PR1 & EXTI_PR1_PIF0) {
-        EXTI->PR1 = EXTI_PR1_PIF0;   // write 1 to clear
+        EXTI->PR1 = EXTI_PR1_PIF0;
         fire_edge = 1;
     }
 }

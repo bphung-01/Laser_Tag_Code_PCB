@@ -99,7 +99,7 @@ void digitalWrite(int gpio_pin, int val) {
 	else if (val == 0) {
 		GPIO_PORT_PTR->ODR &= ~(1 << pin_offset);
 	}
-	
+
 }
 
 void togglePin(int gpio_pin) {
