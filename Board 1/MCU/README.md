@@ -59,6 +59,9 @@ Both boards' ESP clicks run `ESP8266/lasertag_link` (Board 1's as host). See
 - You lose if you get hit, misfire (fire or swing big before DRAW, aim too
   high/low at the shot) or don't fire within 5 s. Your board tells the other
   one, which shows YOU WIN. Both lost, or both missed: NO WINNER.
+- Sounds at the end of a round: the winner hears "you win" (after their
+  "pew", or right away, cutting the intro, if the other board misfired before
+  DRAW). The loser hears the hit sound or the misfire buzz, then "you lose".
 - One shot each per round.
 - The clock is locked to the Nucleo's 32.768 kHz crystal
   (`STM32L432KC_RCC.c`), so both boards count the random wait the same.
@@ -72,7 +75,7 @@ Single-board test of the duel. Turn **SW6 switch 1 ON** (FPGA test mode) so
 your own shot counts as a hit, and aim the IR LED at the TSOP4838 or bounce
 it off a wall.
 
-1. Press **SW3**. The "wahwah" intro plays.
+1. Press **SW3**. The intro plays.
 2. Keep the gun holstered. After a random 2-5 s, "DRAW!" plays.
 3. Draw and fire with **SW0**.
 
@@ -209,12 +212,15 @@ normalized, and the 48 kHz file is resampled to 8 kHz automatically:
 python tools/wav_to_c.py "../Wave Files/Pew_Joaquin.wav" --name shot_sound -o shot_sound.h
 ```
 
-The duel sounds come from the two WAVs in the repository root:
+The draw sound comes from the WAV in the repository root, and the intro,
+win and lose sounds from the distorted recordings in `Wave Files/`:
 ```
-python tools/wav_to_c.py ../../draw.wav   --name draw_sound   -o draw_sound.h
-python tools/wav_to_c.py ../../wahwah.wav --name wahwah_sound -o wahwah_sound.h
+python tools/wav_to_c.py ../../draw.wav --name draw_sound -o draw_sound.h
+python tools/wav_to_c.py "../../Wave Files/untitled_distorted.wav" --name intro_sound -o intro_sound.h
+python tools/wav_to_c.py "../../Wave Files/youwin_distorted.wav"   --name win_sound   -o win_sound.h
+python tools/wav_to_c.py "../../Wave Files/youlose_distorted.wav"  --name lose_sound  -o lose_sound.h
 ```
-Silence trimming cut them to 0.40 s and 3.62 s. A sound can be at most
+Silence trimming cut them to 0.40 s, 2.29 s, 2.70 s and 3.66 s. A sound can be at most
 65535 samples (8.1 s), the DMA transfer limit.
 
 Right now `hit_sound.h` comes from a synthesized stand-in,

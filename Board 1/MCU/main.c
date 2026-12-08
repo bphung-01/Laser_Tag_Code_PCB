@@ -4,7 +4,7 @@
 //   STANDALONE_TEST 1: cowboy duel (duel.c).
 //     DUEL_LINKED 1: two boards over Wi-Fi. The phone page (LaserTagDuel
 //       Wi-Fi, http://192.168.4.1) or SW3 starts a round on both boards;
-//       both play the "wahwah" intro, a shared random wait, then "DRAW!".
+//       both play the intro, a shared random wait, then "DRAW!".
 //       Each LCD shows YOU WIN / YOU LOSE. Both ESP clicks run
 //       ESP8266/lasertag_link; SW6 test mode OFF.
 //     DUEL_LINKED 0: single-board test. SW3 starts a round; your shot hits

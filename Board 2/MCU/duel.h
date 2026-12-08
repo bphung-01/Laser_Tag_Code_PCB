@@ -10,7 +10,7 @@
 //   1. On a phone, join the LaserTagDuel Wi-Fi, open http://192.168.4.1 and
 //      press Start duel (or press SW3 on either board).
 //   2. That board (the leader) picks a random wait and sends START to the
-//      other board, which answers ACK. Both play the "wahwah" intro, stay
+//      other board, which answers ACK. Both play the intro, stay
 //      silent for the same random 2-5 s, then play "DRAW!" together. The
 //      ACK's round trip tells the leader how late the other board started,
 //      and the leader's DRAW is moved later by that much.
@@ -25,7 +25,7 @@
 // ---------------------------------------------------------------------------
 // DUEL_LINKED 0: single-board test (the original duel)
 // ---------------------------------------------------------------------------
-//   1. Press SW3. The "wahwah" intro plays.
+//   1. Press SW3. The intro plays.
 //   2. Silence for a random 2-5 s.
 //   3. "DRAW!" plays. The reaction clock starts.
 //   4. Fire (SW0). The shot hits this board's own IR receiver

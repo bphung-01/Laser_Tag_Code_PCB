@@ -35,20 +35,25 @@
 #include "STM32L432KC_GPIO.h"
 #include "STM32L432KC_RCC.h"
 #include "draw_sound.h"
-#include "wahwah_sound.h"
+#include "intro_sound.h"
 #include "shot_sound.h"
 #include "hit_sound.h"
+#include "win_sound.h"
+#include "lose_sound.h"
 
-#if DRAW_SOUND_RATE != AUDIO_SAMPLE_RATE || WAHWAH_SOUND_RATE != AUDIO_SAMPLE_RATE
-#error "draw/wahwah sound sample rate doesn't match AUDIO_SAMPLE_RATE (8000 Hz)"
+#if DRAW_SOUND_RATE != AUDIO_SAMPLE_RATE || INTRO_SOUND_RATE != AUDIO_SAMPLE_RATE
+#error "draw/intro sound sample rate doesn't match AUDIO_SAMPLE_RATE (8000 Hz)"
 #endif
 #if HIT_SOUND_RATE != AUDIO_SAMPLE_RATE || SHOT_SOUND_RATE != AUDIO_SAMPLE_RATE
 #error "hit/shot sound sample rate doesn't match AUDIO_SAMPLE_RATE (8000 Hz)"
 #endif
+#if WIN_SOUND_RATE != AUDIO_SAMPLE_RATE || LOSE_SOUND_RATE != AUDIO_SAMPLE_RATE
+#error "win/lose sound sample rate doesn't match AUDIO_SAMPLE_RATE (8000 Hz)"
+#endif
 
 typedef enum {
     ST_IDLE,     // waiting for SW3
-    ST_INTRO,    // "wahwah" playing
+    ST_INTRO,    // intro sound playing
     ST_WAIT,     // random silence before DRAW
     ST_DRAWN,    // DRAW played, waiting for the shot
     ST_SHOT,     // shot fired, waiting for the hit
@@ -66,8 +71,14 @@ static uint32_t t_draw     = 0;
 static uint32_t t_fire     = 0;
 static int32_t  max_swing  = 0;    // biggest swing before DRAW (tenths)
 static int32_t  shot_elev  = 0, shot_yaw = 0;
-static int      hit_sound_pending = 0;
 static uint32_t rng = 1;
+
+// Sounds waiting for the one playing now to finish (e.g. "pew", then the
+// hit sound, then "you lose"). duelService() starts the next one.
+#define SOUND_Q_SIZE 3
+typedef struct { const uint8_t *data; uint32_t len; } sound_t;
+static sound_t sound_q[SOUND_Q_SIZE];
+static int     sound_q_count = 0;
 
 static int      btn_stable = 1, btn_last = 1;
 static uint32_t btn_changed_ms = 0;
@@ -81,6 +92,31 @@ static uint32_t rand32(void) {          // xorshift32
     rng ^= rng >> 17;
     rng ^= rng << 5;
     return rng;
+}
+
+// Plays now if nothing is playing or waiting, otherwise after the rest.
+// Dropped if the queue is full.
+static void queueSound(const uint8_t *data, uint32_t len) {
+    if (sound_q_count == 0 && !audioBusy()) {
+        audioPlay(data, len);
+    } else if (sound_q_count < SOUND_Q_SIZE) {
+        sound_q[sound_q_count].data = data;
+        sound_q[sound_q_count].len  = len;
+        sound_q_count++;
+    }
+}
+
+static void clearSoundQueue(void) {
+    sound_q_count = 0;
+}
+
+// Call every loop: starts the next waiting sound once the last one is done.
+static void serviceSoundQueue(void) {
+    if (sound_q_count == 0 || audioBusy()) return;
+    sound_t s = sound_q[0];
+    for (int i = 1; i < sound_q_count; i++) sound_q[i - 1] = sound_q[i];
+    sound_q_count--;
+    audioPlay(s.data, s.len);
 }
 
 // SW3 with a 30 ms debounce. Returns 1 once per press.
@@ -188,7 +224,7 @@ static void startRound(uint32_t now) {
 
     (void)fpgaFirePending();            // drop anything from before the round
     (void)fpgaHitPending();
-    hit_sound_pending = 0;
+    clearSoundQueue();
     imuSwingReset();                    // pressing SW3 doesn't count
     max_swing = 0;
 
@@ -196,7 +232,7 @@ static void startRound(uint32_t now) {
     roundLine(line, sizeof line);
     lcdUiShow(line, "Get ready...");
 
-    audioPlay(wahwah_sound, WAHWAH_SOUND_LENGTH);
+    audioPlay(intro_sound, INTRO_SOUND_LENGTH);
     t_phase = now;
     state = ST_INTRO;
 }
@@ -243,10 +279,7 @@ void duelService(uint32_t now) {
     int fired = fpgaFirePending();      // reading clears them; events that
     int hit   = fpgaHitPending();       // don't matter in a state are dropped
 
-    if (hit_sound_pending && !audioBusy()) {
-        hit_sound_pending = 0;
-        audioPlay(hit_sound, HIT_SOUND_LENGTH);
-    }
+    serviceSoundQueue();
 
     switch (state) {
     case ST_IDLE:
@@ -303,9 +336,7 @@ void duelService(uint32_t now) {
 
     case ST_SHOT:
         if (hit) {
-            // Let the "pew" finish, then play the hit sound
-            if (audioBusy()) hit_sound_pending = 1;
-            else             audioPlay(hit_sound, HIT_SOUND_LENGTH);
+            queueSound(hit_sound, HIT_SOUND_LENGTH);   // after the "pew"
             printResult(1, now);
 
             char l1[LCD_UI_LINE], l2[LCD_UI_LINE];
@@ -456,7 +487,7 @@ static void beginRound(uint32_t now, uint32_t wait) {
     other_why   = WHY_NONE;
     shot_fired  = 0;
     lost_left   = 0;
-    hit_sound_pending = 0;
+    clearSoundQueue();
     (void)fpgaFirePending();            // drop anything from before the round
     (void)fpgaHitPending();
     imuSwingReset();
@@ -470,7 +501,7 @@ static void beginRound(uint32_t now, uint32_t wait) {
     roundLine(line, sizeof line);
     lcdUiShow(line, "Get ready...");
 
-    audioPlay(wahwah_sound, WAHWAH_SOUND_LENGTH);
+    audioPlay(intro_sound, INTRO_SOUND_LENGTH);
     t_phase = now;
     state = ST_INTRO;
 }
@@ -498,7 +529,9 @@ static void enterResult(uint32_t now, result_t r) {
 static void win(uint32_t now) {
     int before_draw = (state == ST_INTRO || state == ST_WAIT);
     enterResult(now, RES_WIN);
-    if (before_draw) audioTestTone(1);  // stop the intro
+    clearSoundQueue();
+    if (before_draw) audioPlay(win_sound, WIN_SOUND_LENGTH);   // cuts the intro
+    else             queueSound(win_sound, WIN_SOUND_LENGTH);  // after the "pew"
 
     char l2[LCD_UI_LINE];
     if (other_why == WHY_HIT && shot_fired) {
@@ -527,15 +560,17 @@ static void lose(uint32_t now, int why) {
         msLine(l2, sizeof l2, "Hit at", now - t_draw);
         lcdUiSetRest("YOU LOSE", l2);
         lcdUiHit(now);
-        // Let the "pew" finish, then play the hit sound
-        if (audioBusy()) hit_sound_pending = 1;
-        else             audioPlay(hit_sound, HIT_SOUND_LENGTH);
+        // After the "pew" (if still playing): hit sound, then "you lose"
+        queueSound(hit_sound,  HIT_SOUND_LENGTH);
+        queueSound(lose_sound, LOSE_SOUND_LENGTH);
         printf("Round %lu: YOU LOSE - hit %lu ms after DRAW\n",
                (unsigned long)round_no, (unsigned long)(now - t_draw));
     } else {
         lcdUiSetRest("YOU LOSE", myWhyText(why));
         lcdUiAlert(now, (why == WHY_SLOW) ? "Too slow!" : "!! MISFIRE !!");
         audioTestTone(400);             // buzz; also stops any sound playing
+        clearSoundQueue();
+        queueSound(lose_sound, LOSE_SOUND_LENGTH);   // right after the buzz
         printf("Round %lu: YOU LOSE - %s\n", (unsigned long)round_no, myWhyText(why));
         if (why == WHY_SWING || why == WHY_EARLY) printSwing();
     }
@@ -681,10 +716,7 @@ void duelService(uint32_t now) {
     int fired = fpgaFirePending();      // reading clears them; events that
     int hit   = fpgaHitPending();       // don't matter in a state are dropped
 
-    if (hit_sound_pending && !audioBusy()) {
-        hit_sound_pending = 0;
-        audioPlay(hit_sound, HIT_SOUND_LENGTH);
-    }
+    serviceSoundQueue();
 
     // Repeat LOST a few times, in case one Wi-Fi message is dropped
     if (lost_left > 0 && (now - t_lost_sent) >= LOST_SEND_GAP_MS) {

@@ -69,6 +69,8 @@
       <file file_name="../game.c" />
       <file file_name="../game.h" />
       <file file_name="../hit_sound.h" />
+      <file file_name="../intro_sound.h" />
+      <file file_name="../lose_sound.h" />
       <file file_name="../imu.c" />
       <file file_name="../imu.h" />
       <file file_name="../lcd.c" />
@@ -92,7 +94,7 @@
       <file file_name="../STM32L432KC_USART.c" />
       <file file_name="../STM32L432KC_USART.h" />
       <file file_name="../tune.h" />
-      <file file_name="../wahwah_sound.h" />
+      <file file_name="../win_sound.h" />
       <file file_name="../web.c" />
       <file file_name="../web.h" />
       <file file_name="../webpage.h" />
