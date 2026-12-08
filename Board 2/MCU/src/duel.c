@@ -25,12 +25,12 @@
 #include "web.h"
 #include "STM32L432KC_GPIO.h"
 #include "STM32L432KC_RCC.h"
-#include "draw_sound.h"
-#include "intro_sound.h"
-#include "shot_sound.h"
-#include "hit_sound.h"
-#include "win_sound.h"
-#include "lose_sound.h"
+#include "sounds/draw_sound.h"
+#include "sounds/intro_sound.h"
+#include "sounds/shot_sound.h"
+#include "sounds/hit_sound.h"
+#include "sounds/win_sound.h"
+#include "sounds/lose_sound.h"
 
 #if DRAW_SOUND_RATE != AUDIO_SAMPLE_RATE || INTRO_SOUND_RATE != AUDIO_SAMPLE_RATE
 #error "draw/intro sound sample rate doesn't match AUDIO_SAMPLE_RATE (8000 Hz)"

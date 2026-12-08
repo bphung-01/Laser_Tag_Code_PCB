@@ -2,7 +2,7 @@
 // DAC + DMA sound playback. See audio.h.
 //
 // Resources used (AUDIO_DAC_CHANNEL in audio.h picks the channel;
-// pins: see ../PINOUT.md):
+// pins: see the PINOUT file in Readme Files):
 //   Channel 2: DAC1_OUT2, DMA1 channel 4, request 5
 //   Channel 1: DAC1_OUT1, DMA1 channel 3, request 6
 //   TIM6       sample clock, update event -> TRGO -> DAC trigger (TSEL = 000)

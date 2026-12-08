@@ -1,6 +1,6 @@
 // lcd.c
 // HD44780 16x2 LCD through a PCF8574 I2C backpack, 4-bit mode.
-// Backpack bit mapping: see ../PINOUT.md.
+// Backpack bit mapping: see the PINOUT file in Readme Files.
 // RW is always 0 (write only), so the driver waits fixed times instead of
 // reading the busy flag.
 

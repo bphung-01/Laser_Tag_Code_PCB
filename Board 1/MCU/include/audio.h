@@ -21,7 +21,7 @@
 #define AUDIO_SAMPLE_RATE 8000   // Hz; must match the rate of the sound arrays
 
 // Which DAC output to use: 2 = DAC1_OUT2, 1 = DAC1_OUT1.
-// Pins and wiring: see ../PINOUT.md.
+// Pins and wiring: see the PINOUT file in Readme Files.
 #define AUDIO_DAC_CHANNEL 2
 
 // 1 = DMA feeds the DAC (CPU free while playing).

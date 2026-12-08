@@ -2,7 +2,7 @@
 // 16x2 character LCD (HD44780) on a PCF8574 I2C backpack ("LCD1602 I2C").
 //
 // I2C is bit-banged on two free GPIOs (every hardware I2C pin pair is
-// already in use). Pins and wiring: see ../PINOUT.md.
+// already in use). Pins and wiring: see the PINOUT file in Readme Files.
 //
 // If the backlight is on but you only see a row of solid blocks (or nothing),
 // turn the blue contrast pot on the back of the backpack.

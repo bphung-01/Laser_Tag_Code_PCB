@@ -4,7 +4,7 @@
 //   HIT   1 ms pulse per hit
 //   FIRE  rising edge = this unit fired
 //
-// Also holds the WiFi ESP click's EN pin high. Pins: see ../PINOUT.md.
+// Also holds the WiFi ESP click's EN pin high. Pins: see the PINOUT file in Readme Files.
 //
 // Every SW0 press fires; the FPGA has no other link to the MCU.
 //

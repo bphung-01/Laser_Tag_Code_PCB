@@ -6,7 +6,7 @@
 //   - imuElevationTenths(): how far the barrel points above (+) or below (-)
 //     level, from gravity (duel: aiming too high or low is a misfire).
 //
-// Pins and wiring: see ../PINOUT.md.
+// Pins and wiring: see the PINOUT file in Readme Files.
 
 #ifndef IMU_H
 #define IMU_H

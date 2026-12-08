@@ -8,7 +8,7 @@
 // and times are also printed over the debug probe (ITM printf, see _write
 // below).
 //
-// Pins and wiring: see ../PINOUT.md.
+// Pins and wiring: see the PINOUT file in Readme Files.
 //
 // Startup beep: short = IMU found, long = IMU not found.
 //
