@@ -30,7 +30,7 @@ Other pins:
   (PB7-PA5) must be removed.
 - USART1 (PA9 TX, PA10 RX) runs at 125000 baud to the ESP8266. TX and RX cross
   over: MCU TX goes to ESP8266 RX.
-- BMI160 IMU on software I2C (`imu.c`): **PB6 = SCL** (J6 pin 17, Nucleo D5),
+- BMI160 IMU on hardware I2C1 (`imu.c`): **PB6 = SCL** (J6 pin 17, Nucleo D5),
   **PB7 = SDA** (J6 pin 18, Nucleo D4). Tie BMI160 CSB to 3.3 V (selects I2C) and SDO
   to GND (address 0x68). Power it from 3.3 V, not 5 V. Add 4.7 kΩ pull-ups
   to 3.3 V on SCL and SDA if the breakout has none.
@@ -65,7 +65,6 @@ Both boards' ESP clicks run `ESP8266/lasertag_link` (Board 1's as host). See
 - One shot each per round.
 - The clock is locked to the Nucleo's 32.768 kHz crystal
   (`STM32L432KC_RCC.c`), so both boards count the random wait the same.
-  The debug output at startup says whether the crystal started.
 - Messages between the boards are `#LT:` lines on the ESP serial link
   (`web.c`); the list is at the top of the two-board code in `duel.c`.
 
@@ -87,26 +86,15 @@ A **misfire** (a buzz, and the round ends) is any of:
 - at the shot, the barrel pointing more than **15°** above or below level.
 
 The limits are `DUEL_SWING_DEG`, `DUEL_AIM_MIN_DEG` and `DUEL_AIM_MAX_DEG`
-in `duel.h`, and `IMU_SWING_WINDOW_MS` in `imu.h`. Every round prints the
-biggest swing it saw before DRAW, to help pick the swing limit.
+in `duel.h`, and `IMU_SWING_WINDOW_MS` in `imu.h`.
 
 Elevation needs to know which breakout axis points down the barrel:
 `IMU_BARREL_AXIS` and `IMU_BARREL_SIGN` in `imu.h`. The current gun has the
-board on its left side with X up and the Y arrow pointing back at the
+board on its left side with X down and the Y arrow pointing back at the
 shooter, so the setting is −Y.
 
-Results print over the debug probe with ITM, no UART needed (`_write` in
-`main.c`, from the E155 tutorial
-[Using printf for MCU debugging](https://hmc-e155.github.io/tutorials/tutorial-posts/printf-no-uart/)).
-They only show up while running in debug mode:
-```
-Round 1: DRAW -> shot 412 ms, DRAW -> hit 427 ms
-  Aim: elevation +3.5 deg (allowed -15 to 15), turned +24.0 deg since DRAW
-  Biggest swing before DRAW: 12.3 deg in 500 ms (misfire above 70)
-```
 Elevation comes from gravity (accelerometer), so a fast draw that is still
-moving when it fires can read a few degrees off. "Turned" is rotation about
-the vertical since DRAW (gyro), whatever way the board is mounted. The hit
+moving when it fires can read a few degrees off. The hit
 arrives about 14 ms after the shot, because that is how long one IR packet
 takes.
 

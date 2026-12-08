@@ -1,14 +1,6 @@
 // fpga.h
-// Talks to the FPGA over two interrupt lines:
-//
-//   HIT   1 ms pulse per hit
-//   FIRE  rising edge = this unit fired
-//
-// Also holds the WiFi ESP click's EN pin high. Pins: see the PINOUT file in Readme Files.
-//
-// Every SW0 press fires; the FPGA has no other link to the MCU.
-//
-// The FPGA decides what counts as a hit: only the other player's shots.
+// FPGA interrupt lines (HIT, FIRE) and the ESP enable pin.
+// The FPGA only reports hits from the other player.
 
 #ifndef FPGA_H
 #define FPGA_H

@@ -4,10 +4,6 @@
 #include "STM32L432KC_RCC.h"
 #include "STM32L432KC_GPIO.h"
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-// PIO Helper Functions
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
 void gpioEnable(int port_id) {
   switch (port_id) {
     case GPIO_PORT_A:
@@ -64,9 +60,7 @@ GPIO_TypeDef * gpioPinToBase(int gpio_pin) {
   return gpioPortToBase(gpioPinToPort(gpio_pin));
 }
 
-
 void pinMode(int gpio_pin, int function) {
-	// Get pointer to base address of the corresponding GPIO pin and pin offset
 	GPIO_TypeDef * GPIO_PORT_PTR = gpioPinToBase(gpio_pin);
 	int pin_offset = gpioPinOffset(gpio_pin);
 
@@ -89,7 +83,6 @@ void pinMode(int gpio_pin, int function) {
 }
 
 int digitalRead(int gpio_pin) {
-	// Get pointer to base address of the corresponding GPIO pin and pin offset
 	GPIO_TypeDef * GPIO_PORT_PTR = gpioPinToBase(gpio_pin);
 	int pin_offset = gpioPinOffset(gpio_pin);
 
@@ -97,7 +90,6 @@ int digitalRead(int gpio_pin) {
 }
 
 void digitalWrite(int gpio_pin, int val) {
-	// Get pointer to base address of the corresponding GPIO pin and pin offset
 	GPIO_TypeDef * GPIO_PORT_PTR = gpioPinToBase(gpio_pin);
 	int pin_offset = gpioPinOffset(gpio_pin);
 
@@ -111,7 +103,6 @@ void digitalWrite(int gpio_pin, int val) {
 }
 
 void togglePin(int gpio_pin) {
-	// Get pointer to base address of the corresponding GPIO pin and pin offset
 	GPIO_TypeDef * GPIO_PORT_PTR = gpioPinToBase(gpio_pin);
 	int pin_offset = gpioPinOffset(gpio_pin);
 
@@ -120,7 +111,6 @@ void togglePin(int gpio_pin) {
 }
 
 void pinResistor(int gpio_pin, int setting) {
-	// Get pointer to base address of the corresponding GPIO pin and pin offset
 	GPIO_TypeDef * GPIO_PORT_PTR = gpioPinToBase(gpio_pin);
 	int pin_offset = gpioPinOffset(gpio_pin);
 

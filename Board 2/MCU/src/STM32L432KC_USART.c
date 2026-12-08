@@ -68,9 +68,7 @@ USART_TypeDef * initUSART(int USART_ID, int baud_rate) {
     USART->CR2 &= ~USART_CR2_STOP;                // 0b00 corresponds to 1 stop bit
     USART->CR1 &= ~USART_CR1_PCE;                 // No parity
 
-    // Tx/Rx baud = f_CK/USARTDIV (since oversampling by 16)
-    // f_CK = 16 MHz (HSI)
-    // e.g. 125000 baud -> USARTDIV = 128 (exact); 9600 baud -> 1667 (0.02% error)
+    // BRR = 16 MHz (HSI) / baud
     USART->BRR = (HSI_FREQ + baud_rate/2) / baud_rate; // Round to nearest
 
     USART->CR1 |= USART_CR1_UE;                   // Enable USART
@@ -86,7 +84,6 @@ void sendChar(USART_TypeDef * USART, char data){
 }
 
 void sendString(USART_TypeDef * USART, char * charArray){
-
     uint32_t i = 0;
     do{
         sendChar(USART, charArray[i]);
@@ -109,17 +106,13 @@ void readString(USART_TypeDef * USART, char* charArray){
     while(USART->ISR & USART_ISR_RXNE);
 }
 
-///////////////////////////////////////////////////////////////////////////////
-// Interrupt-driven receive for USART1
-// Every received byte goes into a ring buffer, so nothing is lost while the
-// main loop is busy. uartReadLine() hands the bytes back one line at a time.
-///////////////////////////////////////////////////////////////////////////////
+// USART1 receive: the interrupt fills a ring buffer,
+// uartReadLine() returns one line at a time.
 
 #define RX_BUF_SIZE  128   // ring buffer, bytes
 #define RX_LINE_SIZE 64    // longest line kept
 
-// Overrun, noise and framing errors. Their clear bits in ICR sit at the same
-// bit positions as the flags in ISR.
+// Error flags (same bit positions in ISR and ICR)
 #define RX_ERRORS (USART_ISR_ORE | USART_ISR_NE | USART_ISR_FE)
 
 static volatile char     rx_buf[RX_BUF_SIZE];

@@ -1,33 +1,9 @@
 // imu.c
-// BMI160 gyroscope + accelerometer over software I2C. See imu.h.
-//
-// Register values from the BMI160 data sheet (BST-BMI160-DS000-09):
-//   0x00 CHIP_ID     reads 0xD1                              (2.11.1)
-//   0x02 ERR_REG     0 = no configuration error               (2.11.2)
-//   0x03 PMU_STATUS  bits 5:4 accel, 3:2 gyro; 01 = normal    (2.11.3)
-//   0x0C-0x11        GYR_X, GYR_Y, GYR_Z, LSB first, signed  (2.11.4)
-//   0x12-0x17        ACC_X, ACC_Y, ACC_Z, LSB first, signed  (2.11.4)
-//   0x40 ACC_CONF    0x28 = normal filter, 100 Hz             (2.11.11)
-//   0x41 ACC_RANGE   0x03 = +/-2 g, 16384 LSB/g               (2.11.12)
-//   0x42 GYR_CONF    0x28 = normal filter, 100 Hz             (2.11.13)
-//   0x43 GYR_RANGE   0x01 = +/-1000 deg/s, 32.8 LSB/(deg/s)   (2.11.14)
-//   0x7E CMD         0x11 = accel normal (max 3.8 ms),
-//                    0x15 = gyro normal (max 80 ms)           (Table 24)
-// Both sensors start in suspend mode, where writes need at least 450 us
-// between them (3.2.4). CMD ignores new commands while one is running
-// (2.11.38), so each command gets its full time before the next.
-//
-// The bus runs at about 100 kHz. One read of all six axes (12 bytes) takes
-// about 1.3 ms; FIRE/HIT are caught by interrupts and audio runs on DMA, so
-// the main loop can afford it.
+// BMI160 gyro + accelerometer over hardware I2C1. See imu.h.
+// Register values: BMI160 data sheet (BST-BMI160-DS000-09).
 
-#include <stdio.h>
 #include "imu.h"
 #include "STM32L432KC_GPIO.h"
-
-// 1 = at startup, print every I2C address that answers on the IMU pins and
-// why imuInit() failed (debug console, same place as the duel results).
-#define IMU_DEBUG_PRINT 1
 
 #define REG_CHIP_ID    0x00
 #define REG_ERR        0x02
@@ -48,8 +24,6 @@
 #define GYR_CONF_100HZ  0x28
 #define LSB_PER_10DPS   328     // 32.8 LSB per deg/s, times 10
 
-#define HALF_BIT_US     5       // 100 kHz SCL
-
 #define SWING_N (IMU_SWING_WINDOW_MS / IMU_POLL_MS)   // samples in the window
 
 static int      present = 0;
@@ -63,12 +37,7 @@ static uint32_t last_poll_ms = 0;
 static uint32_t last_sample_ms = 0;
 static int      have_sample = 0;
 
-static GPIO_TypeDef *scl_port, *sda_port;
-static uint32_t      scl_mask,  sda_mask;
-
-///////////////////////////////////////////////////////////////////////////////
-// Microsecond delays from the Cortex-M4 cycle counter
-///////////////////////////////////////////////////////////////////////////////
+// Microsecond delays (DWT cycle counter)
 
 static void delayInit(void) {
     CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
@@ -82,137 +51,108 @@ static void delayUs(uint32_t us) {
     while ((DWT->CYCCNT - start) < ticks);
 }
 
-///////////////////////////////////////////////////////////////////////////////
-// Software I2C. Both pins are open drain: writing 1 releases the line and
-// the pull-up takes it high, writing 0 pulls it low.
-///////////////////////////////////////////////////////////////////////////////
+// Hardware I2C1: PB6 = SCL, PB7 = SDA, 100 kHz
 
-static void sdaHigh(void) { sda_port->BSRR = sda_mask; }
-static void sdaLow(void)  { sda_port->BSRR = sda_mask << 16; }
-static int  sdaRead(void) { return (sda_port->IDR & sda_mask) != 0; }
-static void sclLow(void)  { scl_port->BSRR = scl_mask << 16; }
+#define I2C_TIMING_100K  0x30420F13u   // 100 kHz from the 16 MHz HSI (RM0394)
+#define I2C_TIMEOUT_US   2000
 
-static void sclHigh(void) {
-    scl_port->BSRR = scl_mask;
-    // Wait for the line to actually rise (slow pull-up or clock stretching)
-    for (int i = 0; i < 1000 && !(scl_port->IDR & scl_mask); i++) delayUs(1);
+// Turns I2C1 off and on again: releases the bus and clears every flag.
+static void i2cReset(void) {
+    I2C1->CR1 &= ~I2C_CR1_PE;
+    (void)I2C1->CR1;                   // PE must stay low for 3 APB cycles
+    (void)I2C1->CR1;
+    (void)I2C1->CR1;
+    I2C1->CR1 |= I2C_CR1_PE;
 }
 
-static void i2cStart(void) {        // also works as a repeated start
-    sdaHigh();
-    sclHigh();
-    delayUs(HALF_BIT_US);
-    sdaLow();
-    delayUs(HALF_BIT_US);
-    sclLow();
-}
-
-static void i2cStop(void) {
-    sdaLow();
-    delayUs(HALF_BIT_US);
-    sclHigh();
-    delayUs(HALF_BIT_US);
-    sdaHigh();
-    delayUs(HALF_BIT_US);
-}
-
-// Sends one byte, MSB first. Returns 1 if the BMI160 acknowledged it.
-static int i2cWriteByte(uint8_t byte) {
-    for (int i = 7; i >= 0; i--) {
-        if (byte & (1u << i)) sdaHigh(); else sdaLow();
-        delayUs(HALF_BIT_US);
-        sclHigh();
-        delayUs(HALF_BIT_US);
-        sclLow();
+// Waits for `flag` in I2C1->ISR. Returns 0 on a NACK or a timeout.
+static int i2cWait(uint32_t flag) {
+    uint32_t start = DWT->CYCCNT;
+    uint32_t limit = I2C_TIMEOUT_US * (SystemCoreClock / 1000000u);
+    while (!(I2C1->ISR & flag)) {
+        if (I2C1->ISR & I2C_ISR_NACKF) {
+            // No ACK: the hardware sends a STOP by itself
+            while (!(I2C1->ISR & I2C_ISR_STOPF) && (DWT->CYCCNT - start) < limit);
+            if (!(I2C1->ISR & I2C_ISR_STOPF)) i2cReset();
+            I2C1->ICR = I2C_ICR_NACKCF | I2C_ICR_STOPCF;
+            return 0;
+        }
+        if ((DWT->CYCCNT - start) > limit) {
+            i2cReset();
+            return 0;
+        }
     }
-    sdaHigh();                      // release SDA for the ACK bit
-    delayUs(HALF_BIT_US);
-    sclHigh();
-    delayUs(HALF_BIT_US);
-    int ack = !sdaRead();
-    sclLow();
-    return ack;
-}
-
-// Reads one byte. ack = 1 asks for another byte, 0 ends the read.
-static uint8_t i2cReadByte(int ack) {
-    uint8_t byte = 0;
-    sdaHigh();
-    for (int i = 0; i < 8; i++) {
-        delayUs(HALF_BIT_US);
-        sclHigh();
-        delayUs(HALF_BIT_US);
-        byte = (uint8_t)((byte << 1) | sdaRead());
-        sclLow();
-    }
-    if (ack) sdaLow(); else sdaHigh();
-    delayUs(HALF_BIT_US);
-    sclHigh();
-    delayUs(HALF_BIT_US);
-    sclLow();
-    sdaHigh();
-    return byte;
-}
-
-// If the MCU reset in the middle of a read, the BMI160 may still be holding
-// SDA low. Nine clocks let it finish the byte, then a stop frees the bus.
-static void i2cRecover(void) {
-    sdaHigh();
-    for (int i = 0; i < 9; i++) {
-        sclLow();
-        delayUs(HALF_BIT_US);
-        sclHigh();
-        delayUs(HALF_BIT_US);
-    }
-    i2cStop();
+    return 1;
 }
 
 static int regWrite(uint8_t reg, uint8_t value) {
-    i2cStart();
-    int ok = i2cWriteByte(IMU_I2C_ADDR << 1)
-          && i2cWriteByte(reg)
-          && i2cWriteByte(value);
-    i2cStop();
-    return ok;
+    I2C1->CR2 = (IMU_I2C_ADDR << 1) | (2u << I2C_CR2_NBYTES_Pos)
+              | I2C_CR2_AUTOEND | I2C_CR2_START;
+    if (!i2cWait(I2C_ISR_TXIS))  return 0;
+    I2C1->TXDR = reg;
+    if (!i2cWait(I2C_ISR_TXIS))  return 0;
+    I2C1->TXDR = value;
+    if (!i2cWait(I2C_ISR_STOPF)) return 0;
+    I2C1->ICR = I2C_ICR_STOPCF;
+    return 1;
 }
 
 // Burst read; the BMI160 increments the register address after each byte.
 static int regRead(uint8_t reg, uint8_t *buf, int n) {
-    i2cStart();
-    int ok = i2cWriteByte(IMU_I2C_ADDR << 1) && i2cWriteByte(reg);
-    if (ok) {
-        i2cStart();                                   // repeated start
-        ok = i2cWriteByte((IMU_I2C_ADDR << 1) | 1);   // read
-        if (ok) {
-            for (int i = 0; i < n; i++) buf[i] = i2cReadByte(i < n - 1);
-        }
+    // Send the register address, no STOP...
+    I2C1->CR2 = (IMU_I2C_ADDR << 1) | (1u << I2C_CR2_NBYTES_Pos) | I2C_CR2_START;
+    if (!i2cWait(I2C_ISR_TXIS)) return 0;
+    I2C1->TXDR = reg;
+    if (!i2cWait(I2C_ISR_TC))   return 0;
+
+    // ...then a repeated start, read n bytes, STOP
+    I2C1->CR2 = (IMU_I2C_ADDR << 1) | ((uint32_t)n << I2C_CR2_NBYTES_Pos)
+              | I2C_CR2_RD_WRN | I2C_CR2_AUTOEND | I2C_CR2_START;
+    for (int i = 0; i < n; i++) {
+        if (!i2cWait(I2C_ISR_RXNE)) return 0;
+        buf[i] = (uint8_t)I2C1->RXDR;
     }
-    i2cStop();
-    return ok;
+    if (!i2cWait(I2C_ISR_STOPF)) return 0;
+    I2C1->ICR = I2C_ICR_STOPCF;
+    return 1;
 }
 
-static void pinsInit(void) {
-    gpioEnable(gpioPinToPort(IMU_SCL_PIN));
-    gpioEnable(gpioPinToPort(IMU_SDA_PIN));
-
-    scl_port = gpioPinToBase(IMU_SCL_PIN);
-    sda_port = gpioPinToBase(IMU_SDA_PIN);
-    scl_mask = 1u << gpioPinOffset(IMU_SCL_PIN);
-    sda_mask = 1u << gpioPinOffset(IMU_SDA_PIN);
-
-    scl_port->OTYPER |= scl_mask;      // open drain
-    sda_port->OTYPER |= sda_mask;
-    scl_port->BSRR = scl_mask;         // released before becoming outputs
-    sda_port->BSRR = sda_mask;
-    pinResistor(IMU_SCL_PIN, GPIO_PULL_UP);   // weak; external pull-ups
-    pinResistor(IMU_SDA_PIN, GPIO_PULL_UP);   // are still recommended
+// Frees the bus if the BMI160 was left holding SDA low after a reset
+static void busRecover(void) {
+    GPIOB->BSRR = GPIO_BSRR_BS6;
     pinMode(IMU_SCL_PIN, GPIO_OUTPUT);
-    pinMode(IMU_SDA_PIN, GPIO_OUTPUT);
+    pinMode(IMU_SDA_PIN, GPIO_INPUT);
+    for (int i = 0; i < 9; i++) {
+        GPIOB->BSRR = GPIO_BSRR_BR6; delayUs(5);
+        GPIOB->BSRR = GPIO_BSRR_BS6; delayUs(5);
+    }
 }
 
-///////////////////////////////////////////////////////////////////////////////
-// Integer angle math (no floating point, so no FPU or printf-float setup)
-///////////////////////////////////////////////////////////////////////////////
+static void i2cInit(void) {
+    // I2C1 clock: the 16 MHz HSI, so the timing value doesn't depend on SYSCLK
+    RCC->CR |= RCC_CR_HSION;
+    while (!(RCC->CR & RCC_CR_HSIRDY));
+    RCC->CCIPR = (RCC->CCIPR & ~RCC_CCIPR_I2C1SEL) | RCC_CCIPR_I2C1SEL_1;
+    RCC->APB1ENR1 |= RCC_APB1ENR1_I2C1EN;
+
+    // PB6/PB7: open drain with weak pull-ups (external pull-ups recommended)
+    gpioEnable(GPIO_PORT_B);
+    GPIOB->OTYPER |= GPIO_OTYPER_OT6 | GPIO_OTYPER_OT7;
+    pinResistor(IMU_SCL_PIN, GPIO_PULL_UP);
+    pinResistor(IMU_SDA_PIN, GPIO_PULL_UP);
+    busRecover();
+
+    GPIOB->AFR[0] = (GPIOB->AFR[0] & ~(GPIO_AFRL_AFSEL6 | GPIO_AFRL_AFSEL7))
+                  | (4u << GPIO_AFRL_AFSEL6_Pos) | (4u << GPIO_AFRL_AFSEL7_Pos);
+    pinMode(IMU_SCL_PIN, GPIO_ALT);
+    pinMode(IMU_SDA_PIN, GPIO_ALT);
+
+    I2C1->CR1 = 0;
+    I2C1->TIMINGR = I2C_TIMING_100K;
+    I2C1->CR1 = I2C_CR1_PE;
+}
+
+// Integer angle math
 
 static uint32_t isqrt32(uint32_t v) {
     uint32_t r = 0, bit = 1u << 30;
@@ -246,65 +186,25 @@ static int32_t atan2Tenths(int32_t y, int32_t x) {
     return (y < 0) ? -a : a;
 }
 
-///////////////////////////////////////////////////////////////////////////////
-// Public functions
-///////////////////////////////////////////////////////////////////////////////
-
-#if IMU_DEBUG_PRINT
-// Sends each 7-bit address (0x08-0x77) and prints the ones that ACK.
-static void i2cScan(void) {
-    printf("IMU: scanning I2C, SCL pin %d, SDA pin %d\n", IMU_SCL_PIN, IMU_SDA_PIN);
-    printf("IMU: idle lines SCL=%d SDA=%d (both should be 1)\n",
-           (scl_port->IDR & scl_mask) != 0, sdaRead());
-    int found = 0;
-    for (uint8_t addr = 0x08; addr <= 0x77; addr++) {
-        i2cStart();
-        int ack = i2cWriteByte(addr << 1);
-        i2cStop();
-        if (ack) {
-            printf("IMU: device answered at 0x%X%s\n", addr,
-                   addr == 0x68 ? " (BMI160, SAO=GND)" :
-                   addr == 0x69 ? " (BMI160, SAO=3.3V: change IMU_I2C_ADDR)" : "");
-            found++;
-        }
-    }
-    if (!found) printf("IMU: no device answered (check CS, power, pull-ups, wiring)\n");
-}
-#endif
-
 int imuInit(void) {
 #if !IMU_ENABLED
     present = 0;
     return 0;                       // disabled in imu.h: leave the IMU pins alone
 #endif
     delayInit();
-    pinsInit();
     delayUs(10000);                 // BMI160 powers up in under 10 ms (2.2)
-    i2cRecover();
+    i2cInit();
 
     present = 0;
     have_sample = 0;
 
-#if IMU_DEBUG_PRINT
-    i2cScan();
-#endif
-
     uint8_t id = 0;
     if (!regRead(REG_CHIP_ID, &id, 1)) {
-#if IMU_DEBUG_PRINT
-        printf("IMU: no ACK at 0x%X\n", IMU_I2C_ADDR);
-#endif
         return 0;
     }
     if (id != CHIP_ID_VALUE) {
-#if IMU_DEBUG_PRINT
-        printf("IMU: chip ID 0x%X, expected 0x%X\n", id, CHIP_ID_VALUE);
-#endif
         return 0;
     }
-#if IMU_DEBUG_PRINT
-    printf("IMU: chip ID 0x%X OK\n", id);
-#endif
 
     // Still in suspend mode here, so leave 1 ms between writes
     regWrite(REG_ACC_RANGE, ACC_RANGE_2G);   delayUs(1000);
@@ -317,9 +217,6 @@ int imuInit(void) {
     uint8_t pmu = 0, err = 0;
     if (!regRead(REG_PMU_STATUS, &pmu, 1)) return 0;
     if (!regRead(REG_ERR, &err, 1))        return 0;
-#if IMU_DEBUG_PRINT
-    printf("IMU: PMU_STATUS 0x%X (want 0x14), ERR 0x%X (want 0x00)\n", pmu, err);
-#endif
     if (((pmu >> 4) & 0x3) != 0x1)         return 0;   // accel normal
     if (((pmu >> 2) & 0x3) != 0x1)         return 0;   // gyro normal
     if (err != 0)                          return 0;
@@ -345,8 +242,7 @@ void imuService(uint32_t now_ms) {
         acc[i] = (int16_t)(b[6 + 2 * i] | (b[6 + 2 * i + 1] << 8));
     }
 
-    // Time since the last sample. deg/s = raw / 32.8, so the rotation over
-    // dt ms in millidegrees is raw * dt / 32.8 = raw * dt * 10 / 328.
+    // Rotation in millidegrees = raw * dt * 10 / 328 (32.8 LSB per deg/s)
     uint32_t dt = have_sample ? (now_ms - last_sample_ms) : 0;
     if (dt > 100) dt = 100;              // after a long stall, don't jump
     last_sample_ms = now_ms;
@@ -361,8 +257,7 @@ void imuService(uint32_t now_ms) {
     swing_idx = (swing_idx + 1) % SWING_N;
 }
 
-// The accelerometer reads +1 g on an axis pointing up (data sheet 5.2), so
-// the barrel's elevation is atan2(up component along the barrel, the rest).
+// Elevation = atan2(gravity along the barrel, the rest)
 int32_t imuElevationTenths(void) {
     int32_t along = IMU_BARREL_SIGN * (int32_t)acc[IMU_BARREL_AXIS];
     uint32_t rest = 0;

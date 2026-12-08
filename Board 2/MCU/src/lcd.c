@@ -1,8 +1,5 @@
 // lcd.c
-// HD44780 16x2 LCD through a PCF8574 I2C backpack, 4-bit mode.
-// Backpack bit mapping: see the PINOUT file in Readme Files.
-// RW is always 0 (write only), so the driver waits fixed times instead of
-// reading the busy flag.
+// 16x2 HD44780 LCD through a PCF8574 I2C backpack, 4-bit, write only.
 
 #include "STM32L432KC.h"
 #include "lcd.h"
@@ -23,9 +20,7 @@
 static uint8_t lcd_addr = 0;
 static uint8_t lcd_bl   = PCF_BL;
 
-///////////////////////////////////////////////////////////////////////////////
 // Delays (DWT cycle counter)
-///////////////////////////////////////////////////////////////////////////////
 
 static void dwtInit(void) {
     CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
@@ -43,10 +38,7 @@ void lcdDelayMs(uint32_t ms) {
     while (ms--) lcdDelayUs(1000);
 }
 
-///////////////////////////////////////////////////////////////////////////////
-// Bit-banged I2C, about 100 kHz. Pins are open drain: writing 1 releases the
-// line (the backpack pull-up takes it high), writing 0 pulls it low.
-///////////////////////////////////////////////////////////////////////////////
+// Bit-banged I2C, about 100 kHz (open drain)
 
 #define I2C_HALF_US 5
 
@@ -124,9 +116,7 @@ static int pcfWrite(uint8_t addr, uint8_t data) {
     return ok;
 }
 
-///////////////////////////////////////////////////////////////////////////////
 // LCD, 4-bit transfers through the PCF8574
-///////////////////////////////////////////////////////////////////////////////
 
 // Puts the high nibble of `nib` on D4-D7 and pulses EN.
 static void lcdWriteNibble(uint8_t nib, uint8_t rs) {
@@ -157,10 +147,6 @@ static uint8_t findBackpack(void) {
     return 0;
 }
 
-static uint8_t lcd_lines = 0;
-
-uint8_t lcdLineStatus(void) { return lcd_lines; }
-
 uint8_t lcdInit(void) {
     dwtInit();
     lcdDelayMs(100);                 // give the 5 V module time to power up
@@ -168,13 +154,6 @@ uint8_t lcdInit(void) {
     // Try the wiring in lcd.h first, then with SDA and SCL swapped.
     i2cPinsInit(LCD_SCL_PIN, LCD_SDA_PIN);
 
-    // Line check with weak pull-downs: a line only reads high if the
-    // backpack's pull-up (4.7k-10k to 5 V) is really connected to it.
-    pinResistor(LCD_SCL_PIN, GPIO_PULL_DOWN);
-    pinResistor(LCD_SDA_PIN, GPIO_PULL_DOWN);
-    lcdDelayUs(200);
-    lcd_lines = (uint8_t)(((scl_port->IDR & scl_bit) ? LCD_LINE_SCL_HIGH : 0) |
-                          ((sda_port->IDR & sda_bit) ? LCD_LINE_SDA_HIGH : 0));
     pinResistor(LCD_SCL_PIN, GPIO_PULL_UP);
     pinResistor(LCD_SDA_PIN, GPIO_PULL_UP);
     lcdDelayUs(100);

@@ -1,6 +1,5 @@
 // web.c
-// Answers the web page's requests and carries board-to-board messages.
-// See web.h.
+// Web page requests and board-to-board messages. See web.h.
 
 #include <string.h>
 #include "web.h"
@@ -47,8 +46,7 @@ void webService(uint32_t now) {
     char line[64];
     if (!uart) return;
 
-    // Handle every complete line waiting, so link messages aren't delayed
-    // behind each other.
+    // Handle every complete line waiting
     while (uartReadLine(line, sizeof(line))) {
         // A message from the other board (or this board's ESP)
         char *msg = strstr(line, LINK_PREFIX);

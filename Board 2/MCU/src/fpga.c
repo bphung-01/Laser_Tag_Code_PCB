@@ -1,5 +1,5 @@
 // fpga.c
-// Interrupt link to the FPGA. See fpga.h.
+// Interrupt link to the FPGA
 
 #include "fpga.h"
 #include "STM32L432KC_GPIO.h"

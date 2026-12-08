@@ -1,17 +1,5 @@
 // duel.c
 // Cowboy duel between two boards over Wi-Fi. See duel.h.
-//
-// Output goes through printf, which main.c's _write sends over the debug
-// probe with ITM_SendChar (E155 "printf without UART" tutorial). It shows up
-// while running in debug mode. Nothing is printed between DRAW and the end
-// of the round, so printing can't delay the timing.
-//
-// Times come from the 1 ms SysTick count, so they are accurate to about
-// 1-2 ms (the main loop also spends ~1.3 ms per IMU read).
-//
-// The DRAW screen is drawn right as DRAW plays (about 10 ms, far less than
-// any human reaction), and nothing is drawn between the shot and the hit,
-// so the LCD doesn't change the measured times.
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -42,8 +30,7 @@
 #error "win/lose sound sample rate doesn't match AUDIO_SAMPLE_RATE (8000 Hz)"
 #endif
 
-// This board's player number: 1 in Board 1/MCU, 2 in Board 2/MCU.
-// Must match the FPGA's MY_ID (4'b1010 = player 1, 4'b1100 = player 2).
+// 1 on Board 1, 2 on Board 2. Must match the FPGA's MY_ID.
 #define PLAYER 2
 
 typedef enum {
@@ -53,7 +40,6 @@ typedef enum {
     ST_DRAWN,    // DRAW played, waiting for the shot
     ST_SHOT,     // shot fired, waiting for the hit
     ST_RESULT    // result shown, still listening for the other board's LOST
-                 // for DUEL_RESULT_WINDOW_MS
 } duel_state_t;
 
 static duel_state_t state = ST_IDLE;
@@ -62,12 +48,10 @@ static uint32_t t_phase    = 0;    // when the intro / wait started
 static uint32_t wait_ms    = 0;    // this round's random wait
 static uint32_t t_draw     = 0;
 static uint32_t t_fire     = 0;
-static int32_t  max_swing  = 0;    // biggest swing before DRAW (tenths)
 static int32_t  shot_elev  = 0;
 static uint32_t rng = 1;
 
-// Sounds waiting for the one playing now to finish (e.g. "pew", then the
-// hit sound, then "you lose"). duelService() starts the next one.
+// Sounds waiting to play after the current one
 #define SOUND_Q_SIZE 3
 typedef struct { const uint8_t *data; uint32_t len; } sound_t;
 static sound_t sound_q[SOUND_Q_SIZE];
@@ -76,10 +60,6 @@ static int     sound_q_count = 0;
 static int      btn_stable = 1, btn_last = 1;
 static uint32_t btn_changed_ms = 0;
 
-///////////////////////////////////////////////////////////////////////////////
-// Helpers
-///////////////////////////////////////////////////////////////////////////////
-
 static uint32_t rand32(void) {          // xorshift32
     rng ^= rng << 13;
     rng ^= rng >> 17;
@@ -87,8 +67,7 @@ static uint32_t rand32(void) {          // xorshift32
     return rng;
 }
 
-// Plays now if nothing is playing or waiting, otherwise after the rest.
-// Dropped if the queue is full.
+// Plays now, or after the sounds already waiting (dropped if full)
 static void queueSound(const uint8_t *data, uint32_t len) {
     if (sound_q_count == 0 && !audioBusy()) {
         audioPlay(data, len);
@@ -125,20 +104,6 @@ static int startPressed(uint32_t now) {
     return 0;
 }
 
-// Prints e.g. "52.3" from 523 tenths (for sizes, which have no sign).
-static void printSizeTenths(int32_t t) {
-    printf("%ld.%ld", (long)t / 10, (long)t % 10);
-}
-
-static void printSwing(void) {
-    if (!imuPresent()) return;
-    printf("  Biggest swing before DRAW: ");
-    printSizeTenths(max_swing);
-    printf(" deg in %d ms (misfire above %d)\n",
-           IMU_SWING_WINDOW_MS, DUEL_SWING_DEG);
-}
-
-
 // "Round 3" for the LCD's first line
 static void roundLine(char *buf, int size) {
     snprintf(buf, size, "Round %lu", (unsigned long)round_no);
@@ -149,29 +114,7 @@ static void msLine(char *buf, int size, const char *label, uint32_t ms) {
     snprintf(buf, size, "%s %lu ms", label, (unsigned long)ms);
 }
 
-///////////////////////////////////////////////////////////////////////////////
-// Two-board link
-//
-// Messages to and from the other board. web.c adds and strips the "#LT:"
-// prefix, and the ESP clicks (ESP8266/lasertag_link) carry them over Wi-Fi.
-//   START,<wait_ms>  leader -> other board: start a round with this wait
-//   ACK,<wait_ms>    other board -> leader: got it, started
-//   LOST,<reason>    the sender lost this round (WHY_ codes below); sent
-//                    LOST_SENDS times, since one Wi-Fi message can get lost
-//   LINK,<0|1>       from this board's own ESP: the two ESPs are connected
-//
-// LCD screens:
-//   idle       "Cowboy Duel  P1" / "Start on phone" (or "Waiting for P2")
-//   intro      "Round N"         / "Get ready..."
-//   wait       "Round N"         / "Steady..."
-//   DRAW       "** DRAW! **"     / "FIRE!"
-//   win        "** YOU WIN! **" flash, then "YOU WIN!" / "Shot 312 ms"
-//              (or why the other player lost, e.g. "P2 fired early")
-//   lose       hit animation or "!! MISFIRE !!" flash, then
-//              "YOU LOSE" / "Hit at 340 ms" (or the reason)
-//   no winner  "NO WINNER" / "Both missed" or "Both lost"
-//   no link    "No link to P2" / "Check Wi-Fi"
-///////////////////////////////////////////////////////////////////////////////
+// Link messages: START,<wait>  ACK,<wait>  LOST,<why>  LINK,<0|1>
 
 typedef enum {
     RES_NONE, RES_WIN, RES_LOSE, RES_NO_WINNER, RES_NO_LINK
@@ -245,8 +188,7 @@ static uint32_t randomWait(uint32_t now) {
     return DUEL_WAIT_MIN_MS + rand32() % (DUEL_WAIT_MAX_MS - DUEL_WAIT_MIN_MS + 1);
 }
 
-// Starts the intro. Both boards call this: the leader right after sending
-// START, the other board right after answering ACK.
+// Starts the intro (leader after sending START, other board after ACK)
 static void beginRound(uint32_t now, uint32_t wait) {
     round_no++;
     wait_ms     = wait;
@@ -259,11 +201,6 @@ static void beginRound(uint32_t now, uint32_t wait) {
     (void)fpgaFirePending();            // drop anything from before the round
     (void)fpgaHitPending();
     imuSwingReset();
-    max_swing = 0;
-
-    printf("Round %lu (%s, wait %lu ms): get ready...\n",
-           (unsigned long)round_no, leader ? "leader" : "follower",
-           (unsigned long)wait);
 
     char line[LCD_UI_LINE];
     roundLine(line, sizeof line);
@@ -309,11 +246,6 @@ static void win(uint32_t now) {
     }
     lcdUiSetRest("YOU WIN!", l2);
     lcdUiAlert(now, "** YOU WIN! **");
-
-    printf("Round %lu: YOU WIN - player %d %s", (unsigned long)round_no,
-           otherPlayer(), otherWhyText(other_why));
-    if (shot_fired) printf(", your shot %lu ms after DRAW", (unsigned long)(t_fire - t_draw));
-    printf("\n");
 }
 
 static void lose(uint32_t now, int why) {
@@ -331,29 +263,22 @@ static void lose(uint32_t now, int why) {
         // After the "pew" (if still playing): hit sound, then "you lose"
         queueSound(hit_sound,  HIT_SOUND_LENGTH);
         queueSound(lose_sound, LOSE_SOUND_LENGTH);
-        printf("Round %lu: YOU LOSE - hit %lu ms after DRAW\n",
-               (unsigned long)round_no, (unsigned long)(now - t_draw));
     } else {
         lcdUiSetRest("YOU LOSE", myWhyText(why));
         lcdUiAlert(now, (why == WHY_SLOW) ? "Too slow!" : "!! MISFIRE !!");
-        audioTestTone(400);             // buzz; also stops any sound playing
+        audioBeep(400);             // buzz; also stops any sound playing
         clearSoundQueue();
         queueSound(lose_sound, LOSE_SOUND_LENGTH);   // right after the buzz
-        printf("Round %lu: YOU LOSE - %s\n", (unsigned long)round_no, myWhyText(why));
-        if (why == WHY_SWING || why == WHY_EARLY) printSwing();
     }
 }
 
 static void noWinner(uint32_t now, const char *why) {
     enterResult(now, RES_NO_WINNER);
     lcdUiShow("NO WINNER", why);
-    printf("Round %lu: NO WINNER (%s)\n", (unsigned long)round_no, why);
 }
 
 static void noLink(void) {
-    printf("Round %lu: no answer from player %d - no link\n",
-           (unsigned long)round_no, otherPlayer());
-    audioTestTone(150);                 // short beep; also stops the intro
+    audioBeep(150);                 // short beep; also stops the intro
     result = RES_NO_LINK;
     leader = 0;
     char l1[LCD_UI_LINE];
@@ -374,8 +299,7 @@ static void onStart(uint32_t wait, uint32_t now) {
     beginRound(now, wait);
 }
 
-// ACK from the other board: it started rtt/2 after us, so DRAW moves later
-// by that much and both DRAWs line up.
+// The other board started rtt/2 later, so move our DRAW by that much
 static void onAck(uint32_t wait, uint32_t now) {
     if (!leader || acked || wait != start_wait) return;
     if (state != ST_INTRO && state != ST_WAIT) return;
@@ -383,8 +307,6 @@ static void onAck(uint32_t wait, uint32_t now) {
     uint32_t rtt = now - t_start_sent;
     acked    = 1;
     wait_ms += rtt / 2;
-    printf("  player %d answered: round trip %lu ms, DRAW moved %lu ms later\n",
-           otherPlayer(), (unsigned long)rtt, (unsigned long)(rtt / 2));
 }
 
 static void onLost(int why, uint32_t now) {
@@ -398,8 +320,7 @@ static void onLost(int why, uint32_t now) {
         break;
 
     case ST_RESULT:
-        // We had already lost too (e.g. both misfired, or both got hit).
-        // Repeats of a LOST we already counted are ignored.
+        // We had already lost too; repeats of a counted LOST are ignored
         if (result == RES_LOSE && other_why == WHY_NONE) {
             other_why = why;
             noWinner(now, (my_why == WHY_HIT && why == WHY_HIT) ? "Both got hit"
@@ -412,23 +333,9 @@ static void onLost(int why, uint32_t now) {
     }
 }
 
-///////////////////////////////////////////////////////////////////////////////
-// Public functions
-///////////////////////////////////////////////////////////////////////////////
-
-void duelInit(int imu_ok) {
+void duelInit(void) {
     pinMode(DUEL_START_BTN, GPIO_INPUT);
     pinResistor(DUEL_START_BTN, GPIO_PULL_UP);
-
-    printf("\nCowboy duel, two boards over Wi-Fi. This board is player %d.\n", player);
-    printf("Clock: %s\n", clockLockedToCrystal()
-                          ? "locked to the 32.768 kHz crystal"
-                          : "crystal did NOT start (wait timing may differ by ~1%)");
-    printf("IMU: %s\n", !IMU_ENABLED ? "disabled (IMU_ENABLED 0 in imu.h)" : imu_ok ? "found"
-                               : "NOT found (no swing or aim misfires, no angles)");
-    printf("Start a round from the phone (LaserTagDuel Wi-Fi, "
-           "http://192.168.4.1) or with SW3.\n\n");
-
     showIdle();
 }
 
@@ -452,7 +359,6 @@ void duelLinkLine(const char *msg, uint32_t now) {
         int up = value ? 1 : 0;
         if (up != link_up) {
             link_up = up;
-            printf("Wi-Fi link to player %d %s\n", otherPlayer(), up ? "up" : "DOWN");
             if (state == ST_IDLE && result == RES_NONE) showIdle();
         }
     }
@@ -495,8 +401,6 @@ void duelService(uint32_t now) {
         (now - t_start_sent) >= DUEL_ACK_TIMEOUT_MS) {
         if (start_tries < DUEL_START_TRIES) {
             start_tries++;
-            printf("  no answer, sending START again (try %d of %d)\n",
-                   start_tries, DUEL_START_TRIES);
             sendStart(now);
             round_no--;                 // the same round, restarted
             beginRound(now, start_wait);
@@ -518,7 +422,6 @@ void duelService(uint32_t now) {
 
         if (imuPresent()) {
             int32_t swing = imuSwingTenths();
-            if (swing > max_swing) max_swing = swing;
             if (swing > DUEL_SWING_DEG * 10) { lose(now, WHY_SWING); break; }
         }
 
@@ -557,8 +460,7 @@ void duelService(uint32_t now) {
         break;
 
     case ST_SHOT:
-        // Waiting for the other board's LOST (our shot hit, or they were too
-        // slow) or for their shot to hit us.
+        // Waiting for the other board's LOST or for its shot to hit us
         if (hit) { lose(now, WHY_HIT); break; }
         if ((now - t_draw) >= DUEL_SHOT_TIMEOUT_MS + 1000) noWinner(now, "Both missed");
         break;
@@ -567,7 +469,6 @@ void duelService(uint32_t now) {
         if ((now - t_result) >= DUEL_RESULT_WINDOW_MS && lost_left == 0) {
             state  = ST_IDLE;
             leader = 0;
-            printf("Start the next round from the phone or with SW3.\n\n");
         }
         break;
     }

@@ -13,9 +13,9 @@
 #define FLASH_STEP_MS  120
 
 typedef enum {
-    UI_OFF,        // no LCD found
-    UI_IDLE,       // resting screen up, nothing to do
-    UI_BURST,      // blocks spreading out from the center
+    UI_OFF,      
+    UI_IDLE,       
+    UI_BURST,      
     UI_TEXT,       // clear and write the alert text ("** HIT! **")
     UI_FLASH,      // blink the backlight
     UI_RESTORE     // redraw the resting screen

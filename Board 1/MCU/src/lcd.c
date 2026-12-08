@@ -1,8 +1,5 @@
 // lcd.c
-// HD44780 16x2 LCD through a PCF8574 I2C backpack, 4-bit mode.
-// Backpack bit mapping: see the PINOUT file in Readme Files.
-// RW is always 0 (write only), so the driver waits fixed times instead of
-// reading the busy flag.
+// 16x2 HD44780 LCD through a PCF8574 I2C backpack, 4-bit, write only.
 
 #include "STM32L432KC.h"
 #include "lcd.h"
@@ -23,9 +20,7 @@
 static uint8_t lcd_addr = 0;
 static uint8_t lcd_bl   = PCF_BL;
 
-///////////////////////////////////////////////////////////////////////////////
 // Delays (DWT cycle counter)
-///////////////////////////////////////////////////////////////////////////////
 
 static void dwtInit(void) {
     CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
@@ -43,10 +38,7 @@ void lcdDelayMs(uint32_t ms) {
     while (ms--) lcdDelayUs(1000);
 }
 
-///////////////////////////////////////////////////////////////////////////////
-// Bit-banged I2C, about 100 kHz. Pins are open drain: writing 1 releases the
-// line (the backpack pull-up takes it high), writing 0 pulls it low.
-///////////////////////////////////////////////////////////////////////////////
+// Bit-banged I2C, about 100 kHz (open drain)
 
 #define I2C_HALF_US 5
 
@@ -62,10 +54,10 @@ static inline int  sdaRead(void) { return (sda_port->IDR & sda_bit) != 0; }
 static void openDrainPin(int pin) {
     GPIO_TypeDef *port = gpioPinToBase(pin);
     int off = gpioPinOffset(pin);
-    port->BSRR   = 1u << off;           // released before it becomes an output
-    port->OTYPER |= 1u << off;          // open drain
-    port->OSPEEDR |= 0b10u << (2*off);  // high speed edges
-    pinResistor(pin, GPIO_PULL_UP);     // weak backup; backpack has 4.7k-10k
+    port->BSRR   = 1u << off;          
+    port->OTYPER |= 1u << off;         
+    port->OSPEEDR |= 0b10u << (2*off); 
+    pinResistor(pin, GPIO_PULL_UP);     
     pinMode(pin, GPIO_OUTPUT);
 }
 
@@ -78,9 +70,9 @@ static void i2cPinsInit(int scl_pin, int sda_pin) {
     sda_bit  = 1u << gpioPinOffset(sda_pin);
     openDrainPin(scl_pin);
     openDrainPin(sda_pin);
-    lcdDelayUs(100);                 // let the pull-ups bring the lines high
+    lcdDelayUs(100);               
 
-    // Bus recovery: if a slave was left mid-byte holding SDA low, clock it out.
+  
     for (int i = 0; i < 9 && !sdaRead(); i++) {
         sclLow();  lcdDelayUs(I2C_HALF_US);
         sclHigh(); lcdDelayUs(I2C_HALF_US);
@@ -124,11 +116,8 @@ static int pcfWrite(uint8_t addr, uint8_t data) {
     return ok;
 }
 
-///////////////////////////////////////////////////////////////////////////////
 // LCD, 4-bit transfers through the PCF8574
-///////////////////////////////////////////////////////////////////////////////
 
-// Puts the high nibble of `nib` on D4-D7 and pulses EN.
 static void lcdWriteNibble(uint8_t nib, uint8_t rs) {
     uint8_t out = (nib & 0xF0) | lcd_bl | rs;
     pcfWrite(lcd_addr, out | PCF_EN);
@@ -144,9 +133,7 @@ static void lcdSend(uint8_t value, uint8_t rs) {
 
 static void lcdCommand(uint8_t cmd) { lcdSend(cmd, 0); }
 
-// Returns the first PCF8574 address that ACKs, or 0.
 static uint8_t findBackpack(void) {
-    // PCF8574T is 0x20-0x27, PCF8574AT is 0x38-0x3F.
     static const uint8_t candidates[] = {
         0x27, 0x3F, 0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26,
         0x38, 0x39, 0x3A, 0x3B, 0x3C, 0x3D, 0x3E
@@ -157,24 +144,11 @@ static uint8_t findBackpack(void) {
     return 0;
 }
 
-static uint8_t lcd_lines = 0;
-
-uint8_t lcdLineStatus(void) { return lcd_lines; }
-
 uint8_t lcdInit(void) {
     dwtInit();
-    lcdDelayMs(100);                 // give the 5 V module time to power up
+    lcdDelayMs(100);               
 
-    // Try the wiring in lcd.h first, then with SDA and SCL swapped.
     i2cPinsInit(LCD_SCL_PIN, LCD_SDA_PIN);
-
-    // Line check with weak pull-downs: a line only reads high if the
-    // backpack's pull-up (4.7k-10k to 5 V) is really connected to it.
-    pinResistor(LCD_SCL_PIN, GPIO_PULL_DOWN);
-    pinResistor(LCD_SDA_PIN, GPIO_PULL_DOWN);
-    lcdDelayUs(200);
-    lcd_lines = (uint8_t)(((scl_port->IDR & scl_bit) ? LCD_LINE_SCL_HIGH : 0) |
-                          ((sda_port->IDR & sda_bit) ? LCD_LINE_SDA_HIGH : 0));
     pinResistor(LCD_SCL_PIN, GPIO_PULL_UP);
     pinResistor(LCD_SDA_PIN, GPIO_PULL_UP);
     lcdDelayUs(100);
@@ -183,22 +157,22 @@ uint8_t lcdInit(void) {
         i2cPinsInit(LCD_SDA_PIN, LCD_SCL_PIN);
         lcd_addr = findBackpack();
         if (!lcd_addr) {
-            i2cPinsInit(LCD_SCL_PIN, LCD_SDA_PIN);   // back to the documented pins
+            i2cPinsInit(LCD_SCL_PIN, LCD_SDA_PIN);   
             return 0;
         }
     }
 
-    lcdDelayMs(50);                  // LCD needs > 40 ms after power-up
+    lcdDelayMs(50);                  
 
-    // HD44780 "initialization by instruction" into 4-bit mode
+
     pcfWrite(lcd_addr, lcd_bl);
     lcdWriteNibble(0x30, 0); lcdDelayMs(5);
     lcdWriteNibble(0x30, 0); lcdDelayUs(150);
     lcdWriteNibble(0x30, 0); lcdDelayUs(150);
-    lcdWriteNibble(0x20, 0); lcdDelayUs(150);   // now in 4-bit mode
+    lcdWriteNibble(0x20, 0); lcdDelayUs(150);  
 
     lcdCommand(LCD_FUNC_4BIT_2L);
-    lcdCommand(0x08);                // display off
+    lcdCommand(0x08);             
     lcdClear();
     lcdCommand(LCD_ENTRY_MODE);
     lcdCommand(LCD_DISPLAY_ON);
@@ -207,7 +181,7 @@ uint8_t lcdInit(void) {
 
 void lcdClear(void) {
     lcdCommand(LCD_CLEAR);
-    lcdDelayMs(2);                   // clear takes 1.52 ms
+    lcdDelayMs(2);                   
 }
 
 void lcdSetCursor(uint8_t col, uint8_t row) {

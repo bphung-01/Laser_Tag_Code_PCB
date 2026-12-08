@@ -1,14 +1,5 @@
 // duelpage.h
-// The phone page for the two-board cowboy duel (web.c serves it in the duel
-// build). Open http://192.168.4.1 on the LaserTagDuel Wi-Fi.
-//
-// It asks the board for /duelstate every half second and shows the round's
-// progress and result; Start duel requests /duel. The status line format is
-// in duel.h (duelStatusLine). The page talks to Board 1, so "this board" is
-// the board whose ESP hosts the network.
-//
-// Keep "</html>" only at the very end: the ESP stops forwarding there.
-
+// The phone page for the two-board cowboy duel 
 #ifndef DUELPAGE_H
 #define DUELPAGE_H
 

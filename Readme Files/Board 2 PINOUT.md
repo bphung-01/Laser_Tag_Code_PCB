@@ -50,10 +50,9 @@ sets it up). Every SW0 press fires.
 | PA9 | | → ESP RX | USART1 TX (AF7), 125000 baud | `STM32L432KC_USART.c` |
 | PA10 | | ← ESP TX | USART1 RX (AF7) | `STM32L432KC_USART.c` |
 | PA5 | | → amp | DAC1_OUT2 audio (DAC channel 2) | `audio.c` |
-| PA4 | | → amp | DAC1_OUT1 (alternative, `AUDIO_DAC_CHANNEL 1`) | `audio.c` |
 | PA7 | | ← SW3 | Duel build: start a round. Scoreboard build: speaker test | `duel.h`, `main.c` |
-| PB6 | D5 (J6 pin 17) | ↔ | BMI160 SCL (software I2C) | `imu.h` |
-| PB7 | D4 (J6 pin 18) | ↔ | BMI160 SDA (software I2C) | `imu.h` |
+| PB6 | D5 (J6 pin 17) | ↔ | BMI160 SCL (I2C1, AF4) | `imu.h` |
+| PB7 | D4 (J6 pin 18) | ↔ | BMI160 SDA (I2C1, AF4) | `imu.h` |
 | PA8 | D9 | ↔ | LCD SCL (software I2C) | `lcd.h` |
 | PA12 | D2 | ↔ | LCD SDA (software I2C) | `lcd.h` |
 | PB3 | | → FPGA P21 | SPI1 SCK (AF5) | `STM32L432KC_SPI.c` |
@@ -68,8 +67,7 @@ sets it up). Every SW0 press fires.
 - USART1 TX and RX cross over: MCU TX goes to ESP8266 RX.
 
 ### Audio (DAC + DMA)
-- Channel 2 (default): PA5. SW7 switch 3 connects PA5 to FPGA P26, so keep it **OFF**.
-- Channel 1: PA4. It shares a net with the SW2 push button, so don't press SW2 while using it.
+- DAC channel 2 on PA5. SW7 switch 3 connects PA5 to FPGA P26, so keep it **OFF**.
 - Signal path: PA5 → 10 µF series capacitor → volume pot → LM386 pin 3.
   PA5 idles at about 1.65 V and swings 0 to 3.3 V.
 
@@ -87,7 +85,7 @@ sets it up). Every SW0 press fires.
 - Nucleo solder bridges **SB16 (PB6-PA6)** and **SB18 (PB7-PA5)** must be
   removed, or these pins are shorted to HIT and the DAC audio.
 - Add 4.7 kΩ pull-ups from SCL and SDA to 3.3 V if the breakout has none.
-- PB6/PB7 are also the hardware I2C1 pins (AF4), if the software driver is ever replaced.
+- PB6/PB7 are the hardware I2C1 pins (AF4).
 - PC15 (J6 pin 14) did not work: no device answered there.
 - The IMU has its own bus, separate from the LCD's, because the LCD backpack
   pulls its lines up to 5 V, which the BMI160 can't take.
@@ -107,15 +105,6 @@ sets it up). Every SW0 press fires.
 - If nothing answers, the driver also tries the pins with SDA and SCL swapped.
 - PCF8574 outputs → LCD pins (standard backpack): P0 = RS, P1 = RW, P2 = EN,
   P3 = backlight, P4-P7 = D4-D7.
-
-LCD fault beeps (LCD test, or after the startup beep when no LCD is found):
-
-| Beeps | Meaning |
-|---|---|
-| 1 | Both lines pulled up but no device answered: check shared GND, VCC on 5 V |
-| 2 | SDA (PA12) low: SDA wire missing or on the wrong pin |
-| 3 | SCL (PA8) low: SCL wire missing or on the wrong pin |
-| 4 | Both low: module not connected or unpowered |
 
 ## Wiring checklist
 

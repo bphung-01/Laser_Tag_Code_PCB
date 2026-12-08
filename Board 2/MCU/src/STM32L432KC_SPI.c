@@ -17,8 +17,7 @@ void initSPI(int br, int cpol, int cpha) {
     GPIOB->AFR[0] |= (5 << GPIO_AFRL_AFSEL3_Pos)
                    | (5 << GPIO_AFRL_AFSEL4_Pos)
                    | (5 << GPIO_AFRL_AFSEL5_Pos);
-    // Keep the default (low) output speed. 1.25 MHz doesn't need fast edges,
-    // and slow edges ring less on the board traces.
+    // Default (low) output speed: enough for 1.25 MHz, less ringing
     GPIOB->OSPEEDR &= ~(GPIO_OSPEEDR_OSPEED3 | GPIO_OSPEEDR_OSPEED5);
 
     SPI1->CR1 = 0;   // disabled while configuring

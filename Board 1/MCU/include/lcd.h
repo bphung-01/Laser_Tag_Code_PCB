@@ -1,11 +1,5 @@
 // lcd.h
-// 16x2 character LCD (HD44780) on a PCF8574 I2C backpack ("LCD1602 I2C").
-//
-// I2C is bit-banged on two free GPIOs (every hardware I2C pin pair is
-// already in use). Pins and wiring: see the PINOUT file in Readme Files.
-//
-// If the backlight is on but you only see a row of solid blocks (or nothing),
-// turn the blue contrast pot on the back of the backpack.
+// 16x2 character LCD
 
 #ifndef LCD_H
 #define LCD_H
@@ -18,19 +12,8 @@
 #define LCD_COLS 16
 #define LCD_ROWS 2
 
-// Finds the backpack (0x27 for PCF8574T, 0x3F for PCF8574AT, or anything in
-// 0x20-0x27 / 0x38-0x3F) and initializes the display. If nothing answers on
-// the pins above, it also tries them with SDA and SCL swapped.
-// Returns the 7-bit I2C address, or 0 if nothing answered.
+// Searchs for I2C device, and returns the 7-bit I2C address, or 0 if nothing answered.
 uint8_t lcdInit(void);
-
-// After lcdInit(): idle level of the bus lines on the lcd.h pins, before any
-// I2C traffic. Both should be high (pull-ups on the backpack). A line that
-// reads low is shorted to ground, not connected to the backpack, or held
-// low by something else on the board.
-#define LCD_LINE_SCL_HIGH 0x01
-#define LCD_LINE_SDA_HIGH 0x02
-uint8_t lcdLineStatus(void);
 
 void lcdClear(void);
 void lcdSetCursor(uint8_t col, uint8_t row);
@@ -38,7 +21,7 @@ void lcdPutc(char c);
 void lcdPrint(const char *s);
 void lcdBacklight(int on);
 
-// Busy-wait delays (DWT cycle counter), usable before interrupts are on.
+// Delays (us and ms)
 void lcdDelayUs(uint32_t us);
 void lcdDelayMs(uint32_t ms);
 

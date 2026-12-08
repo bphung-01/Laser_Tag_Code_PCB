@@ -24,14 +24,6 @@
 // Returns the 7-bit I2C address, or 0 if nothing answered.
 uint8_t lcdInit(void);
 
-// After lcdInit(): idle level of the bus lines on the lcd.h pins, before any
-// I2C traffic. Both should be high (pull-ups on the backpack). A line that
-// reads low is shorted to ground, not connected to the backpack, or held
-// low by something else on the board.
-#define LCD_LINE_SCL_HIGH 0x01
-#define LCD_LINE_SDA_HIGH 0x02
-uint8_t lcdLineStatus(void);
-
 void lcdClear(void);
 void lcdSetCursor(uint8_t col, uint8_t row);
 void lcdPutc(char c);
