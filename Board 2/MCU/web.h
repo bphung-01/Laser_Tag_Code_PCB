@@ -15,18 +15,7 @@
 //   ESP passes it to the other board's ESP, which writes it to that MCU.
 //   Incoming "#LT:" lines go to duelLinkLine() (duel.c).
 //
-// Scoreboard build (config.h STANDALONE_TEST 0):
-//   /state   reply with the status line
-//   /start   begin a game, reply with the status line
-//   /reset   back to idle, reply with the status line
-//   others   reply with the scoreboard page (webpage.h)
-//   Status line:
-//     <!DOCTYPE html><html>LT,<phase>,<lives>,<hits>,<player>,<ms></html>
-//     phase: 0 idle, 1 countdown, 2 live, 3 over (game.h)
-//     player: 1 or 2, which player this board is
-//     ms: time since the game went live
-//
-// Duel build (STANDALONE_TEST 1):
+// Requests:
 //   /duel       start a round, reply with the duel status line
 //   /duelstate  reply with the duel status line
 //   others      reply with the duel page (duelpage.h)
@@ -44,8 +33,7 @@
 void webInit(USART_TypeDef *usart);
 
 // Call every main-loop pass. `now` is the 1 ms tick count.
-// Sending the full scoreboard page blocks for about a second; the duel page
-// about 0.2 s; status replies take ~4 ms.
+// Sending the duel page blocks for about 0.2 s; status replies take ~4 ms.
 void webService(uint32_t now);
 
 // Sends "#LT:<msg>\n" to the other board. Does nothing before webInit().

@@ -18,7 +18,6 @@
 #define LCD_ENTRY_MODE   0x06   // increment cursor, no display shift
 #define LCD_DISPLAY_ON   0x0C   // display on, cursor off, blink off
 #define LCD_FUNC_4BIT_2L 0x28   // 4-bit bus, 2 lines, 5x8 font
-#define LCD_SET_CGRAM    0x40
 #define LCD_SET_DDRAM    0x80
 
 static uint8_t lcd_addr = 0;
@@ -158,10 +157,8 @@ static uint8_t findBackpack(void) {
     return 0;
 }
 
-static int lcd_swapped = 0;
 static uint8_t lcd_lines = 0;
 
-int lcdPinsSwapped(void) { return lcd_swapped; }
 uint8_t lcdLineStatus(void) { return lcd_lines; }
 
 uint8_t lcdInit(void) {
@@ -169,7 +166,6 @@ uint8_t lcdInit(void) {
     lcdDelayMs(100);                 // give the 5 V module time to power up
 
     // Try the wiring in lcd.h first, then with SDA and SCL swapped.
-    lcd_swapped = 0;
     i2cPinsInit(LCD_SCL_PIN, LCD_SDA_PIN);
 
     // Line check with weak pull-downs: a line only reads high if the
@@ -186,9 +182,7 @@ uint8_t lcdInit(void) {
     if (!lcd_addr) {
         i2cPinsInit(LCD_SDA_PIN, LCD_SCL_PIN);
         lcd_addr = findBackpack();
-        if (lcd_addr) {
-            lcd_swapped = 1;
-        } else {
+        if (!lcd_addr) {
             i2cPinsInit(LCD_SCL_PIN, LCD_SDA_PIN);   // back to the documented pins
             return 0;
         }
@@ -232,10 +226,4 @@ void lcdPrint(const char *s) {
 void lcdBacklight(int on) {
     lcd_bl = on ? PCF_BL : 0;
     pcfWrite(lcd_addr, lcd_bl);
-}
-
-void lcdCreateChar(uint8_t slot, const uint8_t rows[8]) {
-    lcdCommand(LCD_SET_CGRAM | ((slot & 7) << 3));
-    for (int i = 0; i < 8; i++) lcdSend(rows[i] & 0x1F, PCF_RS);
-    lcdCommand(LCD_SET_DDRAM);       // back to display RAM
 }

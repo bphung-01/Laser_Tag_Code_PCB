@@ -66,8 +66,6 @@
       <file file_name="../duel.h" />
       <file file_name="../fpga.c" />
       <file file_name="../fpga.h" />
-      <file file_name="../game.c" />
-      <file file_name="../game.h" />
       <file file_name="../hit_sound.h" />
       <file file_name="../intro_sound.h" />
       <file file_name="../lose_sound.h" />
@@ -93,11 +91,9 @@
       <file file_name="../STM32L432KC_TIM.h" />
       <file file_name="../STM32L432KC_USART.c" />
       <file file_name="../STM32L432KC_USART.h" />
-      <file file_name="../tune.h" />
       <file file_name="../win_sound.h" />
       <file file_name="../web.c" />
       <file file_name="../web.h" />
-      <file file_name="../webpage.h" />
     </folder>
     <folder Name="System Files">
       <file file_name="SEGGER_THUMB_Startup.s" />

@@ -6,12 +6,9 @@
 //
 // Also holds the WiFi ESP click's EN pin high. Pins: see ../PINOUT.md.
 //
-// The SPI link (arming the blaster, reading the status byte) is removed for
-// now: the MCU never talks to the FPGA over SPI, so the FPGA stays armed
-// (its reset value) and every SW0 press fires.
+// Every SW0 press fires; the FPGA has no other link to the MCU.
 //
-// The FPGA decides what counts as a hit (only the other player's shots, or
-// every packet when SW6 switch 1 is ON for single-board testing).
+// The FPGA decides what counts as a hit: only the other player's shots.
 
 #ifndef FPGA_H
 #define FPGA_H

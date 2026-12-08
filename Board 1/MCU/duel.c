@@ -1,6 +1,5 @@
 // duel.c
-// Cowboy duel: the two-board Wi-Fi version (DUEL_LINKED 1, at the bottom of
-// this file) and the original single-board test (DUEL_LINKED 0). See duel.h.
+// Cowboy duel between two boards over Wi-Fi. See duel.h.
 //
 // Output goes through printf, which main.c's _write sends over the debug
 // probe with ITM_SendChar (E155 "printf without UART" tutorial). It shows up
@@ -10,21 +9,13 @@
 // Times come from the 1 ms SysTick count, so they are accurate to about
 // 1-2 ms (the main loop also spends ~1.3 ms per IMU read).
 //
-// LCD (lcd_ui.c) screens of the single-board test (the two-board version's
-// are listed above its code):
-//   idle        "I <3 Laser Tag" / "SW3 = new duel"
-//   intro       "Round N"        / "Get ready..."
-//   wait        "Round N"        / "Steady..."
-//   DRAW        "** DRAW! **"    / "FIRE!"
-//   hit         hit animation, then "Shot N ms" / "Hit N ms"
-//   misfire     "MISFIRE!" flash, then "MISFIRE" / reason
-//   miss        "MISS" / "Shot N ms";  no shot: "Too slow!" / "No shot fired"
 // The DRAW screen is drawn right as DRAW plays (about 10 ms, far less than
 // any human reaction), and nothing is drawn between the shot and the hit,
 // so the LCD doesn't change the measured times.
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "duel.h"
 #include "audio.h"
 #include "fpga.h"
@@ -51,17 +42,19 @@
 #error "win/lose sound sample rate doesn't match AUDIO_SAMPLE_RATE (8000 Hz)"
 #endif
 
+// This board's player number: 1 in Board 1/MCU, 2 in Board 2/MCU.
+// Must match the FPGA's MY_ID (4'b1010 = player 1, 4'b1100 = player 2).
+#define PLAYER 1
+
 typedef enum {
-    ST_IDLE,     // waiting for SW3
+    ST_IDLE,     // waiting for the phone page or SW3
     ST_INTRO,    // intro sound playing
     ST_WAIT,     // random silence before DRAW
     ST_DRAWN,    // DRAW played, waiting for the shot
     ST_SHOT,     // shot fired, waiting for the hit
-    ST_RESULT    // two-board only: result shown, still listening for the
-                 // other board's LOST for DUEL_RESULT_WINDOW_MS
+    ST_RESULT    // result shown, still listening for the other board's LOST
+                 // for DUEL_RESULT_WINDOW_MS
 } duel_state_t;
-
-typedef enum { MIS_EARLY, MIS_SWING, MIS_AIM } misfire_t;
 
 static duel_state_t state = ST_IDLE;
 static uint32_t round_no   = 0;
@@ -70,7 +63,7 @@ static uint32_t wait_ms    = 0;    // this round's random wait
 static uint32_t t_draw     = 0;
 static uint32_t t_fire     = 0;
 static int32_t  max_swing  = 0;    // biggest swing before DRAW (tenths)
-static int32_t  shot_elev  = 0, shot_yaw = 0;
+static int32_t  shot_elev  = 0;
 static uint32_t rng = 1;
 
 // Sounds waiting for the one playing now to finish (e.g. "pew", then the
@@ -132,12 +125,6 @@ static int startPressed(uint32_t now) {
     return 0;
 }
 
-// Prints e.g. "+12.5" from 125 tenths.
-static void printTenths(int32_t t) {
-    long a = labs((long)t);
-    printf("%c%ld.%ld", (t < 0) ? '-' : '+', a / 10, a % 10);
-}
-
 // Prints e.g. "52.3" from 523 tenths (for sizes, which have no sign).
 static void printSizeTenths(int32_t t) {
     printf("%ld.%ld", (long)t / 10, (long)t % 10);
@@ -151,12 +138,6 @@ static void printSwing(void) {
            IMU_SWING_WINDOW_MS, DUEL_SWING_DEG);
 }
 
-#if !DUEL_LINKED
-static void endRound(void) {
-    state = ST_IDLE;
-    printf("Press SW3 for the next round.\n\n");
-}
-#endif
 
 // "Round 3" for the LCD's first line
 static void roundLine(char *buf, int size) {
@@ -168,219 +149,8 @@ static void msLine(char *buf, int size, const char *label, uint32_t ms) {
     snprintf(buf, size, "%s %lu ms", label, (unsigned long)ms);
 }
 
-#if !DUEL_LINKED
 ///////////////////////////////////////////////////////////////////////////////
-// Single-board test duel (DUEL_LINKED 0), unchanged
-///////////////////////////////////////////////////////////////////////////////
-
-static void misfire(uint32_t now, misfire_t why) {
-    const char *reason;
-    switch (why) {
-    case MIS_SWING: reason = "Swung too much"; break;
-    case MIS_AIM:   reason = (shot_elev > 0) ? "Aimed too high" : "Aimed too low"; break;
-    case MIS_EARLY:
-    default:        reason = "Fired too early"; break;
-    }
-    lcdUiSetRest("MISFIRE", reason);
-    lcdUiAlert(now, "!! MISFIRE !!");
-
-    audioTestTone(400);                 // buzz; also stops any sound playing
-    printf("Round %lu: MISFIRE - ", (unsigned long)round_no);
-    switch (why) {
-    case MIS_SWING:
-        printf("swung ");
-        printSizeTenths(imuSwingTenths());
-        printf(" deg before DRAW\n");
-        break;
-    case MIS_AIM:
-        printf("aimed too %s: elevation ", (shot_elev > 0) ? "high" : "low");
-        printTenths(shot_elev);
-        printf(" deg (allowed %d to %d)\n", DUEL_AIM_MIN_DEG, DUEL_AIM_MAX_DEG);
-        printf("  DRAW -> shot %lu ms\n", (unsigned long)(t_fire - t_draw));
-        break;
-    case MIS_EARLY:
-    default:
-        if (state == ST_INTRO) {
-            printf("fired during the intro\n");
-        } else {
-            printf("fired %lu ms before DRAW\n",
-                   (unsigned long)(wait_ms - (now - t_phase)));
-        }
-        break;
-    }
-    printSwing();
-    endRound();
-}
-
-static void startRound(uint32_t now) {
-    round_no++;
-    rng ^= DWT->CYCCNT ^ (now * 2654435761u);   // human timing -> random
-    if (rng == 0) rng = 1;
-    wait_ms = DUEL_WAIT_MIN_MS
-            + rand32() % (DUEL_WAIT_MAX_MS - DUEL_WAIT_MIN_MS + 1);
-
-    printf("Round %lu: get ready... (no big swings until DRAW)\n",
-           (unsigned long)round_no);
-
-    (void)fpgaFirePending();            // drop anything from before the round
-    (void)fpgaHitPending();
-    clearSoundQueue();
-    imuSwingReset();                    // pressing SW3 doesn't count
-    max_swing = 0;
-
-    char line[LCD_UI_LINE];
-    roundLine(line, sizeof line);
-    lcdUiShow(line, "Get ready...");
-
-    audioPlay(intro_sound, INTRO_SOUND_LENGTH);
-    t_phase = now;
-    state = ST_INTRO;
-}
-
-static void printResult(int hit, uint32_t t_hit) {
-    printf("Round %lu: DRAW -> shot %lu ms", (unsigned long)round_no,
-           (unsigned long)(t_fire - t_draw));
-    if (hit) {
-        printf(", DRAW -> hit %lu ms\n", (unsigned long)(t_hit - t_draw));
-    } else {
-        printf(", no hit within %d ms (MISS)\n", DUEL_HIT_TIMEOUT_MS);
-    }
-
-    if (imuPresent()) {
-        printf("  Aim: elevation ");
-        printTenths(shot_elev);
-        printf(" deg (allowed %d to %d), turned ", DUEL_AIM_MIN_DEG, DUEL_AIM_MAX_DEG);
-        printTenths(shot_yaw);
-        printf(" deg since DRAW\n");
-        printSwing();
-    } else {
-        printf("  Aim: no IMU\n");
-    }
-}
-
-///////////////////////////////////////////////////////////////////////////////
-// Public functions
-///////////////////////////////////////////////////////////////////////////////
-
-void duelInit(int imu_ok) {
-    pinMode(DUEL_START_BTN, GPIO_INPUT);
-    pinResistor(DUEL_START_BTN, GPIO_PULL_UP);
-
-    printf("\nCowboy duel (single board). SW6 switch 1 ON so your own shot "
-           "counts as a hit.\n");
-    printf("IMU: %s\n", !IMU_ENABLED ? "disabled (IMU_ENABLED 0 in imu.h)" : imu_ok ? "found"
-                               : "NOT found (no swing or aim misfires, no angles)");
-    printf("Press SW3 to start a round.\n\n");
-
-    lcdUiShow("I <3 Laser Tag", "SW3 = new duel");
-}
-
-void duelService(uint32_t now) {
-    int fired = fpgaFirePending();      // reading clears them; events that
-    int hit   = fpgaHitPending();       // don't matter in a state are dropped
-
-    serviceSoundQueue();
-
-    switch (state) {
-    case ST_IDLE:
-        if (startPressed(now)) startRound(now);
-        break;
-
-    case ST_INTRO:
-    case ST_WAIT:
-        if (fired) { misfire(now, MIS_EARLY); break; }
-
-        if (imuPresent()) {
-            int32_t swing = imuSwingTenths();
-            if (swing > max_swing) max_swing = swing;
-            if (swing > DUEL_SWING_DEG * 10) { misfire(now, MIS_SWING); break; }
-        }
-
-        if (state == ST_INTRO) {
-            if (!audioBusy()) {         // intro finished: start the wait
-                state = ST_WAIT;
-                char line[LCD_UI_LINE];
-                roundLine(line, sizeof line);
-                lcdUiShow(line, "Steady...");
-                t_phase = now;          // after the LCD write: wait is exact
-            }
-        } else if ((now - t_phase) >= wait_ms) {
-            audioPlay(draw_sound, DRAW_SOUND_LENGTH);
-            t_draw = now;
-            imuYawZero();
-            state = ST_DRAWN;
-            lcdUiShow("** DRAW! **", "FIRE!");
-        }
-        break;
-
-    case ST_DRAWN:
-        if (fired) {
-            t_fire = now;
-            shot_elev = imuElevationTenths();
-            shot_yaw  = imuYawTenths();
-            if (imuPresent() && (shot_elev < DUEL_AIM_MIN_DEG * 10 ||
-                                 shot_elev > DUEL_AIM_MAX_DEG * 10)) {
-                misfire(now, MIS_AIM);  // its IR hit is ignored (round over)
-                break;
-            }
-            audioPlay(shot_sound, SHOT_SOUND_LENGTH);
-            state = ST_SHOT;
-        } else if ((now - t_draw) >= DUEL_SHOT_TIMEOUT_MS) {
-            printf("Round %lu: no shot within %d ms of DRAW\n",
-                   (unsigned long)round_no, DUEL_SHOT_TIMEOUT_MS);
-            printSwing();
-            lcdUiShow("Too slow!", "No shot fired");
-            endRound();
-        }
-        break;
-
-    case ST_SHOT:
-        if (hit) {
-            queueSound(hit_sound, HIT_SOUND_LENGTH);   // after the "pew"
-            printResult(1, now);
-
-            char l1[LCD_UI_LINE], l2[LCD_UI_LINE];
-            msLine(l1, sizeof l1, "Shot", t_fire - t_draw);
-            msLine(l2, sizeof l2, "Hit",  now - t_draw);
-            lcdUiSetRest(l1, l2);       // shown after the hit animation
-            lcdUiHit(now);
-            endRound();
-        } else if ((now - t_fire) >= DUEL_HIT_TIMEOUT_MS) {
-            printResult(0, 0);
-
-            char l2[LCD_UI_LINE];
-            msLine(l2, sizeof l2, "Shot", t_fire - t_draw);
-            lcdUiShow("MISS", l2);
-            endRound();
-        }
-        break;
-
-    default:
-        break;
-    }
-}
-
-// The web page and the link exist only in the two-board version. These let
-// the single-board test build with the same web.c.
-void duelWebStart(uint32_t now) {
-    if (state == ST_IDLE) startRound(now);
-}
-
-void duelLinkLine(const char *msg, uint32_t now) {
-    (void)msg;
-    (void)now;
-}
-
-void duelStatusLine(char *buf, int size, uint32_t now) {
-    (void)now;
-    int phase = (state == ST_IDLE) ? 0
-              : (state == ST_INTRO || state == ST_WAIT) ? 1 : 2;
-    snprintf(buf, size, "DL,%d,0,0,0,1,0,%lu", phase, (unsigned long)round_no);
-}
-
-#else
-///////////////////////////////////////////////////////////////////////////////
-// Two-board duel over Wi-Fi (DUEL_LINKED 1)
+// Two-board link
 //
 // Messages to and from the other board. web.c adds and strips the "#LT:"
 // prefix, and the ESP clicks (ESP8266/lasertag_link) carry them over Wi-Fi.
@@ -403,8 +173,6 @@ void duelStatusLine(char *buf, int size, uint32_t now) {
 //   no link    "No link to P2" / "Check Wi-Fi"
 ///////////////////////////////////////////////////////////////////////////////
 
-#include <string.h>
-
 typedef enum {
     RES_NONE, RES_WIN, RES_LOSE, RES_NO_WINNER, RES_NO_LINK
 } result_t;
@@ -415,7 +183,7 @@ enum { WHY_NONE, WHY_HIT, WHY_EARLY, WHY_SWING, WHY_AIM, WHY_SLOW };
 #define LOST_SENDS        3
 #define LOST_SEND_GAP_MS 50
 
-static int      player      = 1;         // this board: 1 or 2 (from the FPGA)
+static const int player     = PLAYER;    // this board: 1 or 2
 static int      link_up     = 0;         // the two ESPs are connected
 static int      leader      = 0;         // this board started the round
 static int      acked       = 0;         // leader: the other board answered
@@ -645,17 +413,14 @@ static void onLost(int why, uint32_t now) {
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-// Public functions (two-board version)
+// Public functions
 ///////////////////////////////////////////////////////////////////////////////
 
 void duelInit(int imu_ok) {
     pinMode(DUEL_START_BTN, GPIO_INPUT);
     pinResistor(DUEL_START_BTN, GPIO_PULL_UP);
 
-    player = PLAYER;                    // config.h: set per board
-
     printf("\nCowboy duel, two boards over Wi-Fi. This board is player %d.\n", player);
-    printf("SW6 test mode must be OFF on both boards.\n");
     printf("Clock: %s\n", clockLockedToCrystal()
                           ? "locked to the 32.768 kHz crystal"
                           : "crystal did NOT start (wait timing may differ by ~1%)");
@@ -768,7 +533,6 @@ void duelService(uint32_t now) {
         } else if ((now - t_phase) >= wait_ms) {
             audioPlay(draw_sound, DRAW_SOUND_LENGTH);
             t_draw = now;
-            imuYawZero();
             state = ST_DRAWN;
             lcdUiShow("** DRAW! **", "FIRE!");
         }
@@ -780,7 +544,6 @@ void duelService(uint32_t now) {
             t_fire     = now;
             shot_fired = 1;
             shot_elev  = imuElevationTenths();
-            shot_yaw   = imuYawTenths();
             if (imuPresent() && (shot_elev < DUEL_AIM_MIN_DEG * 10 ||
                                  shot_elev > DUEL_AIM_MAX_DEG * 10)) {
                 lose(now, WHY_AIM);
@@ -809,4 +572,3 @@ void duelService(uint32_t now) {
         break;
     }
 }
-#endif

@@ -53,10 +53,7 @@
 #define SWING_N (IMU_SWING_WINDOW_MS / IMU_POLL_MS)   // samples in the window
 
 static int      present = 0;
-static int      locked  = 0;
-static int16_t  rate    = 0;
 static int16_t  acc[3]  = {0, 0, 0};
-static int32_t  yaw_mdeg = 0;          // millidegrees since imuYawZero()
 
 // Rotation per sample (millidegrees, per axis) for the last SWING_N samples
 static int32_t  swing_buf[SWING_N][3];
@@ -65,7 +62,6 @@ static int      swing_idx = 0;
 static uint32_t last_poll_ms = 0;
 static uint32_t last_sample_ms = 0;
 static int      have_sample = 0;
-static uint32_t calm_since_ms = 0;
 
 static GPIO_TypeDef *scl_port, *sda_port;
 static uint32_t      scl_mask,  sda_mask;
@@ -279,7 +275,6 @@ static void i2cScan(void) {
 int imuInit(void) {
 #if !IMU_ENABLED
     present = 0;
-    locked  = 0;
     return 0;                       // disabled in imu.h: leave the IMU pins alone
 #endif
     delayInit();
@@ -288,7 +283,6 @@ int imuInit(void) {
     i2cRecover();
 
     present = 0;
-    locked  = 0;
     have_sample = 0;
 
 #if IMU_DEBUG_PRINT
@@ -365,42 +359,7 @@ void imuService(uint32_t now_ms) {
         swing_buf[swing_idx][i] = inc;
     }
     swing_idx = (swing_idx + 1) % SWING_N;
-
-    // Yaw: rotation about the vertical. The accelerometer gives the "up"
-    // direction, so this works however the breakout is mounted:
-    // yaw rate = gyro . up / |up|.
-    int64_t dot = (int64_t)gyr[0] * acc[0] + (int64_t)gyr[1] * acc[1]
-                + (int64_t)gyr[2] * acc[2];
-    uint32_t amag = isqrt32((uint32_t)((int32_t)acc[0] * acc[0])
-                          + (uint32_t)((int32_t)acc[1] * acc[1])
-                          + (uint32_t)((int32_t)acc[2] * acc[2]));
-    if (amag > 0) {
-        yaw_mdeg += (int32_t)((dot * (int64_t)dt * 10)
-                              / ((int64_t)LSB_PER_10DPS * amag));
-    }
-
-    // Fastest rotation among the watched axes
-    int32_t mag = 0;
-    rate = 0;
-    for (int axis = 0; axis < 3; axis++) {
-        if (!(IMU_AXES & (1 << axis))) continue;
-        int32_t m = (gyr[axis] < 0) ? -(int32_t)gyr[axis] : gyr[axis];
-        if (m > mag) { mag = m; rate = gyr[axis]; }
-    }
-    int32_t mag10 = mag * 10;
-
-    if (mag10 > IMU_LOCK_DPS * LSB_PER_10DPS) {
-        locked = 1;
-        calm_since_ms = now_ms;
-    } else if (mag10 > IMU_UNLOCK_DPS * LSB_PER_10DPS) {
-        calm_since_ms = now_ms;          // still moving: restart the timer
-    } else if (locked && (now_ms - calm_since_ms) >= IMU_UNLOCK_MS) {
-        locked = 0;
-    }
 }
-
-int     imuLocked(void)  { return locked; }
-int16_t imuRateRaw(void) { return rate; }
 
 // The accelerometer reads +1 g on an axis pointing up (data sheet 5.2), so
 // the barrel's elevation is atan2(up component along the barrel, the rest).
@@ -430,5 +389,3 @@ void imuSwingReset(void) {
     swing_idx = 0;
 }
 
-int32_t imuYawTenths(void) { return yaw_mdeg / 100; }
-void    imuYawZero(void)   { yaw_mdeg = 0; }

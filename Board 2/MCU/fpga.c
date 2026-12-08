@@ -1,6 +1,5 @@
 // fpga.c
 // Interrupt link to the FPGA. See fpga.h.
-// (The SPI link was removed for now; the FPGA stays armed after its reset.)
 
 #include "fpga.h"
 #include "STM32L432KC_GPIO.h"

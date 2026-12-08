@@ -5,9 +5,6 @@
 //     misfire).
 //   - imuElevationTenths(): how far the barrel points above (+) or below (-)
 //     level, from gravity (duel: aiming too high or low is a misfire).
-//   - imuYawTenths(): how far the gun turned left/right since imuYawZero().
-//   - imuLocked(): 1 while a watched axis rotates fast (scoreboard build's
-//     motion lock).
 //
 // Pins and wiring: see ../PINOUT.md.
 
@@ -17,7 +14,7 @@
 #include <stdint.h>
 
 // 0 = IMU disabled for now: imuInit() skips the sensor and returns 0, so the
-// game runs with no swing/aim misfires, no angles and no motion lock.
+// duel runs with no swing/aim misfires and no angles.
 // Set back to 1 to turn it on again.
 #define IMU_ENABLED   0
 
@@ -39,15 +36,6 @@
 // Swing measurement window (rotation added up over this long).
 #define IMU_SWING_WINDOW_MS 500
 
-// Scoreboard-build motion lock: axes to watch, combine with |.
-#define IMU_AXIS_X    0x1
-#define IMU_AXIS_Y    0x2
-#define IMU_AXIS_Z    0x4
-#define IMU_AXES      (IMU_AXIS_Z)
-
-#define IMU_LOCK_DPS    60    // locked above this rate (deg/s)
-#define IMU_UNLOCK_DPS  30    // unlocked once the rate stays below this...
-#define IMU_UNLOCK_MS  150    // ...for this long
 #define IMU_POLL_MS     10    // sensor output rate is 100 Hz
 
 // Finds the BMI160 and starts the gyro and accelerometer. Takes about
@@ -63,10 +51,5 @@ void imuService(uint32_t now_ms);
 int32_t imuSwingTenths(void);      // rotation in the last IMU_SWING_WINDOW_MS
 void    imuSwingReset(void);       // forget earlier motion
 int32_t imuElevationTenths(void);  // barrel above (+) / below (-) level
-int32_t imuYawTenths(void);        // turned left (+) / right (-) since zero
-void    imuYawZero(void);
-
-int     imuLocked(void);           // 1 while a watched axis rotates fast
-int16_t imuRateRaw(void);          // largest watched-axis reading, 32.8 LSB/(deg/s)
 
 #endif
