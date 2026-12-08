@@ -1,32 +1,29 @@
 // ir_encoder.sv
-// Sends one IR packet each time `send` goes high. Runs on a 24 MHz clock.
-//
+// Sends one IR packet each time `send` goes high. 
 // Player 1 ID = 1010, Player 2 ID = 1100
-//
 // Packet: header, then 8 bits = {ID, ~ID}, MSB first.
 //   header = 1.8 ms of carrier
 //   bit 1  = 1.2 ms of carrier
 //   bit 0  = 0.6 ms of carrier
 //   after every burst: 0.6 ms off
 //   after the last bit: 4.8 ms off before another shot is allowed
-//
 // Timing at 24 MHz: 0.6 ms = 14,400 clock cycles.
 
 module ir_encoder (
-    input  logic clk,          // 24 MHz
-    input  logic reset,        // active high
-    input  logic send,         // trigger pulse
-    input  logic player_two,   // 0 = player 1, 1 = player 2
-    output logic ir_tx,        // to IR LED driver
+    input  logic clk,  
+    input  logic reset,      
+    input  logic send,      
+    input  logic player_two, //0 = p1, 1 =p2
+    output logic ir_tx, 
     output logic busy
 );
 
-    // Burst and space lengths in clock cycles
-    localparam HEADER = 43_200;    // 1.8 ms
-    localparam ONE    = 28_800;    // 1.2 ms
-    localparam ZERO   = 14_400;    // 0.6 ms
-    localparam SPACE  = 14_400;    // 0.6 ms
-    localparam GAP    = 115_200;   // 4.8 ms
+    //Burst and space lengths in clock cycles
+    localparam HEADER = 43_200;  // 1.8 ms
+    localparam ONE    = 28_800;  // 1.2 ms
+    localparam ZERO   = 14_400;  // 0.6 ms
+    localparam SPACE  = 14_400;  // 0.6 ms
+    localparam GAP    = 115_200; // 4.8 ms
 
     localparam P1_ID = 4'b1010;
     localparam P2_ID = 4'b1100;
@@ -92,8 +89,7 @@ module ir_encoder (
         end
     end
 
-    // 38 kHz carrier: toggle every 316 cycles (24 MHz / 632 = 37.97 kHz).
-    // It restarts at the beginning of each burst.
+    //38 kHz carrier: toggle every 316 cycles (24 MHz / 632 = 37.97 kHz).
     logic [8:0] carrier_count;
     logic       carrier;
 

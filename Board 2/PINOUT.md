@@ -14,18 +14,16 @@ Board 1 and Board 2 use the same pins. The only differences between them are:
 |---|---|---|---|
 | `fire_n` | P34 | SW0 push button | Active low. Press to fire |
 | `reset_n` | P43 | SW1 push button | Active low. Hold to reset |
-| `test_sw_n` | P32 | SW6 DIP, switch 1 | ON (low) = test mode, own shots count as hits |
 | `ir_tx` | P13 | TN2106 gate (IR LED driver) | Moved from P20, which is now SPI CS |
 | `ir_rx_n` | P19 | TSOP4838 OUT | |
 | `hit_int` | P27 | SW7 switch 4 → MCU PA6 | 1 ms pulse per hit. Also lights D4 |
 | `fire_int` | P18 | Jumper wire → MCU PB0 | High while a packet is sent (~19 ms) |
-| `spi_cs_n` | P20 | SW7 switch 5 ← MCU | SPI chip select |
-| `spi_mosi` | P10 | SW7 switch 6 ← MCU PB5 | |
-| `spi_miso` | P12 | SW7 switch 7 → MCU PB4 | |
-| `spi_sck` | P21 | SW7 switch 8 ← MCU PB3 | Also lights D5 |
 
-- SW0, SW1 and SW6 connect to GND, so turn on the internal pull-ups for them.
-- SW6 switch 3 (P31) is no longer used. The ID is fixed by `MY_ID`.
+- SW0 and SW1 connect to GND, so turn on the internal pull-ups for them.
+- SW6 is no longer used (test mode removed; the ID is fixed by `MY_ID`).
+- The SPI link (`spi_cs_n` P20, `spi_mosi` P10, `spi_miso` P12, `spi_sck` P21)
+  is commented out in `ir_test_top.sv`, so those pins are unused. Remove them from
+  the pin constraints file too.
 - P23 and P25 (SW7 switches 1-2) are not used by the FPGA.
 - D6-D8 are not driven.
 
@@ -37,10 +35,10 @@ Board 1 and Board 2 use the same pins. The only differences between them are:
 | 2 | PA9 | P25 | USART1 TX (ESP8266) | ON or OFF (FPGA ignores P25) |
 | 3 | PA5 | P26 | DAC audio out | **OFF** |
 | 4 | PA6 | P27 | HIT interrupt, FPGA → MCU (lights D4) | **ON** |
-| 5-8 | — | P20, P10, P12, P21 | SPI (not used by the MCU right now) | **OFF** |
+| 5-8 | — | P20, P10, P12, P21 | SPI (commented out on both sides) | **OFF** |
 
-The MCU does not talk to the FPGA over SPI at the moment (`fpga.c` never sets
-it up), so the FPGA stays armed (its reset value) and every SW0 press fires.
+The SPI link is commented out in the FPGA and unused by the MCU (`fpga.c` never
+sets it up). Every SW0 press fires.
 
 ## MCU (NUCLEO-L432KC)
 
@@ -126,4 +124,3 @@ LCD fault beeps (LCD test, or after the startup beep when no LCD is found):
 3. Remove Nucleo solder bridges **SB16** and **SB18**.
 4. BMI160 on PB6/PB7 at 3.3 V; LCD backpack on PA8/PA12 at 5 V.
 5. PA5 → 10 µF → volume pot → LM386 pin 3.
-6. SW6 switch 1: OFF for normal play, ON for single-board test mode.

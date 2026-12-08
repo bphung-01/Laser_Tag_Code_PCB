@@ -1,27 +1,17 @@
 // ir_decoder.sv
 // Decodes packets from ir_encoder.sv using a TSOP4838. Runs on a 24 MHz clock.
-//
-// The TSOP4838 output is LOW while it sees 38 kHz carrier and HIGH otherwise.
-// We time how long each low pulse lasts and decide what it was:
-//
-//   shorter than 0.3 ms  -> noise
-//   0.3 to 0.9 ms        -> bit 0     (sent as 0.6 ms)
-//   0.9 to 1.5 ms        -> bit 1     (sent as 1.2 ms)
-//   1.5 to 2.1 ms        -> header    (sent as 1.8 ms)
-//   longer than 2.1 ms   -> noise
-//
-// After a header, 8 bits are collected: {ID, ~ID}. The packet is good only
-// if the second half is the complement of the first and the ID belongs to a
-// player. Then hit_p1 or hit_p2 pulses high for one clock.
+// LOW when it sees a carrier, HIGH otherwise
+// 0.3 to 0.9 ms -> bit 0  (sent as 0.6 ms)
+// 0.9 to 1.5 ms -> bit 1  (sent as 1.2 ms)
+// 1.5 to 2.1 ms -> header (sent as 1.8 ms)
 
 module ir_decoder (
-    input  logic       clk,        // 24 MHz
-    input  logic       reset,      // active high
-    input  logic       ir_rx_n,    // TSOP4838 output
-    output logic       hit_p1,     // 1-clock pulse: shot came from player 1
-    output logic       hit_p2,     // 1-clock pulse: shot came from player 2
-    output logic [3:0] shooter_id, // ID from the last good packet
-    output logic       rx_error    // 1-clock pulse: bad packet (for debugging)
+    input  logic       clk,        
+    input  logic       reset,      
+    input  logic       ir_rx_n,    
+    output logic       hit_p1,    
+    output logic       hit_p2,     
+    output logic [3:0] shooter_id  
 );
 
     // Thresholds in clock cycles (24 cycles = 1 us)
@@ -30,7 +20,6 @@ module ir_decoder (
     localparam ONE_HDR   = 36_000;   // 1.5 ms
     localparam MAX_HDR   = 50_400;   // 2.1 ms
     localparam TIMEOUT   = 28_800;   // 1.2 ms of no carrier mid-packet
-
     localparam P1_ID = 4'b1010;
     localparam P2_ID = 4'b1100;
 
@@ -83,16 +72,13 @@ module ir_decoder (
             hit_p1     <= 0;
             hit_p2     <= 0;
             shooter_id <= 0;
-            rx_error   <= 0;
         end else begin
             hit_p1   <= 0;
             hit_p2   <= 0;
-            rx_error <= 0;
 
             // No carrier for too long in the middle of a packet: give up.
             if (receiving && rx_sync && rx_prev && count >= TIMEOUT) begin
                 receiving <= 0;
-                rx_error  <= 1;
             end
 
             else if (burst_end) begin
@@ -117,14 +103,11 @@ module ir_decoder (
                             end else if (id == ~id_inv && id == P2_ID) begin
                                 hit_p2     <= 1;
                                 shooter_id <= id;
-                            end else begin
-                                rx_error <= 1;
                             end
                         end
                     end else begin
                         // Burst was too short or too long.
                         receiving <= 0;
-                        rx_error  <= 1;
                     end
                 end
                 // Bursts before a header are ignored.
